@@ -550,3 +550,26 @@ td.cell-actions { width: 1%; }
 .gb-ns__ok { margin: 0; color: #17c964; font-size: 13px; }
 .gb-ns__sel { height: 36px; padding: 0 10px; border-radius: 10px; border: 1px solid var(--theme-elevation-200); background: var(--theme-elevation-50); color: var(--theme-text); font: inherit; font-size: 13px; }
 .gb-lead-actions > .gb-btn { align-self: flex-start; }
+
+/* ---------- Панель: посещаемость ---------- */
+.gb-st { display: grid; gap: 14px; margin-bottom: 30px; padding: 18px; border-radius: 16px; border: 1px solid var(--theme-elevation-150); background: var(--theme-elevation-50); }
+.gb-st__cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
+.gb-st__card { display: grid; gap: 2px; padding: 14px 16px; border-radius: 12px; background: var(--theme-elevation-0); border: 1px solid var(--theme-elevation-100); }
+.gb-st__card span { font-size: 12.5px; color: var(--theme-elevation-500); }
+.gb-st__card b { font-size: 26px; font-weight: 800; line-height: 1.2; }
+.gb-st__card small { font-size: 12px; color: var(--theme-elevation-600); }
+.gb-st__card em { margin-top: 4px; font-style: normal; font-size: 12px; font-weight: 700; }
+.gb-st__card em.is-up { color: #17c964; }
+.gb-st__card em.is-down { color: #f31260; }
+.gb-st__chart { display: grid; grid-template-columns: repeat(30, 1fr); gap: 3px; align-items: end; height: 110px; padding: 6px 2px 0; }
+.gb-st__bar { height: 100%; display: flex; align-items: flex-end; }
+.gb-st__bar i { display: block; width: 100%; border-radius: 4px 4px 2px 2px; background: var(--gb-grad); opacity: .85; transition: opacity .15s; }
+.gb-st__bar:hover i { opacity: 1; }
+.gb-st__axis { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--theme-elevation-500); margin-top: -6px; }
+.gb-st__lists { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+.gb-st__list { min-width: 0; padding: 14px 16px; border-radius: 12px; background: var(--theme-elevation-0); border: 1px solid var(--theme-elevation-100); }
+.gb-st__list h4 { margin: 0 0 8px; font-size: 13.5px; }
+.gb-st__list ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 5px; }
+.gb-st__list li { display: flex; justify-content: space-between; gap: 10px; min-width: 0; font-size: 13px; }
+.gb-st__list li a, .gb-st__list li span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--theme-text) !important; text-decoration: none; }
+.gb-st__list li b { flex: none; }

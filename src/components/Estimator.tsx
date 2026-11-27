@@ -177,6 +177,9 @@ export function Estimator({ cfg, initialType, refId, phone, telegramUrl }: Props
             <div className="es-done">
               <b>Расчёт отправлен 👍</b>
               <p>Георгий посмотрит его и свяжется с вами в течение часа в рабочее время, чтобы уточнить детали и закрепить цену.</p>
+              <p>
+                Хотите ускорить старт? <a href={`/brif/?${new URLSearchParams({ type: c.type, ...(refId ? { ref: refId } : {}) })}`}>Заполните бриф для ТЗ</a> — 10 минут, и техническое задание будет готово.
+              </p>
             </div>
           ) : (
             <form className="es-form" onSubmit={submit}>

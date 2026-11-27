@@ -33,6 +33,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     u('/blog/', undefined, 0.7),
     u('/faq/', undefined, 0.5),
     u('/raschet/', undefined, 0.7),
+    u('/brif/', undefined, 0.5),
     ...services.filter(open).map((s: any) => u(paths.service(s.slug), s.updatedAt, 0.9)),
     ...landings.filter(open).map((x: any) => u(paths.landing(x.slug), x.updatedAt, 0.8)),
     ...projects.filter(open).map((x: any) => u(paths.project(x.slug), x.updatedAt, 0.6)),

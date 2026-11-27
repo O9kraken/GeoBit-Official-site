@@ -105,6 +105,7 @@ const CSS = `
 .es-done { padding: 16px; border-radius: 14px; background: rgba(0, 255, 127, .07); border: 1px solid rgba(0, 255, 127, .25); }
 .es-done b { color: #fff; }
 .es-done p { margin: 6px 0 0; color: rgba(255,255,255,.7); font-size: 14px; line-height: 1.5; }
+.es-done a { color: var(--accent-cyan, #00e5ff); }
 .es-bar { display: none; }
 @media (max-width: 1024px) {
   .es { grid-template-columns: 1fr; }

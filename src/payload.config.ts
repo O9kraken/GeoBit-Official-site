@@ -18,6 +18,7 @@ import { fileURLToPath } from 'url'
 import { Leads, Subscribers } from './collections/Leads'
 import { Prospects } from './collections/Prospects'
 import { Contracts, ContractTemplates } from './collections/Contracts'
+import { Briefs } from './collections/Briefs'
 import { ContractSettings } from './globals/ContractSettings'
 import { LeadSettings } from './globals/LeadSettings'
 import { Estimator } from './globals/Estimator'
@@ -87,7 +88,7 @@ export default buildConfig({
   },
   // порядок здесь = порядок групп в меню админки: заявки — первыми
   collections: [
-    Leads, Subscribers, Prospects, Contracts, ContractTemplates, AuditLog,
+    Leads, Subscribers, Prospects, Contracts, ContractTemplates, Briefs, AuditLog,
     Pages,
     Services, Landings, Projects, Posts, Team, Testimonials, Media,
     ServiceCategories, PortfolioCategories, Categories, Tags,

@@ -9,6 +9,7 @@ function FirstMessage({ intl, email, onSent }: { intl: string; email?: string; o
   const [open, setOpen] = useState(false)
   const [text, setText] = useState('')
   const [tpl, setTpl] = useState('')
+  const [brief, setBrief] = useState('')
   const [msg, setMsg] = useState('')
   const load = async () => {
     setOpen(true)
@@ -18,6 +19,7 @@ function FirstMessage({ intl, email, onSent }: { intl: string; email?: string; o
     if (!r.ok) return setMsg(j?.error || `Ошибка ${r.status}`)
     setText(j.text)
     setTpl(j.template)
+    setBrief(j.briefLink || '')
   }
   const copy = async (then?: string) => {
     await navigator.clipboard?.writeText(text).catch(() => {})
@@ -44,6 +46,7 @@ function FirstMessage({ intl, email, onSent }: { intl: string; email?: string; o
         <button type="button" className="gb-btn" onClick={() => copy('https://web.max.ru/')}>💬 Скопировать и открыть MAX</button>
         {email && <a className="gb-btn" href={`mailto:${email}?subject=${encodeURIComponent('Ваша заявка на getgeobit.ru')}&body=${encodeURIComponent(text)}`}>✉️ Письмом</a>}
         <button type="button" className="gb-btn" onClick={() => copy()}>⧉ Только скопировать</button>
+        {brief && <button type="button" className="gb-btn" onClick={async () => { await navigator.clipboard?.writeText(brief).catch(() => {}); setMsg('Личная ссылка на бриф скопирована — ответы клиента привяжутся к этой заявке') }}>📋 Ссылка на бриф (ТЗ)</button>}
         <button type="button" className="gb-btn" onClick={() => { onSent(); setMsg('Статус «В работе» — нажмите «Сохранить»') }}>✓ Написал</button>
       </div>
       {msg && <p className="gb-q__muted">{msg}</p>}

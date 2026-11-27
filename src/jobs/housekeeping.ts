@@ -31,6 +31,8 @@ export const housekeepingTask: TaskConfig<any> = {
     await p
       .delete({ collection: 'audit-log' as any, where: { createdAt: { less_than: new Date(Date.now() - 180 * 24 * HOUR).toISOString() } }, overrideAccess: true, req })
       .catch(() => {})
+    const { pruneStats } = await import('../lib/site-stats')
+    await pruneStats(p)
     return { output: { reminded: stale.docs.length } }
   },
 }

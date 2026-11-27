@@ -43,7 +43,9 @@ export async function firstMessageFor(payload: Payload, lead: any) {
   const tpl = pickTemplate(g?.templates, lead.service)
   const sp = await servicePrice(payload, lead.service)
   const type = estimatorType(lead.service)
-  const link = `${SITE}/raschet/?${new URLSearchParams({ ...(type ? { type } : {}), ref: leadRef(lead.id) })}`
+  const q = new URLSearchParams({ ...(type ? { type } : {}), ref: leadRef(lead.id) })
+  const link = `${SITE}/raschet/?${q}`
+  const briefLink = `${SITE}/brif/?${q}`
   const service = String(lead.service || '').split(',')[0].trim()
   const text = renderFirst(tpl.text, {
     приветствие: greeting(lead.name),
@@ -53,10 +55,11 @@ export async function firstMessageFor(payload: Payload, lead: any) {
     цена_от: sp.price || 'обсудим после пары вопросов',
     срок: sp.days || 'нескольких дней',
     ссылка_расчёт: link,
+    ссылка_бриф: briefLink,
     портфолио: g?.portfolioUrl || `${SITE}/portfolio/`,
     телефон: site?.phone || '',
   })
-  return { text, template: tpl.title || '', link }
+  return { text, template: tpl.title || '', link, briefLink }
 }
 
 const leadId = (req: PayloadRequest) => String(req.routeParams?.id || '')

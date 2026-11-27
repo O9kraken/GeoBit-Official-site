@@ -10,6 +10,7 @@ import Header from '@/components/Header'
 import { LeadModal } from '@/components/LeadForm'
 import PreviewRefresh from '@/components/PreviewRefresh'
 import LegacyScripts from '@/components/LegacyScripts'
+import { HitTracker } from '@/components/HitTracker'
 import { JsonLd } from '@/components/Common'
 import { getGlobal, getServices } from '@/lib/payload'
 import { organizationSchema } from '@/lib/seo'
@@ -93,6 +94,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <Footer />
         <LeadModal services={services.map((sv: any) => sv.title)} />
         <JsonLd data={organizationSchema(s)} />
+        <HitTracker />
       </body>
     </html>
   )

@@ -64,6 +64,7 @@ export const Leads: CollectionConfig = {
       admin: { position: 'sidebar', components: { Cell: '/components/admin/StatusCell#StatusCell' } },
     },
     { name: 'note', label: 'Заметка менеджера', type: 'textarea', admin: { position: 'sidebar' } },
+    { name: 'briefs', label: 'Брифы и ТЗ', type: 'join', collection: 'briefs' as any, on: 'lead', admin: { position: 'sidebar', defaultColumns: ['company', 'status'] } },
     {
       type: 'collapsible',
       label: 'Служебное',

@@ -17,6 +17,9 @@ import { SectionLabel as SectionLabel_ec323c533a9e4db746cf464a971b2c92 } from '.
 import { StatusCell as StatusCell_ec323c533a9e4db746cf464a971b2c92 } from '../../../components/admin/contracts/Actions'
 import { ContractsToolbar as ContractsToolbar_a7cd0144ce9120ba44152117fc1ce770 } from '../../../components/admin/contracts/Toolbar'
 import { TemplatesToolbar as TemplatesToolbar_a7cd0144ce9120ba44152117fc1ce770 } from '../../../components/admin/contracts/Toolbar'
+import { BriefActions as BriefActions_badbd557383b9eddc75a42fc1fc796be } from '../../../components/admin/leads/BriefActions'
+import { BriefCell as BriefCell_badbd557383b9eddc75a42fc1fc796be } from '../../../components/admin/leads/BriefActions'
+import { BriefsToolbar as BriefsToolbar_badbd557383b9eddc75a42fc1fc796be } from '../../../components/admin/leads/BriefActions'
 import { DocCell as DocCell_f7a52f1a35dbe86a9413badad9a62ae8 } from '../../../components/admin/AuditCells'
 import { RscEntryLexicalCell as RscEntryLexicalCell_44fe37237e0ebf4470c9990d8cb7b07e } from '@payloadcms/richtext-lexical/rsc'
 import { RscEntryLexicalField as RscEntryLexicalField_44fe37237e0ebf4470c9990d8cb7b07e } from '@payloadcms/richtext-lexical/rsc'
@@ -86,6 +89,9 @@ export const importMap = {
   "/components/admin/contracts/Actions#StatusCell": StatusCell_ec323c533a9e4db746cf464a971b2c92,
   "/components/admin/contracts/Toolbar#ContractsToolbar": ContractsToolbar_a7cd0144ce9120ba44152117fc1ce770,
   "/components/admin/contracts/Toolbar#TemplatesToolbar": TemplatesToolbar_a7cd0144ce9120ba44152117fc1ce770,
+  "/components/admin/leads/BriefActions#BriefActions": BriefActions_badbd557383b9eddc75a42fc1fc796be,
+  "/components/admin/leads/BriefActions#BriefCell": BriefCell_badbd557383b9eddc75a42fc1fc796be,
+  "/components/admin/leads/BriefActions#BriefsToolbar": BriefsToolbar_badbd557383b9eddc75a42fc1fc796be,
   "/components/admin/AuditCells#DocCell": DocCell_f7a52f1a35dbe86a9413badad9a62ae8,
   "@payloadcms/richtext-lexical/rsc#RscEntryLexicalCell": RscEntryLexicalCell_44fe37237e0ebf4470c9990d8cb7b07e,
   "@payloadcms/richtext-lexical/rsc#RscEntryLexicalField": RscEntryLexicalField_44fe37237e0ebf4470c9990d8cb7b07e,

@@ -1,6 +1,7 @@
 import type { Payload } from 'payload'
 import { can, type Role } from '@/access/roles'
 import { DashSources, DashToday } from './DashToday'
+import { DashStats } from './DashStats'
 
 type Props = { payload: Payload; user?: any }
 
@@ -75,6 +76,8 @@ export async function Dashboard({ payload, user }: Props) {
       )}
 
       {sales && <DashToday payload={payload} />}
+
+      <DashStats payload={payload} />
 
       <h3 className="gb-dash__title">Быстрые действия</h3>
       <div className="gb-dash__quick">

@@ -25,6 +25,7 @@ export interface Config {
     prospects: Prospect;
     contracts: Contract;
     'contract-templates': ContractTemplate;
+    briefs: Brief;
     'audit-log': AuditLog;
     pages: Page;
     services: Service;
@@ -47,6 +48,9 @@ export interface Config {
     'payload-migrations': PayloadMigration;
   };
   collectionsJoins: {
+    leads: {
+      briefs: 'briefs';
+    };
     projects: {
       testimonials: 'testimonials';
     };
@@ -57,6 +61,7 @@ export interface Config {
     prospects: ProspectsSelect<false> | ProspectsSelect<true>;
     contracts: ContractsSelect<false> | ContractsSelect<true>;
     'contract-templates': ContractTemplatesSelect<false> | ContractTemplatesSelect<true>;
+    briefs: BriefsSelect<false> | BriefsSelect<true>;
     'audit-log': AuditLogSelect<false> | AuditLogSelect<true>;
     pages: PagesSelect<false> | PagesSelect<true>;
     services: ServicesSelect<false> | ServicesSelect<true>;
@@ -169,6 +174,11 @@ export interface Lead {
   calc?: string | null;
   status?: ('new' | 'progress' | 'won' | 'lost' | 'spam') | null;
   note?: string | null;
+  briefs?: {
+    docs?: (number | Brief)[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
   page?: string | null;
   utm?: string | null;
   ip?: string | null;
@@ -184,6 +194,35 @@ export interface Lead {
     | boolean
     | null;
   remindedAt?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Клиент заполняет бриф на странице /brif/ — из ответов собирается техническое задание. Текст ТЗ можно поправить здесь, Word и страница обновятся.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "briefs".
+ */
+export interface Brief {
+  id: number;
+  company?: string | null;
+  siteType?: ('landing' | 'vizitka' | 'corp' | 'shop' | 'unsure') | null;
+  /**
+   * Строки «1. Раздел» и «1.1. Пункт» — структура документа. Правки сразу попадут в Word и на страницу ТЗ.
+   */
+  tzText?: string | null;
+  answers?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  status?: ('new' | 'discussed' | 'agreed') | null;
+  lead?: (number | null) | Lead;
+  token?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -1435,6 +1474,10 @@ export interface PayloadLockedDocument {
         value: number | ContractTemplate;
       } | null)
     | ({
+        relationTo: 'briefs';
+        value: number | Brief;
+      } | null)
+    | ({
         relationTo: 'audit-log';
         value: number | AuditLog;
       } | null)
@@ -1551,6 +1594,7 @@ export interface LeadsSelect<T extends boolean = true> {
   calc?: T;
   status?: T;
   note?: T;
+  briefs?: T;
   page?: T;
   utm?: T;
   ip?: T;
@@ -1695,6 +1739,21 @@ export interface ContractTemplatesSelect<T extends boolean = true> {
         body?: T;
         id?: T;
       };
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "briefs_select".
+ */
+export interface BriefsSelect<T extends boolean = true> {
+  company?: T;
+  siteType?: T;
+  tzText?: T;
+  answers?: T;
+  status?: T;
+  lead?: T;
+  token?: T;
   updatedAt?: T;
   createdAt?: T;
 }
