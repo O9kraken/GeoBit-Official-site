@@ -54,7 +54,7 @@ export default buildConfig({
     components: {
       graphics: { Logo: '/components/admin/Logo#Logo', Icon: '/components/admin/Icon#Icon' },
       beforeDashboard: ['/components/admin/Dashboard#Dashboard'],
-      beforeNavLinks: ['/components/admin/NavExtras#NavExtras'],
+      beforeNavLinks: ['/components/admin/SideNav#SideNav'],
       // личное оформление админки (цвет, плотность и размер меню) — из профиля пользователя
       providers: ['/components/admin/AdminLook#AdminLook'],
       views: {

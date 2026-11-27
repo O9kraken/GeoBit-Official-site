@@ -28,7 +28,7 @@ export const Leads: CollectionConfig = {
   admin: {
     useAsTitle: 'name',
     group: 'Заявки',
-    defaultColumns: ['name', 'phone', 'method', 'service', 'status', 'createdAt', 'quick'],
+    defaultColumns: ['name', 'phone', 'service', 'status', 'createdAt', 'quick'],
     listSearchableFields: ['name', 'phone', 'email', 'service'],
     components: { beforeListTable: ['/components/admin/leads/LeadsToolbar#LeadsToolbar'] },
   },

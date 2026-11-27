@@ -71,3 +71,12 @@ export const withRolesGlobal = (g: GlobalConfig): GlobalConfig => {
     admin: { ...g.admin, hidden: ({ user }) => !can(user, ...allowed) },
   }
 }
+
+/** Видит ли пользователь раздел в меню (то же правило, что и admin.hidden у коллекций и глобалов) */
+export const canSee = (user: any, slug: string) => {
+  if (!user) return false
+  const area = AREA[slug]
+  if (area) return can(user, ...WHO[area])
+  // пользователи, журнал, редиректы — только администратор
+  return isAdmin(user)
+}

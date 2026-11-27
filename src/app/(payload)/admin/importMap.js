@@ -62,7 +62,7 @@ import { Avatar as Avatar_ff2b3aef4ce7bf470d100ee3d53f4ed9 } from '../../../comp
 import { Icon as Icon_dfe4008080d895d460898c3a6155e9ba } from '../../../components/admin/Icon'
 import { Logo as Logo_91a09b539d3c86b0aebf520e7564ce08 } from '../../../components/admin/Logo'
 import { Dashboard as Dashboard_16b88e9b8c48e393fa86591406efd08f } from '../../../components/admin/Dashboard'
-import { NavExtras as NavExtras_fd61ce14885ed107a3ad7877f371f5d6 } from '../../../components/admin/NavExtras'
+import { SideNav as SideNav_7b1745f330d6dbc4e4e343a58434ec8f } from '../../../components/admin/SideNav'
 import { AdminLook as AdminLook_13159b6ee258a69a1a07dc316af10022 } from '../../../components/admin/AdminLook'
 import { SeoAudit as SeoAudit_c33c77a78ab917a008d1d46c7cf6f38c } from '../../../components/admin/SeoAudit'
 import { LoginView as LoginView_853b7d6ada75aa2253ade7b1d734aa13 } from '../../../components/admin/LoginView'
@@ -134,7 +134,7 @@ export const importMap = {
   "/components/admin/Icon#Icon": Icon_dfe4008080d895d460898c3a6155e9ba,
   "/components/admin/Logo#Logo": Logo_91a09b539d3c86b0aebf520e7564ce08,
   "/components/admin/Dashboard#Dashboard": Dashboard_16b88e9b8c48e393fa86591406efd08f,
-  "/components/admin/NavExtras#NavExtras": NavExtras_fd61ce14885ed107a3ad7877f371f5d6,
+  "/components/admin/SideNav#SideNav": SideNav_7b1745f330d6dbc4e4e343a58434ec8f,
   "/components/admin/AdminLook#AdminLook": AdminLook_13159b6ee258a69a1a07dc316af10022,
   "/components/admin/SeoAudit#SeoAudit": SeoAudit_c33c77a78ab917a008d1d46c7cf6f38c,
   "/components/admin/LoginView#LoginView": LoginView_853b7d6ada75aa2253ade7b1d734aa13,

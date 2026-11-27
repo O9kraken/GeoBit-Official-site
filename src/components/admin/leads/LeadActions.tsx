@@ -1,6 +1,7 @@
 'use client'
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
+import { Ico } from '../SideNavClient'
 
 const intlPhone = (p?: string) => {
   const d = (p || '').replace(/\D/g, '').replace(/^8(?=\d{10}$)/, '7')
@@ -41,15 +42,13 @@ export function LeadActions({ rowData }: { rowData?: any }) {
 
   return (
     <div className="gb-act gb-act--lead" onClick={(e) => e.stopPropagation()}>
-      {wait && <span className={`gb-lead-wait${late ? ' is-late' : ''}`} title="Сколько заявка ждёт ответа">⏱ {wait}</span>}
+      {wait && <span className={`gb-lead-wait${late ? ' is-late' : ''}`} title="Сколько заявка ждёт ответа"><Ico name="clock" size={13} /> {wait}</span>}
       {phone && (
         <>
-          <a className="gb-act__b gb-act__b--icon" href={`tel:+${phone}`} title={`Позвонить +${phone}`}>📞</a>
-          <a className="gb-act__b gb-act__b--icon" href={`https://t.me/+${phone}`} target="_blank" rel="noopener" title="Открыть в Telegram">✈️</a>
-          <a className="gb-act__b gb-act__b--icon" href={`https://wa.me/${phone}`} target="_blank" rel="noopener" title="Открыть в WhatsApp">💬</a>
+          <a className="gb-act__b gb-act__b--icon" href={`tel:+${phone}`} title={`Позвонить +${phone}`} aria-label="Позвонить"><Ico name="phone" size={15} /></a>
+          <a className="gb-act__b gb-act__b--icon" href={`https://t.me/+${phone}`} target="_blank" rel="noopener" title="Открыть в Telegram" aria-label="Telegram"><Ico name="send" size={15} /></a>
         </>
       )}
-      {rowData.email && <a className="gb-act__b gb-act__b--icon" href={`mailto:${rowData.email}`} title={`Написать на ${rowData.email}`}>✉️</a>}
       {st === 'new' && (
         <button type="button" className="gb-act__b gb-act__b--go" disabled={!!busy} onClick={() => go('progress')}>
           {busy === 'progress' ? '…' : 'В работу'}
@@ -66,13 +65,13 @@ export function LeadActions({ rowData }: { rowData?: any }) {
         </>
       )}
       {(st === 'won' || st === 'lost' || st === 'spam') && (
-        <button type="button" className="gb-act__b gb-act__b--muted" disabled={!!busy} onClick={() => go('progress')} title="Вернуть в работу">
-          ↺
+        <button type="button" className="gb-act__b gb-act__b--muted" disabled={!!busy} onClick={() => go('progress')} title="Вернуть в работу" aria-label="Вернуть в работу">
+          <Ico name="undo" size={15} />
         </button>
       )}
       {st !== 'spam' && st !== 'won' && (
-        <button type="button" className="gb-act__b gb-act__b--icon gb-act__b--muted" disabled={!!busy} onClick={() => go('spam', 'Пометить заявку как спам?')} title="Спам">
-          🚫
+        <button type="button" className="gb-act__b gb-act__b--icon gb-act__b--muted" disabled={!!busy} onClick={() => go('spam', 'Пометить заявку как спам?')} title="Спам" aria-label="Пометить как спам">
+          <Ico name="ban" size={15} />
         </button>
       )}
     </div>

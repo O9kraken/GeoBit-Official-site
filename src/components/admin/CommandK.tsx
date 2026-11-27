@@ -131,7 +131,7 @@ export function CommandK() {
   return (
     <>
       <button type="button" className="gb-cmdk-btn" onClick={() => setOpen(true)} title="Поиск по админке (Ctrl+K)">
-        <span>🔎 Поиск</span>
+        <span className="gb-cmdk-btn__l"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden><path d="M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM21 21l-4.3-4.3" /></svg> Поиск</span>
         <kbd>Ctrl K</kbd>
       </button>
       {open &&

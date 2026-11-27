@@ -47,7 +47,7 @@ export async function DashStats({ payload }: { payload: Payload }) {
   )
   return (
     <>
-      <h3 className="gb-dash__title">Посещаемость сайта</h3>
+      <div className="gb-panel__head gb-panel__head--out"><h2>Посещаемость сайта</h2><span>свой счётчик без cookie</span></div>
       <div className="gb-st">
         <div className="gb-st__cards">
           {card('Сегодня', s.sum.today)}
