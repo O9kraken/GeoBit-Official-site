@@ -1,10 +1,14 @@
 import type { Metadata } from 'next'
+import { buildMeta } from '@/lib/seo'
 import { Brief } from '@/components/Brief'
 
-export const metadata: Metadata = {
-  title: 'Бриф на разработку сайта — техническое задание за 10 минут | GeoBit',
-  description: 'Ответьте на вопросы о бизнесе, целях, структуре и дизайне — из ответов автоматически соберётся техническое задание на сайт.',
-  alternates: { canonical: '/brif/' },
+export async function generateMetadata(): Promise<Metadata> {
+  return buildMeta({
+    path: '/brif/',
+    title: 'Бриф на разработку сайта — техническое задание за 10 минут | GeoBit',
+    pageTitle: 'Бриф на разработку сайта',
+    description: 'Ответьте на вопросы о бизнесе, целях, структуре и дизайне — из ответов автоматически соберётся техническое задание на сайт.',
+  })
 }
 
 export default async function BriefPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {

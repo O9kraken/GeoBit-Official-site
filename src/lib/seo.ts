@@ -59,6 +59,8 @@ export function organizationSchema(s: any) {
       closes: '19:00',
     },
   }
+  // карточка в Яндекс Бизнесе: связывает сайт с организацией и её отзывами
+  if (s?.yandexOrgId) org.hasMap = `https://yandex.ru/maps/org/${String(s.yandexOrgId).trim()}/`
   if (s?.geoLat && s?.geoLng) org.geo = { '@type': 'GeoCoordinates', latitude: s.geoLat, longitude: s.geoLng }
   const website = {
     '@context': 'https://schema.org',

@@ -66,7 +66,7 @@ export function Hero({ h, landingPrice }: { h: any; landingPrice?: string }) {
             <span>{h?.heroBadge || 'Севастополь, Крым и вся Россия'}</span>
           </div>
           <h1 className={`hero-title${(t1 + t2).length > 22 ? ' hero-title--long' : ''}`}>
-            <span className="line">{typo(t1)}</span>
+            <span className="line">{typo(t1)}</span>{' '}
             <span className="line gradient-text">{typo(t2)}</span>
           </h1>
           <p className="hero-subtitle">
@@ -183,7 +183,7 @@ export function ServicesSection({ h, services }: { h: any; services: any[] }) {
         <div className="section-header">
           <span className="section-tag">{h?.servicesTag || 'Услуги'}</span>
           <Html as="h2" className="section-title" html={h?.servicesTitle || 'Создание сайтов <span class="gradient-text">под ключ</span>'} />
-          <p className="section-desc">{h?.servicesDesc || 'Делаю сайты для бизнеса в Севастополе, по Крыму и удалённо по всей России — от лендинга за неделю до интернет-магазина. Цена известна заранее.'}</p>
+          <p className="section-desc">{h?.servicesDesc || 'Делаю сайты для бизнеса в Севастополе, по Крыму и удалённо по всей России — от лендинга за 1–2 недели до интернет-магазина. Цена известна заранее.'}</p>
         </div>
         <div className="services-grid">
           {services.slice(0, 5).map((s, i) => (

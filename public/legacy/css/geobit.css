@@ -638,3 +638,6 @@ p,li,.hero-subtitle{text-wrap:pretty}
   .gb-founder__stat-num span{font-size:.75em}
   .gb-founder__stat-label{font-size:10px}
 }
+/* макеты на /services/: подпись «Пример макета» */
+figure.svc-mock{margin:0}
+.svc-mock__note{margin-top:10px;font-size:12px;line-height:1.4;color:var(--text-muted,rgba(255,255,255,.55));text-align:center}

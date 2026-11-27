@@ -19,7 +19,7 @@ const COLORS = ['var(--accent-cyan)', 'var(--accent-purple)', 'var(--accent-pink
 const fa = (i?: string, def = 'fa-check') => (i && /^fa[srbl]? /.test(i) ? i : `fas ${i || def}`)
 
 const DEF_WHY = [
-  { icon: 'fa-bolt', title: 'Скорость', text: 'Сдаём проекты в срок без потери качества — от лендинга за неделю до магазина за месяц.' },
+  { icon: 'fa-bolt', title: 'Скорость', text: 'Сдаём проекты в срок без потери качества — от лендинга за 1–2 недели до магазина за месяц.' },
   { icon: 'fa-gem', title: 'Качество', text: 'Чистый код, современный адаптивный дизайн и высокая производительность на всех устройствах.' },
   { icon: 'fa-headset', title: 'Поддержка 24/7', text: 'Сопровождаем проект после запуска и всегда остаёмся на связи по любым вопросам.' },
   { icon: 'fa-chart-line', title: 'SEO с нуля', text: 'Оптимизируем каждый сайт под поисковые системы, чтобы он приводил клиентов из поиска.' },
@@ -64,7 +64,7 @@ export default async function AboutPage() {
         path="/about/"
         tag={g?.tag || 'О студии'}
         title={g?.title || 'Мы создаём <span class="gradient-text">цифровые продукты</span> с душой'}
-        subtitle={g?.subtitle || 'Веб-студия GeoBit — команда профессионалов с многолетним опытом'}
+        subtitle={g?.subtitle || 'Веб-студия GeoBit: сайты с нуля, напрямую с разработчиком'}
       />
 
       <section className="section-padding bg-dark-2">

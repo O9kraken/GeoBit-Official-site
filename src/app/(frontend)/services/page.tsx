@@ -51,9 +51,11 @@ export default async function ServicesPage() {
             <div className="container">
               <div className={`service-detail-grid ${index % 2 ? 'reverse' : ''}`}>
                 {s.contentHtml ? (
-                  <div className="service-detail-wysiwyg svc-mock">
-                    <div className="wysiwyg-content" dangerouslySetInnerHTML={{ __html: s.contentHtml }} />
-                  </div>
+                  <figure className="service-detail-wysiwyg svc-mock" aria-label={`Пример макета: ${s.title}`}>
+                    {/* макет с условными цифрами: Яндекс не берёт его текст в индекс и сниппет */}
+                    <div className="wysiwyg-content" aria-hidden="true" dangerouslySetInnerHTML={{ __html: String(s.contentHtml).includes('<!--noindex-->') ? s.contentHtml : `<!--noindex-->${s.contentHtml}<!--/noindex-->` }} />
+                    <figcaption className="svc-mock__note">Пример макета — имена и цифры условные</figcaption>
+                  </figure>
                 ) : img ? (
                   <div className="service-detail-img">
                     <img src={img} alt={s.image?.alt || s.title} width={600} height={500} loading="lazy" />

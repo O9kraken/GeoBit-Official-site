@@ -36,6 +36,7 @@ import * as migration_20261117_120000_contracts from './20261117_120000_contract
 import * as migration_20261127_120000_leads_pack from './20261127_120000_leads_pack';
 import * as migration_20261127_130000_briefs from './20261127_130000_briefs';
 import * as migration_20261127_140000_site_stats from './20261127_140000_site_stats';
+import * as migration_20261127_220000_trust_texts from './20261127_220000_trust_texts';
 
 export const migrations = [
   {
@@ -227,5 +228,10 @@ export const migrations = [
     up: migration_20261127_140000_site_stats.up,
     down: migration_20261127_140000_site_stats.down,
     name: '20261127_140000_site_stats',
+  },
+  {
+    up: migration_20261127_220000_trust_texts.up,
+    down: migration_20261127_220000_trust_texts.down,
+    name: '20261127_220000_trust_texts',
   },
 ];

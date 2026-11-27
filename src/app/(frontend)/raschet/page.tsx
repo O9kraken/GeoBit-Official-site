@@ -1,14 +1,18 @@
 import type { Metadata } from 'next'
+import { buildMeta } from '@/lib/seo'
 import { payload as getPayload } from '@/lib/payload'
 import { mergeConfig } from '@/lib/estimator'
 import { Estimator } from '@/components/Estimator'
 
 export const dynamic = 'force-dynamic'
 
-export const metadata: Metadata = {
-  title: 'Калькулятор стоимости сайта — цена и сроки за 2 минуты | GeoBit',
-  description: 'Отметьте, что нужно на сайте, и сразу увидите стоимость и сроки разработки: лендинг, сайт-визитка, корпоративный сайт, интернет-магазин. Севастополь и Крым.',
-  alternates: { canonical: '/raschet/' },
+export async function generateMetadata(): Promise<Metadata> {
+  return buildMeta({
+    path: '/raschet/',
+    title: 'Калькулятор стоимости сайта — цена и сроки за 2 минуты | GeoBit',
+    pageTitle: 'Калькулятор стоимости сайта',
+    description: 'Отметьте, что нужно на сайте, и сразу увидите стоимость и сроки разработки: лендинг, сайт-визитка, корпоративный сайт, интернет-магазин. Севастополь и Крым.',
+  })
 }
 
 export default async function RaschetPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
