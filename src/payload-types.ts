@@ -95,6 +95,8 @@ export interface Config {
     navigation: Navigation;
     calculator: Calculator;
     'contract-settings': ContractSetting;
+    'lead-settings': LeadSetting;
+    estimator: Estimator;
     'payload-jobs-stats': PayloadJobsStat;
   };
   globalsSelect: {
@@ -110,6 +112,8 @@ export interface Config {
     navigation: NavigationSelect<false> | NavigationSelect<true>;
     calculator: CalculatorSelect<false> | CalculatorSelect<true>;
     'contract-settings': ContractSettingsSelect<false> | ContractSettingsSelect<true>;
+    'lead-settings': LeadSettingsSelect<false> | LeadSettingsSelect<true>;
+    estimator: EstimatorSelect<false> | EstimatorSelect<true>;
     'payload-jobs-stats': PayloadJobsStatsSelect<false> | PayloadJobsStatsSelect<true>;
   };
   locale: null;
@@ -662,6 +666,7 @@ export interface User {
     | null;
   totpFails?: number | null;
   totpLockUntil?: string | null;
+  totpTrustSalt?: string | null;
   /**
    * Показывается как автор статей в блоге
    */
@@ -2217,6 +2222,7 @@ export interface UsersSelect<T extends boolean = true> {
   totpRecovery?: T;
   totpFails?: T;
   totpLockUntil?: T;
+  totpTrustSalt?: T;
   name?: T;
   role?: T;
   avatar?: T;
@@ -3072,6 +3078,127 @@ export interface ContractSetting {
   createdAt?: string | null;
 }
 /**
+ * Куда приходят уведомления о новых заявках и что написать клиенту первым сообщением.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "lead-settings".
+ */
+export interface LeadSetting {
+  id: number;
+  tgEnabled?: boolean | null;
+  /**
+   * Вида 1234567890:AAE…  Видят только администраторы
+   */
+  tgToken?: string | null;
+  /**
+   * Нажмите «Найти chat_id» выше — подставится сам
+   */
+  tgChatId?: string | null;
+  /**
+   * Только если api.telegram.org недоступен с сервера: адрес прокси или своего Bot API-сервера
+   */
+  tgApiBase?: string | null;
+  maxEnabled?: boolean | null;
+  /**
+   * Из кабинета business.max.ru → Чат-боты → Интеграция. Видят только администраторы
+   */
+  maxToken?: string | null;
+  /**
+   * Нажмите «Найти chat_id» выше — подставится сам
+   */
+  maxChatId?: string | null;
+  /**
+   * Подставляется в {подпись}
+   */
+  signature?: string | null;
+  portfolioUrl?: string | null;
+  /**
+   * Письмо уходит автоматически после заявки (не больше 2 писем в сутки на один адрес). В мессенджеры бот первым написать клиенту не может — там отправляете вы, кнопкой в заявке.
+   */
+  autoEmail?: boolean | null;
+  templates?:
+    | {
+        title?: string | null;
+        /**
+         * Через запятую, например: «визитк, визитка». Пусто — шаблон по умолчанию
+         */
+        match?: string | null;
+        text: string;
+        id?: string | null;
+      }[]
+    | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * Страница /raschet/: клиент отмечает, что нужно на сайте, и сразу видит цену и сроки. Расчёт приходит вам заявкой.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "estimator".
+ */
+export interface Estimator {
+  id: number;
+  title?: string | null;
+  intro?: string | null;
+  note?: string | null;
+  /**
+   * Клиент видит «от … до …» вокруг расчётной суммы
+   */
+  spread?: number | null;
+  types?:
+    | {
+        key: string;
+        name: string;
+        price: number;
+        days: number;
+        hint?: string | null;
+        pages?: number | null;
+        maxPages?: number | null;
+        pagePrice?: number | null;
+        pageDays?: number | null;
+        id?: string | null;
+      }[]
+    | null;
+  features?:
+    | {
+        key: string;
+        name: string;
+        price: number;
+        days?: number | null;
+        group?: ('func' | 'integr' | 'content' | 'promo') | null;
+        /**
+         * Ключи через запятую: vizitka, corp. Пусто — для всех
+         */
+        types?: string | null;
+        perPage?: boolean | null;
+        hint?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  designs?:
+    | {
+        key: string;
+        name: string;
+        mult?: number | null;
+        days?: number | null;
+        hint?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  speeds?:
+    | {
+        key: string;
+        name: string;
+        priceMult?: number | null;
+        daysMult?: number | null;
+        hint?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-jobs-stats".
  */
@@ -3620,6 +3747,93 @@ export interface ContractSettingsSelect<T extends boolean = true> {
   acceptDays?: T;
   penalty?: T;
   penaltyCap?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "lead-settings_select".
+ */
+export interface LeadSettingsSelect<T extends boolean = true> {
+  tgEnabled?: T;
+  tgToken?: T;
+  tgChatId?: T;
+  tgApiBase?: T;
+  maxEnabled?: T;
+  maxToken?: T;
+  maxChatId?: T;
+  signature?: T;
+  portfolioUrl?: T;
+  autoEmail?: T;
+  templates?:
+    | T
+    | {
+        title?: T;
+        match?: T;
+        text?: T;
+        id?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "estimator_select".
+ */
+export interface EstimatorSelect<T extends boolean = true> {
+  title?: T;
+  intro?: T;
+  note?: T;
+  spread?: T;
+  types?:
+    | T
+    | {
+        key?: T;
+        name?: T;
+        price?: T;
+        days?: T;
+        hint?: T;
+        pages?: T;
+        maxPages?: T;
+        pagePrice?: T;
+        pageDays?: T;
+        id?: T;
+      };
+  features?:
+    | T
+    | {
+        key?: T;
+        name?: T;
+        price?: T;
+        days?: T;
+        group?: T;
+        types?: T;
+        perPage?: T;
+        hint?: T;
+        id?: T;
+      };
+  designs?:
+    | T
+    | {
+        key?: T;
+        name?: T;
+        mult?: T;
+        days?: T;
+        hint?: T;
+        id?: T;
+      };
+  speeds?:
+    | T
+    | {
+        key?: T;
+        name?: T;
+        priceMult?: T;
+        daysMult?: T;
+        hint?: T;
+        id?: T;
+      };
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

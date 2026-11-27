@@ -1,6 +1,7 @@
 import type { CollectionConfig, PayloadRequest } from 'payload'
 import { authenticated } from '../access'
 import { can } from '../access/roles'
+import { leadEndpoints } from '../lib/lead-endpoints'
 
 const LEAD_STATUSES = ['new', 'progress', 'won', 'lost', 'spam']
 
@@ -31,7 +32,7 @@ export const Leads: CollectionConfig = {
     listSearchableFields: ['name', 'phone', 'email', 'service'],
     components: { beforeListTable: ['/components/admin/leads/LeadsToolbar#LeadsToolbar'] },
   },
-  endpoints: [{ path: '/:id/status', method: 'post', handler: setLeadStatus }],
+  endpoints: [{ path: '/:id/status', method: 'post', handler: setLeadStatus }, ...leadEndpoints],
   defaultSort: '-createdAt',
   access: { read: authenticated, create: nobody, update: authenticated, delete: authenticated },
   fields: [

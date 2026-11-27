@@ -25,7 +25,7 @@ export const housekeepingTask: TaskConfig<any> = {
     })
     for (const l of stale.docs as any[]) {
       const h = Math.max(1, Math.round((Date.now() - new Date(l.createdAt).getTime()) / HOUR))
-      await notifyStaff(`⏰ Заявка №${l.id} ждёт ответа уже ${h} ч${l.service ? ` — ${l.service}` : ''}\n${SITE}/admin/collections/leads/${l.id}`).catch(() => {})
+      await notifyStaff(`⏰ Заявка №${l.id} ждёт ответа уже ${h} ч${l.service ? ` — ${l.service}` : ''}\n${SITE}/admin/collections/leads/${l.id}`, p).catch(() => {})
       await p.update({ collection: 'leads', id: l.id, data: { remindedAt: new Date().toISOString() } as any, overrideAccess: true, req, context: { skipAudit: true } })
     }
     await p

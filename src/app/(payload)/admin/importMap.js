@@ -52,6 +52,9 @@ import { UserCardCell as UserCardCell_6a46a03b91cb7869532ad6c5b0fc38d7 } from '.
 import { RoleCell as RoleCell_4bb4e82c1ae104f685e1d6fd4ad1e504 } from '../../../components/admin/RoleCell'
 import { AvatarCell as AvatarCell_6a46a03b91cb7869532ad6c5b0fc38d7 } from '../../../components/admin/UserCard'
 import { OgNote as OgNote_2d7520c9d4fb6b450180a87990ba1177 } from '@/components/admin/OgNote'
+import { NotifySetup as NotifySetup_5319077275bf69fd15af7790fa894187 } from '../../../components/admin/leads/NotifySetup'
+import { TemplateLabel as TemplateLabel_5319077275bf69fd15af7790fa894187 } from '../../../components/admin/leads/NotifySetup'
+import { EstimatorShare as EstimatorShare_7c0143a8011a87262f7c55182ec38bab } from '../../../components/admin/leads/EstimatorShare'
 import { Avatar as Avatar_ff2b3aef4ce7bf470d100ee3d53f4ed9 } from '../../../components/admin/Avatar'
 import { Icon as Icon_dfe4008080d895d460898c3a6155e9ba } from '../../../components/admin/Icon'
 import { Logo as Logo_91a09b539d3c86b0aebf520e7564ce08 } from '../../../components/admin/Logo'
@@ -118,6 +121,9 @@ export const importMap = {
   "/components/admin/RoleCell#RoleCell": RoleCell_4bb4e82c1ae104f685e1d6fd4ad1e504,
   "/components/admin/UserCard#AvatarCell": AvatarCell_6a46a03b91cb7869532ad6c5b0fc38d7,
   "@/components/admin/OgNote#OgNote": OgNote_2d7520c9d4fb6b450180a87990ba1177,
+  "/components/admin/leads/NotifySetup#NotifySetup": NotifySetup_5319077275bf69fd15af7790fa894187,
+  "/components/admin/leads/NotifySetup#TemplateLabel": TemplateLabel_5319077275bf69fd15af7790fa894187,
+  "/components/admin/leads/EstimatorShare#EstimatorShare": EstimatorShare_7c0143a8011a87262f7c55182ec38bab,
   "/components/admin/Avatar#Avatar": Avatar_ff2b3aef4ce7bf470d100ee3d53f4ed9,
   "/components/admin/Icon#Icon": Icon_dfe4008080d895d460898c3a6155e9ba,
   "/components/admin/Logo#Logo": Logo_91a09b539d3c86b0aebf520e7564ce08,

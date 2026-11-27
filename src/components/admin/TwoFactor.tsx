@@ -2,7 +2,7 @@
 import { useAuth, useDocumentInfo } from '@payloadcms/ui'
 import { useEffect, useState } from 'react'
 
-type Status = { enabled: boolean; recoveryLeft: number; self: boolean }
+type Status = { enabled: boolean; recoveryLeft: number; self: boolean; trustedHere?: boolean }
 
 const api = async (path: string, init?: RequestInit) => {
   const r = await fetch(`/api/users${path}`, { credentials: 'include', headers: { 'Content-Type': 'application/json' }, ...init })
@@ -114,6 +114,17 @@ export function TwoFactorField() {
           <p>
             При входе после пароля спрашивается код из приложения. Резервных кодов осталось: <b>{st.recoveryLeft}</b>
             {st.recoveryLeft < 3 && ' — отключите и подключите защиту заново, чтобы получить новые.'}
+          </p>
+          <p>
+            {st.trustedHere ? 'Это устройство запомнено: код здесь не спрашивается 30 дней после последнего ввода.' : 'Чтобы не вводить код каждый раз, при входе отметьте «Запомнить это устройство».'}{' '}
+            <button
+              type="button"
+              className="gb-act__b gb-act__b--muted"
+              disabled={busy}
+              onClick={() => run(async () => { await api('/2fa/forget-devices', { method: 'POST' }); await load() })}
+            >
+              Забыть все устройства
+            </button>
           </p>
           <div className="gb-2fa__row">
             <input inputMode="numeric" maxLength={11} value={code} onChange={(e) => setCode(e.target.value)} placeholder="код для отключения" />

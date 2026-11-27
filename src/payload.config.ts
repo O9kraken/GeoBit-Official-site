@@ -19,6 +19,8 @@ import { Leads, Subscribers } from './collections/Leads'
 import { Prospects } from './collections/Prospects'
 import { Contracts, ContractTemplates } from './collections/Contracts'
 import { ContractSettings } from './globals/ContractSettings'
+import { LeadSettings } from './globals/LeadSettings'
+import { Estimator } from './globals/Estimator'
 import { housekeepingTask } from './jobs/housekeeping'
 import { AuditLog, withAuditCollection, withAuditGlobal } from './collections/AuditLog'
 import { Media } from './collections/Media'
@@ -95,7 +97,7 @@ export default buildConfig({
     .map(withRolesCollection)
     .map(withAuditCollection)
     .map(withIndexNow),
-  globals: [HomePage, ServicesPage, AboutPage, ContactsPage, PortfolioPage, BlogPage, FaqPage, SiteSettings, SeoSettings, Navigation, Calculator, ContractSettings].map(polishGlobal).map(withRolesGlobal).map(withAuditGlobal),
+  globals: [HomePage, ServicesPage, AboutPage, ContactsPage, PortfolioPage, BlogPage, FaqPage, SiteSettings, SeoSettings, Navigation, Calculator, ContractSettings, LeadSettings, Estimator].map(polishGlobal).map(withRolesGlobal).map(withAuditGlobal),
   editor: lexicalEditor({
     features: ({ defaultFeatures }) => [...defaultFeatures, EXPERIMENTAL_TableFeature()],
   }),

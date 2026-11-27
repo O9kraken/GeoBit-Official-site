@@ -117,6 +117,7 @@ export const Users: CollectionConfig = {
     { name: 'totpRecovery', type: 'json', hidden: true },
     { name: 'totpFails', type: 'number', hidden: true },
     { name: 'totpLockUntil', type: 'date', hidden: true },
+    { name: 'totpTrustSalt', type: 'text', hidden: true },
     { name: 'card', label: 'Пользователь', type: 'ui', admin: { disableBulkEdit: true, components: { Cell: '/components/admin/UserCard#UserCardCell' } } },
     { name: 'name', label: 'Имя', type: 'text', admin: { description: 'Показывается как автор статей в блоге' } },
     {

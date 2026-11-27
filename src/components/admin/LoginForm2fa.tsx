@@ -7,6 +7,7 @@ export function LoginForm2fa({ redirect }: { redirect: string }) {
   const [code, setCode] = useState('')
   const [step, setStep] = useState<'password' | 'code'>('password')
   const [recovery, setRecovery] = useState(false)
+  const [remember, setRemember] = useState(true)
   const [err, setErr] = useState('')
   const [busy, setBusy] = useState(false)
   const codeRef = useRef<HTMLInputElement>(null)
@@ -20,7 +21,7 @@ export function LoginForm2fa({ redirect }: { redirect: string }) {
         method: 'POST',
         credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, password, ...(step === 'code' ? { totp: code } : {}) }),
+        body: JSON.stringify({ email, password, ...(step === 'code' ? { totp: code, remember } : {}) }),
       })
       const j = await r.json().catch(() => ({}))
       const msg: string = j?.errors?.[0]?.message || j?.message || ''
@@ -73,6 +74,10 @@ export function LoginForm2fa({ redirect }: { redirect: string }) {
               onChange={(e) => setCode(recovery ? e.target.value.toUpperCase() : e.target.value.replace(/\D/g, ''))}
               placeholder={recovery ? 'ABCDE-12345' : '123456'}
             />
+          </label>
+          <label className="gb-login__remember">
+            <input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} />
+            <span>Запомнить это устройство на 30 дней — код спрашивать не буду</span>
           </label>
           <button type="button" className="gb-login__link" onClick={() => { setRecovery((v) => !v); setCode('') }}>
             {recovery ? 'Ввести код из приложения' : 'Нет телефона? Ввести резервный код'}

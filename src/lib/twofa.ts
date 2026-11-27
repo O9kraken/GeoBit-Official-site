@@ -1,4 +1,5 @@
 import QRCode from 'qrcode'
+import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto'
 import { addDataAndFileToRequest, APIError, type CollectionBeforeLoginHook, type CollectionAfterOperationHook, type Endpoint, type PayloadRequest } from 'payload'
 import { hashCode, newRecoveryCodes, newSecret, otpauthUri, verifyTotp } from './totp'
 import { isAdmin } from '../access/roles'
@@ -6,6 +7,38 @@ import { audit } from '../collections/AuditLog'
 
 const LOCK_MS = 15 * 60_000
 const MAX_FAILS = 5
+
+/* ---------- «Запомнить устройство»: подписанный cookie, после которого код не спрашивается 30 дней ----------
+   Подпись включает секрет 2FA и «соль доверенных устройств» пользователя: при отключении/сбросе 2FA
+   или по кнопке «Забыть все устройства» все такие cookie разом перестают действовать. */
+const TRUST_COOKIE = 'gb_2fa_trust'
+const TRUST_DAYS = 30
+const secureCookie = () => process.env.NODE_ENV === 'production' && !/^http:\/\/localhost/.test(process.env.SERVER_URL || '')
+const trustSig = (u: any, exp: number) =>
+  createHmac('sha256', String(process.env.PAYLOAD_SECRET || '')).update(`${u.id}.${exp}.${u.totpSecret || ''}.${u.totpTrustSalt || ''}`).digest('base64url')
+const cookieOf = (req: PayloadRequest, name: string) => {
+  const raw = req.headers.get('cookie') || ''
+  for (const part of raw.split(/;\s*/)) {
+    const i = part.indexOf('=')
+    if (i > 0 && part.slice(0, i) === name) return decodeURIComponent(part.slice(i + 1))
+  }
+  return ''
+}
+function trusted(req: PayloadRequest, u: any): boolean {
+  const [uid, exp, sig] = cookieOf(req, TRUST_COOKIE).split('.')
+  if (!uid || !exp || !sig || uid !== String(u.id) || Number(exp) < Date.now()) return false
+  const want = Buffer.from(trustSig(u, Number(exp)))
+  const got = Buffer.from(sig)
+  return want.length === got.length && timingSafeEqual(want, got)
+}
+const setCookie = (req: PayloadRequest, value: string, maxAge: number) => {
+  req.responseHeaders = req.responseHeaders || new Headers()
+  req.responseHeaders.append('Set-Cookie', `${TRUST_COOKIE}=${value}; Path=/api/users; Max-Age=${maxAge}; HttpOnly; SameSite=Strict${secureCookie() ? '; Secure' : ''}`)
+}
+function rememberDevice(req: PayloadRequest, u: any) {
+  const exp = Date.now() + TRUST_DAYS * 86400_000
+  setCookie(req, `${u.id}.${exp}.${trustSig(u, exp)}`, TRUST_DAYS * 86400)
+}
 
 const full = (req: PayloadRequest, id: string | number) =>
   req.payload.findByID({ collection: 'users', id, depth: 0, showHiddenFields: true, overrideAccess: true, req }) as Promise<any>
@@ -30,6 +63,8 @@ export const beforeLogin2fa: CollectionBeforeLoginHook = async ({ req, user }) =
   if (!u?.totpEnabled) return user
   if (u.totpLockUntil && new Date(u.totpLockUntil) > new Date()) throw new APIError('Слишком много неверных кодов. Подождите 15 минут.', 429, undefined, true)
   const code = String((req.data as any)?.totp || '').trim()
+  // устройство уже подтверждено кодом в последние 30 дней — пускаем по паролю
+  if (!code && trusted(req, u)) return user
   if (!code) throw new APIError('TOTP_REQUIRED', 401, undefined, true)
   const r = check(u, code)
   if (!r.ok) {
@@ -38,6 +73,7 @@ export const beforeLogin2fa: CollectionBeforeLoginHook = async ({ req, user }) =
     throw new APIError(fails >= MAX_FAILS ? 'Слишком много неверных кодов. Подождите 15 минут.' : 'Неверный код. Проверьте время на телефоне и попробуйте ещё раз.', 401, undefined, true)
   }
   await save(req, u.id, { totpFails: 0, totpLockUntil: null, ...(r.recovery ? { totpRecovery: r.recovery } : {}) })
+  if ((req.data as any)?.remember) rememberDevice(req, u)
   return user
 }
 
@@ -101,7 +137,7 @@ export const twofaEndpoints: Endpoint[] = [
       const u = await full(req, req.user.id)
       if (!u.totpEnabled) return Response.json({ ok: true })
       if (!check(u, String(code || '')).ok) return err('Неверный код')
-      await save(req, u.id, { totpEnabled: false, totpSecret: null, totpRecovery: null, totpPending: null })
+      await save(req, u.id, { totpEnabled: false, totpSecret: null, totpRecovery: null, totpPending: null, totpTrustSalt: randomBytes(12).toString('hex') })
       await audit(req, { action: 'update', target: 'users', targetLabel: 'Пользователи', docId: String(u.id), docTitle: u.name || u.email, changed: ['Вход с кодом: отключён'] })
       return Response.json({ ok: true })
     },
@@ -115,9 +151,21 @@ export const twofaEndpoints: Endpoint[] = [
       const id = String(req.routeParams?.id || '')
       if (String(req.user!.id) === id) return err('Свою защиту отключайте кодом в профиле')
       const u = await full(req, id)
-      await save(req, id, { totpEnabled: false, totpSecret: null, totpRecovery: null, totpPending: null, totpFails: 0, totpLockUntil: null })
+      await save(req, id, { totpEnabled: false, totpSecret: null, totpRecovery: null, totpPending: null, totpFails: 0, totpLockUntil: null, totpTrustSalt: randomBytes(12).toString('hex') })
       await audit(req, { action: 'update', target: 'users', targetLabel: 'Пользователи', docId: id, docTitle: u.name || u.email, changed: ['Вход с кодом: сброшен администратором'] })
       return Response.json({ ok: true })
+    },
+  },
+  {
+    // «Забыть все устройства»: новая соль — все cookie «запомнить устройство» перестают действовать
+    path: '/2fa/forget-devices',
+    method: 'post',
+    handler: async (req) => {
+      if (!req.user) return err('Нужно войти', 401)
+      const u = await full(req, req.user.id)
+      await save(req, u.id, { totpTrustSalt: randomBytes(12).toString('hex') })
+      await audit(req, { action: 'update', target: 'users', targetLabel: 'Пользователи', docId: String(u.id), docTitle: u.name || u.email, changed: ['Вход с кодом: забыты все устройства'] })
+      return new Response(JSON.stringify({ ok: true }), { headers: { 'Content-Type': 'application/json', 'Set-Cookie': `${TRUST_COOKIE}=; Path=/api/users; Max-Age=0; HttpOnly; SameSite=Strict${secureCookie() ? '; Secure' : ''}` } })
     },
   },
   {
@@ -129,7 +177,7 @@ export const twofaEndpoints: Endpoint[] = [
       const id = req.searchParams.get('id') || String(req.user.id)
       if (id !== String(req.user.id) && !isAdmin(req.user)) return err('Нет доступа', 403)
       const u = await full(req, id)
-      return Response.json({ enabled: Boolean(u.totpEnabled), recoveryLeft: Array.isArray(u.totpRecovery) ? u.totpRecovery.length : 0, self: id === String(req.user.id) })
+      return Response.json({ trustedHere: Boolean(u.totpEnabled) && id === String(req.user.id) && trusted(req, u), enabled: Boolean(u.totpEnabled), recoveryLeft: Array.isArray(u.totpRecovery) ? u.totpRecovery.length : 0, self: id === String(req.user.id) })
     },
   },
 ]

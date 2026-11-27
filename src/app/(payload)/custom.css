@@ -528,3 +528,25 @@ td.cell-actions { width: 1%; }
 .gb-cact .gb-btn.is-on { border-color: var(--gb-accent); }
 .gb-actp .gb-q__grid { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
 .gb-actp .gb-q__f { margin: 0; }
+.gb-login__remember { display: flex !important; flex-direction: row !important; align-items: flex-start; gap: 8px; font-size: 13px; color: var(--theme-elevation-700); cursor: pointer; }
+.gb-login__remember input { width: 16px !important; height: 16px; margin: 2px 0 0; flex: none; accent-color: #a855f7; }
+.gb-login__form .gb-login__remember input { height: 16px; padding: 0; }
+.gb-login__form .gb-login__remember span { font-weight: 500; }
+
+/* ---------- Заявки: первое сообщение, уведомления ---------- */
+.gb-fm { display: grid; gap: 10px; padding: 14px; border-radius: 12px; border: 1px solid var(--theme-elevation-150); background: var(--theme-elevation-50); }
+.gb-fm__head { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+.gb-fm__x { margin-left: auto; border: 0; background: none; color: var(--theme-elevation-500); font-size: 20px; cursor: pointer; }
+.gb-fm textarea { width: 100%; padding: 12px; border-radius: 10px; border: 1px solid var(--theme-elevation-200); background: var(--theme-elevation-0); color: var(--theme-text); font: inherit; font-size: 14px; line-height: 1.5; resize: vertical; }
+.gb-ns { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 14px; margin-bottom: 22px; }
+.gb-ns__ch { display: grid; gap: 10px; align-content: start; padding: 16px 18px; border-radius: 14px; border: 1px solid var(--theme-elevation-150); background: var(--theme-elevation-50); }
+.gb-ns__ch h4 { margin: 0; font-size: 16px; }
+.gb-ns__ch ol { margin: 0; padding-left: 18px; display: grid; gap: 6px; font-size: 13px; line-height: 1.5; color: var(--theme-elevation-700); }
+.gb-ns__ch a { color: var(--gb-accent) !important; }
+.gb-ns__ch code { padding: 1px 5px; border-radius: 5px; background: var(--theme-elevation-150); font-size: 12px; }
+.gb-ns__row, .gb-ns__found { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.gb-ns__found .gb-btn small { opacity: .6; margin-left: 6px; }
+.gb-ns__found .gb-btn.is-on { border-color: var(--gb-accent); }
+.gb-ns__ok { margin: 0; color: #17c964; font-size: 13px; }
+.gb-ns__sel { height: 36px; padding: 0 10px; border-radius: 10px; border: 1px solid var(--theme-elevation-200); background: var(--theme-elevation-50); color: var(--theme-text); font: inherit; font-size: 13px; }
+.gb-lead-actions > .gb-btn { align-self: flex-start; }
