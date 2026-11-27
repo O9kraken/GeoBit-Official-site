@@ -1,5 +1,5 @@
 'use client'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState, useRef } from 'react'
 import { estimate, featureFor, GROUPS, rubles, summary, type EChoice, type EConfig, type EFeature } from '@/lib/estimator'
 
 type Props = { cfg: EConfig; initialType?: string; refId?: string; phone?: string; telegramUrl?: string }
@@ -24,7 +24,11 @@ export function Estimator({ cfg, initialType, refId, phone, telegramUrl }: Props
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState('')
   const [ts, setTs] = useState(0)
-  useEffect(() => setTs(Math.floor(Date.now() / 1000)), [])
+  const started = useRef(0)
+  useEffect(() => {
+    setTs(Math.floor(Date.now() / 1000))
+    started.current = performance.now()
+  }, [])
 
   const r = useMemo(() => estimate(cfg, c), [cfg, c])
   const type = r.type
@@ -58,6 +62,7 @@ export function Estimator({ cfg, initialType, refId, phone, telegramUrl }: Props
         fd.set('message', [summary(cfg, c, r), comment].filter(Boolean).join('\n\n'))
         fd.set('page', '/raschet/')
         fd.set('form_ts', String(ts))
+        fd.set('form_elapsed', String(Math.round((performance.now() - started.current) / 1000)))
         fd.delete('comment')
         const res = await fetch('/ajax/', { method: 'POST', body: fd })
         const j = await res.json().catch(() => ({}))

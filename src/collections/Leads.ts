@@ -34,7 +34,8 @@ export const Leads: CollectionConfig = {
   },
   endpoints: [{ path: '/:id/status', method: 'post', handler: setLeadStatus }, ...leadEndpoints],
   defaultSort: '-createdAt',
-  access: { read: authenticated, create: nobody, update: authenticated, delete: authenticated },
+  // вручную (заявка по звонку) — из админки; с сайта заявки создаёт сервер в обход прав
+  access: { read: authenticated, create: authenticated, update: authenticated, delete: authenticated },
   fields: [
     { name: 'quick', label: 'Действия', type: 'ui', admin: { disableBulkEdit: true, components: { Cell: '/components/admin/leads/LeadActions#LeadActions' } } },
     { name: 'contactActions', type: 'ui', admin: { components: { Field: '/components/admin/LeadContact#LeadContact' } } },

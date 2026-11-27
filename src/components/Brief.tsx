@@ -1,5 +1,5 @@
 'use client'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { STEPS, requiredMissing, type Answers, type Q } from '@/lib/brief'
 
 const KEY = 'gb-brief-draft'
@@ -32,10 +32,12 @@ export function Brief({ refId, initialType }: { refId?: string; initialType?: st
   const [err, setErr] = useState('')
   const [done, setDone] = useState<string | null>(null)
   const [ts, setTs] = useState(0)
+  const started = useRef(0)
   const [restored, setRestored] = useState(false)
 
   useEffect(() => {
     setTs(Math.floor(Date.now() / 1000))
+    started.current = performance.now()
     const d = store.get()
     if (d && Object.keys(d).length > 1) {
       setA((x) => ({ ...d, ...x }))
@@ -67,7 +69,7 @@ export function Brief({ refId, initialType }: { refId?: string; initialType?: st
       const r = await fetch('/api/briefs/submit', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ answers: a, ref: refId, contact: refId ? undefined : contact, ts }),
+        body: JSON.stringify({ answers: a, ref: refId, contact: refId ? undefined : contact, ts, elapsed: Math.round((performance.now() - started.current) / 1000) }),
       })
       const j = await r.json().catch(() => ({}))
       if (!r.ok) throw new Error(j?.error || 'Не получилось отправить, попробуйте ещё раз')

@@ -82,9 +82,16 @@ export async function POST(req: Request) {
   const action = data.action
 
   // Ловушки для ботов: скрытое поле и слишком быстрое заполнение. Боту отвечаем «успехом» и ничего не сохраняем.
+  // Время заполнения: новые формы присылают его сами (form_elapsed), старые — метку времени.
+  // Метка берётся с часов посетителя: если они спешат, разница выходит отрицательной — это не бот.
   const ts = Number(data.form_ts || 0)
-  const tooFast = ts > 0 && Date.now() / 1000 - ts < 3
-  if (data.website || tooFast) return ok('Спасибо! Мы свяжемся с вами в ближайшее время.')
+  const elapsed = data.form_elapsed !== undefined && data.form_elapsed !== '' ? Number(data.form_elapsed) : NaN
+  const diff = Date.now() / 1000 - ts
+  const tooFast = Number.isFinite(elapsed) ? elapsed < 3 : ts > 0 && diff >= 0 && diff < 3
+  if (data.website || tooFast) {
+    console.warn('[lead-trap]', JSON.stringify({ why: data.website ? 'honeypot' : 'too-fast', page: data.page || '', elapsed, diff: Math.round(diff) }))
+    return ok('Спасибо! Мы свяжемся с вами в ближайшее время.')
+  }
 
   const ip = clientIp(req)
   if (limited(ip)) return fail('Слишком много отправок. Попробуйте через несколько минут или напишите нам в мессенджер.', 429)

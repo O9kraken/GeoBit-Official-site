@@ -36,7 +36,13 @@ async function submit(req: PayloadRequest) {
   await addDataAndFileToRequest(req)
   const b: any = req.data || {}
   // ловушки для ботов: скрытое поле и слишком быстрое заполнение
-  if (b.website || (Number(b.ts) > 0 && Date.now() / 1000 - Number(b.ts) < 20)) return Response.json({ ok: true })
+  // бриф быстрее 20 секунд не заполнить; часы посетителя могут спешить — тогда метка в будущем, это не бот
+  const diff = Date.now() / 1000 - Number(b.ts || 0)
+  const tooFast = Number.isFinite(Number(b.elapsed)) && b.elapsed !== undefined ? Number(b.elapsed) < 20 : Number(b.ts) > 0 && diff >= 0 && diff < 20
+  if (b.website || tooFast) {
+    console.warn('[brief-trap]', JSON.stringify({ why: b.website ? 'honeypot' : 'too-fast', elapsed: b.elapsed, diff: Math.round(diff) }))
+    return Response.json({ ok: true })
+  }
   const answers = clean(b.answers)
   if (!answers.company || !answers.field) return err('Заполните название компании и сферу деятельности')
   const p = req.payload
