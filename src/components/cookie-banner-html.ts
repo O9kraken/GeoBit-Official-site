@@ -1,2 +1,34 @@
-// Разметка cookie-баннера из старой темы (с inline-обработчиками onclick)
-export const COOKIE_BANNER_HTML = "<div class=\"cb-scene\" id=\"cb-scene\">\n  <div class=\"cb-banner\">\n    <button class=\"cb-close\" onclick=\"cbDismiss()\" aria-label=\"Закрыть\">\n      <svg viewBox=\"0 0 10 10\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\">\n        <path d=\"M1.5 1.5L8.5 8.5M8.5 1.5L1.5 8.5\" stroke=\"rgba(255,255,255,0.4)\" stroke-width=\"1.5\" stroke-linecap=\"round\"/>\n      </svg>\n    </button>\n\n    <div class=\"cb-header\">\n      <div class=\"cb-icon\">\n        <svg viewBox=\"0 0 24 24\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\">\n          <path d=\"M12 2C9.5 2 7 3.5 6 5.5C4.5 5.8 3 7 2.5 8.5C1.5 9 1 10.5 1.5 12C1 13 1.5 14.5 2.5 15C2.5 17 4 18.8 6 19.5C7 21 9 22 12 22C16.5 22 21 18 21 12C21 6.5 17 2 12 2Z\" fill=\"rgba(255,204,0,0.15)\" stroke=\"rgba(255,204,0,0.55)\" stroke-width=\"1.2\"/>\n          <circle cx=\"8.5\" cy=\"9.5\" r=\"1\" fill=\"rgba(255,204,0,0.75)\"/>\n          <circle cx=\"13\" cy=\"7\" r=\"0.8\" fill=\"rgba(255,204,0,0.75)\"/>\n          <circle cx=\"15.5\" cy=\"12\" r=\"1\" fill=\"rgba(255,204,0,0.75)\"/>\n          <circle cx=\"10\" cy=\"14.5\" r=\"1.1\" fill=\"rgba(255,204,0,0.75)\"/>\n          <circle cx=\"14\" cy=\"17\" r=\"0.7\" fill=\"rgba(255,204,0,0.75)\"/>\n        </svg>\n      </div>\n      <div>\n        <p class=\"cb-title\">Настройки cookie</p>\n        <p class=\"cb-domain\">Управление конфиденциальностью</p>\n      </div>\n    </div>\n\n    <p class=\"cb-body\">\n      Необходимые cookie нужны для работы сайта. Аналитику (Яндекс Метрика), рекламу и онлайн-чат включаем только с вашего согласия — выберите ниже. Подробнее —\n      в <a href=\"/privacy-policy/\">политике обработки персональных данных</a>.\n    </p>\n\n    <div class=\"cb-toggles\">\n      <div class=\"cb-row\">\n        <div style=\"flex:1\">\n          <p class=\"cb-row-label\">Необходимые</p>\n          <p class=\"cb-row-desc\">Сессии, безопасность</p>\n        </div>\n        <span class=\"cb-badge\">всегда вкл.</span>\n      </div>\n      <div class=\"cb-row\">\n        <div style=\"flex:1\">\n          <p class=\"cb-row-label\">Аналитика</p>\n          <p class=\"cb-row-desc\">Статистика посещений</p>\n        </div>\n        <label class=\"cb-toggle\">\n          <input type=\"checkbox\" id=\"cb-analytics\" aria-label=\"Аналитика\">\n          <span class=\"cb-track\"></span>\n        </label>\n      </div>\n      <div class=\"cb-row\">\n        <div style=\"flex:1\">\n          <p class=\"cb-row-label\">Маркетинг</p>\n          <p class=\"cb-row-desc\">Персонализированная реклама</p>\n        </div>\n        <label class=\"cb-toggle\">\n          <input type=\"checkbox\" id=\"cb-marketing\" aria-label=\"Маркетинг\">\n          <span class=\"cb-track\"></span>\n        </label>\n      </div>\n      <div class=\"cb-row\">\n        <div style=\"flex:1\">\n          <p class=\"cb-row-label\">Персонализация</p>\n          <p class=\"cb-row-desc\">Настройки и предпочтения</p>\n        </div>\n        <label class=\"cb-toggle\">\n          <input type=\"checkbox\" id=\"cb-pref\" aria-label=\"Персонализация\">\n          <span class=\"cb-track\"></span>\n        </label>\n      </div>\n    </div>\n\n    <div class=\"cb-actions\">\n      <button class=\"btn btn-outline btn-lg\" onclick=\"cbRejectAll()\">Отклонить</button>\n      <button class=\"btn btn-outline btn-lg\" onclick=\"cbSave()\">Сохранить</button>\n      <button class=\"btn btn-primary\" onclick=\"cbAcceptAll()\">Принять</button>\n    </div>\n  </div>\n</div>\n\n<div class=\"cb-toast\" id=\"cb-toast\"></div>"
+/** Разметка плашки и окна настройки. Состояние хранится в скрипте согласия. */
+export const COOKIE_BANNER_HTML = `
+  <section class="gb-cookie-bar" id="gb-cookie-bar" aria-label="Выбор cookie" hidden>
+    <div class="container gb-cookie-bar__inner">
+      <p>Аналитика и онлайн-чат включаются с вашего согласия.</p>
+      <div class="gb-cookie-actions">
+        <button type="button" class="gb-cookie-btn" data-cookie-action="reject">Отклонить</button>
+        <button type="button" class="gb-cookie-btn" data-cookie-settings aria-haspopup="dialog">Настроить</button>
+        <button type="button" class="gb-cookie-btn gb-cookie-btn--accent" data-cookie-action="accept">Принять</button>
+      </div>
+    </div>
+  </section>
+  <dialog class="gb-cookie-dialog" id="gb-cookie-settings" aria-labelledby="gb-cookie-title" aria-describedby="gb-cookie-description">
+    <form method="dialog" class="gb-cookie-dialog__panel">
+      <h2 id="gb-cookie-title">Настройки cookie</h2>
+      <p id="gb-cookie-description">Необходимые cookie всегда включены. Они, в частности, запоминают ваш выбор.</p>
+      <label class="gb-cookie-option">
+        <input type="checkbox" name="analytics">
+        <span><strong>Аналитика</strong><small>Яндекс Метрика и собственный счётчик посещений GeoBit.</small></span>
+      </label>
+      <label class="gb-cookie-option">
+        <input type="checkbox" name="pref">
+        <span><strong>Онлайн-чат</strong><small>Виджет для связи с GeoBit.</small></span>
+      </label>
+      <p>Если отключить уже включённый сервис, страница обновится.</p>
+      <a href="/privacy-policy/" class="gb-cookie-policy">Политика обработки персональных данных</a>
+      <div class="gb-cookie-actions">
+        <button type="button" class="gb-cookie-btn" data-cookie-action="reject">Отклонить всё</button>
+        <button type="button" class="gb-cookie-btn" data-cookie-action="cancel">Закрыть</button>
+        <button type="submit" class="gb-cookie-btn gb-cookie-btn--accent">Сохранить</button>
+      </div>
+    </form>
+  </dialog>
+`

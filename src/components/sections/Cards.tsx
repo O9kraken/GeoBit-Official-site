@@ -1,17 +1,21 @@
 import { postAuthor } from '@/lib/payload'
+import { projectKind } from '@/lib/project-cases'
 import { formatDateRu, mediaUrl, paths } from '@/lib/util'
 
 export function PfCard({ p }: { p: any }) {
   const cover = mediaUrl(p.cover, 'card') || mediaUrl(p.cover)
   const cat = p.categories?.[0]
-  const catSlug = cat?.slug || 'other'
+  const categories = (p.categories || []).flatMap((category: { slug?: string } | number) =>
+    typeof category === 'object' && category?.slug ? [category.slug] : [],
+  )
+  const kind = projectKind(p)
+  const clientLabel = kind === 'own' ? 'Собственный проект' : p.client
   const catName = cat?.name || p.categoryLabel || ''
   const tech = (p.technologies || '').split(',').map((t: string) => t.trim()).filter(Boolean).slice(0, 3)
   const hover = p.hoverVideo ? mediaUrl(p.hoverVideo) : ''
-  const words = (p.excerpt || '').split(/\s+/).filter(Boolean)
-  const excerpt = words.slice(0, 16).join(' ') + (words.length > 16 ? '…' : '')
+  const excerpt = p.excerpt?.trim()
   return (
-    <article className="pf-card" data-category={catSlug}>
+    <article className="pf-card" data-categories={categories.join(' ')}>
       <a href={paths.project(p.slug)} className="pf-card-link" aria-label={p.title}>
         <div className={'pf-card-media' + (hover ? ' has-anim' : '')}>
           {cover && <img src={cover} alt={p.cover?.alt || p.title} width={800} height={600} loading="lazy" decoding="async" />}
@@ -23,11 +27,11 @@ export function PfCard({ p }: { p: any }) {
           </span>
         </div>
         <div className="pf-card-body">
-          {(p.client || p.year) && (
+          {(clientLabel || p.year) && (
             <div className="pf-card-meta">
-              {p.client && (
+              {clientLabel && (
                 <span>
-                  <i className="fas fa-user-tie"></i> {p.client}
+                  <i className="fas fa-user-tie" aria-hidden="true"></i> {clientLabel}
                 </span>
               )}
               {p.year && (
@@ -49,7 +53,7 @@ export function PfCard({ p }: { p: any }) {
             </div>
           )}
           <span className="pf-card-cta">
-            Смотреть кейс <i className="fas fa-arrow-right"></i>
+            {kind === 'client' ? 'Смотреть кейс' : 'Смотреть проект'} <i className="fas fa-arrow-right" aria-hidden="true"></i>
           </span>
         </div>
       </a>
@@ -235,7 +239,7 @@ export function TestimonialsSlider({ items }: { items: any[] }) {
               {typeof t.projectRef === 'object' && t.projectRef?.slug && (
                 <a href={paths.project(t.projectRef.slug)} className="testimonial-case">
                   <span>{t.project || t.projectRef.title}</span>
-                  Смотреть кейс <i className="fas fa-arrow-right"></i>
+                  {kind === 'client' ? 'Смотреть кейс' : 'Смотреть проект'} <i className="fas fa-arrow-right" aria-hidden="true"></i>
                 </a>
               )}
             </div>

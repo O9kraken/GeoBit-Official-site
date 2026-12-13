@@ -6,8 +6,10 @@ import { clientIpFrom, overLimit } from '@/lib/rate-limit'
 export const dynamic = 'force-dynamic'
 const empty = () => new Response(null, { status: 204 })
 
-/** Отметка просмотра страницы (navigator.sendBeacon с сайта). Ничего не сохраняет о посетителе — только счётчики за день */
+/** Отметка просмотра с согласия на аналитику. В базе только агрегированные счётчики. */
 export async function POST(req: Request) {
+  if (!/(?:^|;\s*)gb_consent=v1-a1p[01](?:;|$)/.test(req.headers.get('cookie') || '')) return empty()
+
   try {
     if (Number(req.headers.get('content-length') || 0) > 2048) return empty()
     const ua = req.headers.get('user-agent') || ''

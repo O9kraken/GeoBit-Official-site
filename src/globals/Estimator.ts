@@ -11,7 +11,7 @@ const hint = { name: 'hint', label: 'Подсказка', type: 'text' as const 
 export const Estimator: GlobalConfig = {
   slug: 'estimator',
   label: 'Квиз расчёта стоимости',
-  admin: { group: 'Заявки', description: 'Страница /raschet/: клиент отмечает, что нужно на сайте, и сразу видит цену и сроки. Расчёт приходит вам заявкой.' },
+  admin: { group: 'Заявки', description: 'Основной калькулятор /raschet/. Цены и рабочие дни четырёх типов сайтов используются также в карточках услуг и FAQ. Расчёт приходит вам заявкой.' },
   access: { read: anyone, update: ({ req }) => isAdmin(req.user) || (req.user as any)?.role === 'manager' },
   fields: [
     { name: 'share', type: 'ui', admin: { components: { Field: '/components/admin/leads/EstimatorShare#EstimatorShare' } } },

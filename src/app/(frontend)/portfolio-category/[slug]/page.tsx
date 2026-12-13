@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import LegacyScripts from '@/components/LegacyScripts'
 import { escapeHtmlText } from '@/components/sections/Archive'
-import { PfCard } from '@/components/sections/Cards'
+import { PortfolioGroups } from '@/components/sections/PortfolioGroups'
 import Cta from '@/components/sections/Cta'
 import { PageHero } from '@/components/sections/Pages'
 import { findBySlug, getProjects, usedPortfolioCats } from '@/lib/payload'
@@ -39,23 +39,19 @@ export default async function PortfolioCategoryPage({ params }: P) {
         title={`Проекты: <span class="gradient-text">${escapeHtmlText(term.name)}</span>`}
         subtitle={term.description || `Реализованные проекты студии GeoBit в категории «${term.name}»`}
       />
-      <section className="section-padding portfolio portfolio-page">
-        <div className="container">
-          <div className="portfolio-filter">
-            <a href="/portfolio/" className="filter-btn">
-              Все проекты
-            </a>
-            {cats.map((c: any) => (
-              <a key={c.id} href={paths.portfolioCategory(c.slug)} className={`filter-btn ${c.id === term.id ? 'active' : ''}`}>
+      <PortfolioGroups
+        projects={list}
+        navigation={
+          <nav className="portfolio-filter" aria-label="Категории портфолио">
+            <a href="/portfolio/" className="filter-btn">Все проекты</a>
+            {cats.map((c) => (
+              <a key={c.id} href={paths.portfolioCategory(c.slug)} className={`filter-btn ${c.id === term.id ? 'active' : ''}`} aria-current={c.id === term.id ? 'page' : undefined}>
                 {c.name}
               </a>
             ))}
-          </div>
-          <div className="pf-grid">
-            {list.length ? list.map((p: any) => <PfCard key={p.id} p={p} />) : <p style={{ gridColumn: '1/-1', textAlign: 'center', color: 'var(--gray-2)' }}>В этой категории пока нет проектов.</p>}
-          </div>
-        </div>
-      </section>
+          </nav>
+        }
+      />
       <Cta />
       <LegacyScripts src={['/legacy/js/inline-cta-0.js']} />
     </main>

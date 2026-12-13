@@ -5,7 +5,10 @@
 import { AnswerBox } from '@/components/sections/Aeo'
 import { Breadcrumbs, JsonLd, faqSchema, topFaq } from '@/components/Common'
 import LegacyScripts from '@/components/LegacyScripts'
+import { ESTIMATOR_PATH } from '@/lib/estimator'
 import { PlanModal } from '@/components/sections/Pages'
+import { ServiceCaseList } from '@/components/sections/ServiceCaseList'
+import { pickedClientCases } from '@/lib/project-cases'
 import { getLandings, getProjects, getServices } from '@/lib/payload'
 import { breadcrumbSchema } from '@/lib/seo'
 import { LANDING_HUB, SITE_URL, mediaUrl, paths, stripTags } from '@/lib/util'
@@ -51,8 +54,7 @@ export async function LandingView({ doc }: { doc: any }) {
 
   const picked: any[] = (doc.services || []).filter((x: any) => typeof x === 'object' && x)
   const svc = picked.length ? picked : DEFAULT_SERVICES.map((s) => services.find((x: any) => x.slug === s)).filter(Boolean)
-  const pickedCases: any[] = (doc.cases || []).filter((x: any) => typeof x === 'object' && x)
-  const cases = (pickedCases.length ? pickedCases : [...projects].sort((a: any, b: any) => String(b.publishedAt || '').localeCompare(String(a.publishedAt || '')))).slice(0, 4)
+  const cases = pickedClientCases(projects, doc.cases || []).slice(0, 4)
 
   const cities = all.filter((l: any) => l.kind === 'city' && l.id !== doc.id)
   const industries = all.filter((l: any) => l.kind === 'industry' && l.id !== doc.id)
@@ -100,10 +102,13 @@ export async function LandingView({ doc }: { doc: any }) {
                   )}
                 </div>
               )}
-              <a href="#service-cta" className="btn btn-primary btn-lg">
-                <span>Обсудить проект</span>
-                <i className="fas fa-arrow-right"></i>
-              </a>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12 }}>
+                <button type="button" className="btn btn-primary btn-lg" data-plan-open data-service={doc.title} aria-haspopup="dialog" aria-controls="planModal">
+                  <span>Обсудить проект</span>
+                  <i className="fas fa-arrow-right" aria-hidden="true"></i>
+                </button>
+                <a href={ESTIMATOR_PATH} className="btn btn-outline btn-lg">Рассчитать стоимость</a>
+              </div>
             </div>
             {visual3d ? (
               <div className="gb-land-3d">
@@ -115,6 +120,8 @@ export async function LandingView({ doc }: { doc: any }) {
               </div>
             )}
           </div>
+
+          <ServiceCaseList cases={cases} />
 
           {(ex.title || exP.length > 0) && (
             <div className="svc-explainer-v2 gb-land-ex">
@@ -202,37 +209,6 @@ export async function LandingView({ doc }: { doc: any }) {
                     </div>
                   </a>
                 ))}
-              </div>
-            </div>
-          )}
-
-          {cases.length > 0 && (
-            <div className="svc-cases">
-              <div className="svc-cases-head">
-                <span className="section-tag">Портфолио</span>
-                <h2 className="section-title">Примеры наших работ</h2>
-              </div>
-              <div className="svc-cases-grid">
-                {cases.map((p: any) => {
-                  const cover = mediaUrl(p.cover, 'card') || mediaUrl(p.cover)
-                  const tag = p.serviceCategories?.[0]?.name || p.categoryLabel
-                  const words = (p.excerpt || '').split(/\s+/).filter(Boolean)
-                  return (
-                    <a key={p.id} href={paths.project(p.slug)} className="svc-case-card">
-                      <div className="svc-case-img">
-                        {cover && <img src={cover} alt={p.title} width={800} height={600} loading="lazy" decoding="async" />}
-                        <span className="svc-case-arrow">
-                          <i className="fas fa-arrow-right"></i>
-                        </span>
-                      </div>
-                      <div className="svc-case-body">
-                        {tag && <span className="svc-case-tag">{tag}</span>}
-                        <h3 className="svc-case-title">{p.title}</h3>
-                        {words.length > 0 && <p className="svc-case-desc">{words.slice(0, 14).join(' ') + (words.length > 14 ? '…' : '')}</p>}
-                      </div>
-                    </a>
-                  )
-                })}
               </div>
             </div>
           )}

@@ -11,6 +11,7 @@ import { LeadModal } from '@/components/LeadForm'
 import PreviewRefresh from '@/components/PreviewRefresh'
 import LegacyScripts from '@/components/LegacyScripts'
 import { HitTracker } from '@/components/HitTracker'
+import { COOKIE_BANNER_HTML } from '@/components/cookie-banner-html'
 import { JsonLd } from '@/components/Common'
 import { getGlobal, getServices } from '@/lib/payload'
 import { organizationSchema } from '@/lib/seo'
@@ -84,11 +85,13 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         </noscript>
         {/* style.css + geobit.css без неиспользуемых правил, сжатые (scripts/build-css.mjs) */}
         <link rel="stylesheet" href={av("/legacy/css/site.min.css")} />
+        <link rel="stylesheet" href={av('/legacy/css/consent-and-menu.css')} />
       </head>
       <body suppressHydrationWarning>
         <PreviewRefresh />
         <Header />
         <Dock variant="top" />
+        <div style={{ display: 'contents' }} dangerouslySetInnerHTML={{ __html: COOKIE_BANNER_HTML }} />
         <LegacyScripts src={COMMON_SCRIPTS} />
         {children}
         <Footer />

@@ -5,8 +5,9 @@ import { escapeHtmlText } from '@/components/sections/Archive'
 import { PfCard } from '@/components/sections/Cards'
 import Cta from '@/components/sections/Cta'
 import { PageHero } from '@/components/sections/Pages'
-import { findBySlug, getProjects, getServices } from '@/lib/payload'
+import { findBySlug, getProjects, getServicesWithRates } from '@/lib/payload'
 import { buildMeta } from '@/lib/seo'
+import { clientCasesForServices } from '@/lib/project-cases'
 import { paths } from '@/lib/util'
 
 type P = { params: Promise<{ slug: string }> }
@@ -28,9 +29,9 @@ export default async function ServiceCategoryPage({ params }: P) {
   const { slug } = await params
   const term = await findBySlug('service-categories', decodeURIComponent(slug), 0)
   if (!term) notFound()
-  const [all, projects] = await Promise.all([getServices(), getProjects()])
+  const [all, projects] = await Promise.all([getServicesWithRates(), getProjects()])
   const services = all.filter((s: any) => rid(s.category) === term.id)
-  const cases = projects.filter((p: any) => (p.serviceCategories || []).some((c: any) => rid(c) === term.id)).slice(0, 6)
+  const cases = clientCasesForServices(projects, services.map((s) => s.id)).slice(0, 6)
   const fa = (i?: string) => (i && /^fa[srbl]? /.test(i) ? i : `fas ${i || 'fa-code'}`)
   return (
     <main id="main" role="main">

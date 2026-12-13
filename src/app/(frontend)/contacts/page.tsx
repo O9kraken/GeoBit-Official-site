@@ -1,7 +1,8 @@
 import type { Metadata } from 'next'
 import LegacyScripts from '@/components/LegacyScripts'
 import { BudgetOptions, Consent, HiddenFields, MethodField } from '@/components/LeadForm'
-import { MessengerButtons, PageHero } from '@/components/sections/Pages'
+import { ContactQuickLinks, MessengerButtons, PageHero } from '@/components/sections/Pages'
+import { av } from '@/lib/asset'
 import { getGlobal, getServices } from '@/lib/payload'
 import { buildMeta } from '@/lib/seo'
 import { telHref } from '@/lib/util'
@@ -32,6 +33,7 @@ export default async function ContactsPage() {
   const faqs: { q: string; a: string }[] = g?.faq || []
   return (
     <main id="main" role="main">
+      <link rel="stylesheet" href={av('/legacy/css/inline-contacts.css')} precedence="default" />
       <PageHero
         crumbs={[{ label: 'Контакты' }]}
         path="/contacts/"
@@ -42,6 +44,7 @@ export default async function ContactsPage() {
       <section className="section-padding">
         <div className="container">
           <div className="contacts-grid">
+            <ContactQuickLinks s={s} />
             <div className="contact-form">
               <h2>{g?.formTitle || 'Оставить заявку'}</h2>
               <p>{g?.formSubtitle || 'Расскажите о вашем проекте — подберём оптимальное решение'}</p>
@@ -114,7 +117,7 @@ export default async function ContactsPage() {
                   </div>
                 )}
                 {s?.phone && (
-                  <div className="contact-item">
+                  <div className="contact-item contact-item--phone">
                     <div className="contact-item-icon">
                       <i className="fas fa-phone"></i>
                     </div>

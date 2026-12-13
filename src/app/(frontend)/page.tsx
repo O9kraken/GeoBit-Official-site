@@ -1,7 +1,7 @@
-import { asyncCss, av } from '@/lib/asset'
+import { ESTIMATOR_PATH } from '@/lib/estimator'
+import { siteRate, syncRateFaq } from '@/lib/site-rates'
 import type { Metadata } from 'next'
 import LegacyScripts from '@/components/LegacyScripts'
-import Calculator from '@/components/sections/Calculator'
 import Cta from '@/components/sections/Cta'
 import Dock from '@/components/sections/Dock'
 import {
@@ -15,7 +15,7 @@ import {
   ServicesSection,
   TestimonialsSection,
 } from '@/components/sections/Home'
-import { getGlobal, getPosts, getProjects, getServices, getTeam, getTestimonials, payload } from '@/lib/payload'
+import { getEstimatorConfig, getGlobal, getPosts, getProjects, getServicesWithRates, getTeam, getTestimonials } from '@/lib/payload'
 import { buildMeta } from '@/lib/seo'
 
 
@@ -25,37 +25,43 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function HomePage() {
-  const p = await payload()
-  const [h, faqPage, services, projects, team, testimonials, posts, pcats] = await Promise.all([
+  const [h, faqPage, services, projects, team, testimonials, posts, cfg] = await Promise.all([
     getGlobal<any>('home'),
     getGlobal<any>('faq-page'),
-    getServices(),
+    getServicesWithRates(),
     getProjects(),
     getTeam(),
     getTestimonials(),
     getPosts(3),
-    p.find({ collection: 'portfolio-categories', limit: 50 }).then((r) => r.docs),
+    getEstimatorConfig(),
   ])
-  const usedCats = pcats.filter((c: any) => projects.some((pr: any) => pr.categories?.some((x: any) => x.id === c.id)))
-  const faqs = h?.faq?.length ? h.faq : faqPage?.faq || []
-  const landing = services.find((s: any) => s.slug === 'landing-page')
+  const faqs = syncRateFaq(h?.faq?.length ? h.faq : faqPage?.faq || [], cfg)
+  const landing = siteRate(cfg, 'landing-page')
+  const corporate = siteRate(cfg, 'corp-site')
   return (
     <main id="main" role="main">
-      <Hero h={h} landingPrice={landing?.price || undefined} />
+      <Hero h={h} landing={landing} corporate={corporate} />
       {/* Пустой скрипт сразу после первого экрана: браузер на нём отрисовывает уже разобранную часть страницы,
           не дожидаясь разбора остального HTML — первый экран появляется раньше */}
       <script dangerouslySetInnerHTML={{ __html: '/*paint*/' }} />
       <Dock variant="hero" />
       <ServicesSection h={h} services={services} />
-      {/* стили калькулятора — здесь, а не перед первым экраном: скрипт до первого экрана задерживает его отрисовку */}
-      <script dangerouslySetInnerHTML={{ __html: asyncCss([av('/legacy/calculator/calculator.css')]) }} />
-      <Calculator />
+      <PortfolioSection projects={projects} />
+      <section id="calculator" className="section-padding" style={{ scrollMarginTop: 80 }}>
+        <div className="container">
+          <div className="section-header" style={{ marginBottom: 0 }}>
+            <h2 className="section-title">Сколько будет стоить ваш сайт?</h2>
+            <p className="section-desc">Выберите тип сайта и нужные функции, чтобы увидеть предварительную стоимость и срок.</p>
+            <a href={ESTIMATOR_PATH} className="btn btn-primary btn-lg" style={{ marginTop: 24 }}>
+              Рассчитать стоимость <i className="fas fa-arrow-right" aria-hidden="true"></i>
+            </a>
+          </div>
+        </div>
+      </section>
       <script dangerouslySetInnerHTML={{ __html: '/*y*/' }} />
       <AboutSection h={h} team={team} />
       <script dangerouslySetInnerHTML={{ __html: '/*y*/' }} />
       <ProcessSection h={h} />
-      <script dangerouslySetInnerHTML={{ __html: '/*y*/' }} />
-      <PortfolioSection projects={projects} categories={usedCats} />
       <script dangerouslySetInnerHTML={{ __html: '/*y*/' }} />
       <AdvantagesSection items={h?.advantages || []} />
       <script dangerouslySetInnerHTML={{ __html: '/*y*/' }} />
@@ -70,8 +76,6 @@ export default async function HomePage() {
           '/legacy/js/inline-about-0.js',
           '/legacy/js/inline-process-0.js',
           '/legacy/js/inline-cta-0.js',
-          '/legacy/calculator/calculator-data.js',
-          '/legacy/calculator/calculator.js',
         ]}
       />
     </main>

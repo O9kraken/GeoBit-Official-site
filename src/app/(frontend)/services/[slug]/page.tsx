@@ -4,7 +4,11 @@ import { notFound, permanentRedirect } from 'next/navigation'
 import { Breadcrumbs, JsonLd, faqSchema, topFaq } from '@/components/Common'
 import LegacyScripts from '@/components/LegacyScripts'
 import { PlanModal } from '@/components/sections/Pages'
-import { findBySlug, getProjects, getServices, cmsRedirect } from '@/lib/payload'
+import { ServiceCaseList } from '@/components/sections/ServiceCaseList'
+import { clientCasesForServices } from '@/lib/project-cases'
+import { estimateHref } from '@/lib/estimator'
+import { findBySlug, getEstimatorConfig, getProjects, getServicesWithRates, cmsRedirect } from '@/lib/payload'
+import { siteRate, syncRateFaq, syncServiceAnswer, withSiteRate } from '@/lib/site-rates'
 import { breadcrumbSchema, docMeta, serviceSchema } from '@/lib/seo'
 import { SITE_URL, lines, mediaUrl, paths } from '@/lib/util'
 
@@ -22,20 +26,22 @@ const iconOf = (i?: string) => (i && /^fa[srbl]? /.test(i) ? i : `fas ${i || 'fa
 
 export default async function ServicePage({ params }: P) {
   const { slug } = await params
-  const s = await findBySlug('services', decodeURIComponent(slug))
-  if (!s) {
+  const doc = await findBySlug('services', decodeURIComponent(slug))
+  if (!doc) {
     const to = await cmsRedirect(`/services/${slug}/`)
     if (to) permanentRedirect(to)
     notFound()
   }
-  const [allServices, projects] = await Promise.all([getServices(), getProjects()])
+  const [allServices, projects, cfg] = await Promise.all([getServicesWithRates(), getProjects(), getEstimatorConfig()])
+  const s = withSiteRate(doc, cfg)
+  const rate = siteRate(cfg, s.slug)
   const catId = typeof s.category === 'object' ? s.category?.id : s.category
   const catName = typeof s.category === 'object' ? s.category?.name : ''
   const img = mediaUrl(s.image, 'wide') || mediaUrl(s.image)
   const features: string[] = (s.features || []).map((f: any) => f.text).filter(Boolean)
   const steps: any[] = s.steps || []
   const plans: any[] = s.plans || []
-  const faqs: any[] = topFaq([...(s.faq || []), ...(s.meta?.faq || [])].filter((f: any) => f.q))
+  const faqs = topFaq(syncRateFaq([...(s.faq || []), ...(s.meta?.faq || [])].filter((f: any) => f.q), cfg, rate))
   const ex = s.explainer || {}
   const exPoints: string[] = (ex.points || []).map((p: any) => p.text).filter(Boolean)
   const exParas = splitParas(ex.text || '')
@@ -43,15 +49,8 @@ export default async function ServicePage({ params }: P) {
   const exRest = exParas.slice(1)
   const exTitle = highlightTitle(ex.title || '')
 
-  // Примеры работ: портфолио той же категории услуг, добиваем свежими до 4 (service-cases.php)
   const relId = (v: any) => (typeof v === 'object' ? v?.id : v)
-  let cases = catId ? projects.filter((p: any) => (p.serviceCategories || []).some((c: any) => relId(c) === catId)).slice(0, 4) : []
-  if (cases.length < 4) {
-    const rest = [...projects]
-      .filter((p: any) => !cases.includes(p))
-      .sort((a: any, b: any) => String(b.publishedAt || '').localeCompare(String(a.publishedAt || '')))
-    cases = [...cases, ...rest.slice(0, 4 - cases.length)]
-  }
+  const cases = s.casesEnable === false ? [] : clientCasesForServices(projects, [s.id]).slice(0, 4)
   // Смежные услуги (service-related.php)
   let related = allServices.filter((x: any) => x.id !== s.id && catId && relId(x.category) === catId)
   if (related.length < 6) related = [...related, ...allServices.filter((x: any) => x.id !== s.id && !related.includes(x)).slice(0, 8 - related.length)]
@@ -71,7 +70,7 @@ export default async function ServicePage({ params }: P) {
               )}
               <h1 style={{ fontFamily: 'var(--font-main)', fontSize: 'clamp(2rem,4vw,3.4rem)', fontWeight: 800, lineHeight: 1.12, marginBottom: 20 }}>{s.title}</h1>
               {s.shortDesc && <p className="service-lead">{s.shortDesc}</p>}
-              <AnswerBox text={s.meta?.answer} />
+              <AnswerBox text={syncServiceAnswer(s.meta?.answer, rate)} />
               {(s.price || s.duration) && (
                 <div style={{ display: 'flex', gap: 32, marginBottom: 36, flexWrap: 'wrap' }}>
                   {s.price && (
@@ -88,10 +87,15 @@ export default async function ServicePage({ params }: P) {
                   )}
                 </div>
               )}
-              <a href="#service-cta" className="btn btn-primary btn-lg">
-                <span>Обсудить проект</span>
-                <i className="fas fa-arrow-right"></i>
-              </a>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12 }}>
+                <button type="button" className="btn btn-primary btn-lg" data-plan-open data-service={s.title} aria-haspopup="dialog" aria-controls="planModal">
+                  <span>Обсудить проект</span>
+                  <i className="fas fa-arrow-right" aria-hidden="true"></i>
+                </button>
+                {rate && (
+                  <a href={estimateHref(rate.key)} className="btn btn-outline btn-lg">Рассчитать стоимость</a>
+                )}
+              </div>
             </div>
             <div style={{ position: 'relative', borderRadius: 20, overflow: 'hidden', border: '1px solid rgba(255,255,255,0.08)', minHeight: 320, background: 'radial-gradient(ellipse at center,rgba(123,47,255,0.18),rgba(10,8,18,0.4))', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
               {img ? (
@@ -101,6 +105,8 @@ export default async function ServicePage({ params }: P) {
               )}
             </div>
           </div>
+
+          <ServiceCaseList cases={cases} title={s.casesTitle || undefined} />
 
           {(ex.title || ex.text) && (
             <div className="svc-explainer-v2">
@@ -190,37 +196,6 @@ export default async function ServicePage({ params }: P) {
                     {st.text && <p style={{ color: 'var(--gray-2)', fontSize: '0.95rem', lineHeight: 1.6 }}>{st.text}</p>}
                   </div>
                 ))}
-              </div>
-            </div>
-          )}
-
-          {s.casesEnable !== false && cases.length > 0 && (
-            <div className="svc-cases">
-              <div className="svc-cases-head">
-                <span className="section-tag">Портфолио</span>
-                <h2 className="section-title">{s.casesTitle || 'Примеры наших работ'}</h2>
-              </div>
-              <div className="svc-cases-grid">
-                {cases.map((p: any) => {
-                  const cover = mediaUrl(p.cover, 'card') || mediaUrl(p.cover)
-                  const tag = p.serviceCategories?.[0]?.name || p.categoryLabel
-                  const words = (p.excerpt || '').split(/\s+/).filter(Boolean)
-                  return (
-                    <a key={p.id} href={paths.project(p.slug)} className="svc-case-card">
-                      <div className="svc-case-img">
-                        {cover && <img src={cover} alt={p.title} width={800} height={600} loading="lazy" decoding="async" />}
-                        <span className="svc-case-arrow">
-                          <i className="fas fa-arrow-right"></i>
-                        </span>
-                      </div>
-                      <div className="svc-case-body">
-                        {tag && <span className="svc-case-tag">{tag}</span>}
-                        <h3 className="svc-case-title">{p.title}</h3>
-                        {words.length > 0 && <p className="svc-case-desc">{words.slice(0, 14).join(' ') + (words.length > 14 ? '…' : '')}</p>}
-                      </div>
-                    </a>
-                  )
-                })}
               </div>
             </div>
           )}

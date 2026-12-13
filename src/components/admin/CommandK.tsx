@@ -32,7 +32,7 @@ const PLACES: [string, string][] = [
   ['Главная страница', '/admin/globals/home'],
   ['Настройки сайта', '/admin/globals/settings'],
   ['SEO и ИИ-поиск', '/admin/globals/seo-settings'],
-  ['Калькулятор', '/admin/globals/calculator'],
+  ['Калькулятор стоимости', '/admin/globals/estimator'],
   ['Меню сайта', '/admin/globals/navigation'],
   ['Пользователи и роли', '/admin/collections/users'],
   ['История изменений', '/admin/collections/audit-log'],

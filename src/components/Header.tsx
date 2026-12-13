@@ -68,6 +68,11 @@ export default async function Header() {
         <a href="/" className="logo logo--svg" aria-label="GeoBit — на главную">
           <LogoInner master />
         </a>
+        <button type="button" className="burger" id="burgerBtn" aria-label="Открыть меню" aria-controls="navLinks" aria-expanded="false">
+          <span aria-hidden="true"></span>
+          <span aria-hidden="true"></span>
+          <span aria-hidden="true"></span>
+        </button>
         <ul id="navLinks" className="nav-links">
           <li className="nav-mobile-logo">
             <a href="/" className="logo logo--svg" aria-label="GeoBit">
@@ -126,11 +131,6 @@ export default async function Header() {
         <a href="/contacts/" className="btn btn-primary nav-cta">
           Заказать сайт
         </a>
-        <button className="burger" id="burgerBtn" aria-label="Меню">
-          <span></span>
-          <span></span>
-          <span></span>
-        </button>
       </div>
     </nav>
   )

@@ -5,7 +5,7 @@ import { slugField } from '../fields/slug'
 export const Projects: CollectionConfig = {
   slug: 'projects',
   labels: { singular: 'Кейс', plural: 'Портфолио' },
-  admin: { useAsTitle: 'title', group: 'Контент', defaultColumns: ['title', 'client', 'year', 'isFeatured', 'order'] },
+  admin: { useAsTitle: 'title', group: 'Контент', defaultColumns: ['title', 'projectKind', 'client', 'year', 'order'] },
   defaultSort: 'order',
   access: { read: anyone, create: authenticated, update: authenticated, delete: authenticated },
   fields: [
@@ -69,6 +69,25 @@ export const Projects: CollectionConfig = {
     slugField(),
     { name: 'categories', label: 'Категории портфолио', type: 'relationship', relationTo: 'portfolio-categories', hasMany: true, admin: { position: 'sidebar' } },
     { name: 'serviceCategories', label: 'Категории услуг', type: 'relationship', relationTo: 'service-categories', hasMany: true, admin: { position: 'sidebar' } },
+    {
+      name: 'projectKind',
+      label: 'Тип работы',
+      type: 'select',
+      options: [
+        { label: 'Клиентский кейс', value: 'client' },
+        { label: 'Собственный проект', value: 'own' },
+        { label: 'Другая работа', value: 'other' },
+      ],
+      admin: { position: 'sidebar', description: 'На главной и в примерах услуг показываются клиентские кейсы.' },
+    },
+    {
+      name: 'relatedServices',
+      label: 'Показывать на страницах услуг',
+      type: 'relationship',
+      relationTo: 'services',
+      hasMany: true,
+      admin: { position: 'sidebar', description: 'Выбирайте только услуги, которые действительно оказаны в этом кейсе.' },
+    },
     {
       name: 'testimonials',
       label: 'Отзывы по этому кейсу',

@@ -5,7 +5,7 @@ import Founder from '@/components/sections/Founder'
 import Cta from '@/components/sections/Cta'
 import { PortfolioSection, TestimonialsSection } from '@/components/sections/Home'
 import { Newsletter, PageHero, pageFaqs } from '@/components/sections/Pages'
-import { getGlobal, getProjects, getTeam, getTestimonials, usedPortfolioCats } from '@/lib/payload'
+import { getGlobal, getProjects, getTeam, getTestimonials } from '@/lib/payload'
 import { buildMeta } from '@/lib/seo'
 import { mediaUrl } from '@/lib/util'
 
@@ -43,7 +43,7 @@ const DEF_GUAR = [
 
 export default async function AboutPage() {
   const [g, team, testimonials, projects] = await Promise.all([getGlobal<any>('about-page'), getTeam(), getTestimonials(), getProjects()])
-  const [cats, faqs] = await Promise.all([usedPortfolioCats(projects), pageFaqs(g?.faq)])
+  const faqs = await pageFaqs(g?.faq)
   const stats = g?.stats?.length
     ? g.stats.map((s: any, i: number) => ({ icon: s.icon || 'fa-star', val: s.value, lbl: s.label, color: COLORS[i] }))
     : [
@@ -233,7 +233,7 @@ export default async function AboutPage() {
       </section>
 
       <TestimonialsSection items={testimonials} />
-      <PortfolioSection projects={projects} categories={cats} />
+      <PortfolioSection projects={projects} />
       <Newsletter />
       <FaqSection faqs={faqs} />
       <Cta />

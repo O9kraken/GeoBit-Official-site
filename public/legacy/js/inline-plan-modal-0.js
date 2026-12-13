@@ -1,7 +1,8 @@
 (function(){
     var modal = document.getElementById('planModal');
     if (!modal) return;
-    var chip      = document.getElementById('planModalChip'),
+    var dialog    = modal.querySelector('[role="dialog"]'),
+        chip      = document.getElementById('planModalChip'),
         chipLabel = document.getElementById('planModalChipLabel'),
         chipName  = document.getElementById('planModalChipName'),
         chipPrice = document.getElementById('planModalChipPrice'),
@@ -13,10 +14,13 @@
         title = document.getElementById('planModalTitle'),
         form  = document.getElementById('planForm'),
         msg   = document.getElementById('planFormMsg'),
-        lastFocus = null;
+        lastFocus = null,
+        previousOverflow = '';
 
-    function openModal(plan, price, service){
-        lastFocus = document.activeElement;
+    function openModal(trigger, plan, price, service){
+        if (modal.classList.contains('open')) return;
+        lastFocus = trigger;
+        previousOverflow = document.body.style.overflow;
         fService.value = service || defaultService;
         if (plan){
             // Выбран конкретный тариф
@@ -45,13 +49,36 @@
         modal.classList.add('open');
         modal.setAttribute('aria-hidden','false');
         document.body.style.overflow='hidden';
-        var fn = document.getElementById('pm_name'); if (fn) setTimeout(function(){ fn.focus(); }, 60);
+        var firstInput = document.getElementById('pm_name');
+        (firstInput || dialog).focus({ preventScroll: true });
     }
     function closeModal(){
+        if (!modal.classList.contains('open')) return;
         modal.classList.remove('open');
+        document.body.style.overflow = previousOverflow;
+        if (lastFocus && lastFocus.isConnected) lastFocus.focus({ preventScroll: true });
         modal.setAttribute('aria-hidden','true');
-        document.body.style.overflow='';
-        if (lastFocus) lastFocus.focus();
+        lastFocus = null;
+    }
+
+    function keepTabInDialog(e){
+        var focusable = Array.from(dialog.querySelectorAll('a[href], button, input, select, textarea, [tabindex]'))
+            .filter(function(el){
+                return el.tabIndex >= 0 && !el.matches(':disabled') && el.getClientRects().length > 0
+                    && getComputedStyle(el).visibility === 'visible';
+            });
+        if (!focusable.length) {
+            e.preventDefault();
+            dialog.focus();
+            return;
+        }
+        var active = document.activeElement,
+            first = focusable[0],
+            last = focusable[focusable.length - 1];
+        if (!focusable.includes(active) || (e.shiftKey ? active === first : active === last)) {
+            e.preventDefault();
+            (e.shiftKey ? last : first).focus();
+        }
     }
 
     // Триггеры
@@ -59,6 +86,7 @@
         btn.addEventListener('click', function(e){
             e.preventDefault();
             openModal(
+                btn,
                 btn.getAttribute('data-plan'),
                 btn.getAttribute('data-price'),
                 btn.getAttribute('data-service')
@@ -69,7 +97,15 @@
     modal.querySelectorAll('[data-plan-close]').forEach(function(el){
         el.addEventListener('click', closeModal);
     });
-    document.addEventListener('keydown', function(e){ if (e.key==='Escape' && modal.classList.contains('open')) closeModal(); });
+    document.addEventListener('keydown', function(e){
+        if (!modal.classList.contains('open')) return;
+        if (e.key === 'Escape') {
+            e.preventDefault();
+            closeModal();
+        } else if (e.key === 'Tab') {
+            keepTabInDialog(e);
+        }
+    });
 
     // Отправка через существующий AJAX adelf_contact
     if (form){

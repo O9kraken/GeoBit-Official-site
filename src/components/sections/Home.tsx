@@ -1,5 +1,8 @@
 import { FaqList, Html, JsonLd, MaxIcon, faqSchema, topFaq, type FaqItem } from '@/components/Common'
-import { paths, typo } from '@/lib/util'
+import { ESTIMATOR_PATH, rubles, workingDays, type EType } from '@/lib/estimator'
+import { portfolioGroups, spotlightCase } from '@/lib/project-cases'
+import { mediaUrl, paths, typo } from '@/lib/util'
+import type { Project } from '@/payload-types'
 import { BlogCard, PfCard, TestimonialsSlider } from './Cards'
 import Founder from './Founder'
 
@@ -10,9 +13,9 @@ const actionHref = (action?: string, custom?: string) => {
     case 'contacts':
       return '/contacts/'
     case 'calculator':
-      return '#calculator'
+      return ESTIMATOR_PATH
     case 'custom':
-      return custom || '/'
+      return custom === '#calculator' || custom === '/#calculator' ? ESTIMATOR_PATH : custom || '/'
     default:
       return null // popup
   }
@@ -38,7 +41,7 @@ function HeroButton({ text, action, custom, primary }: { text: string; action?: 
   )
 }
 
-export function Hero({ h, landingPrice }: { h: any; landingPrice?: string }) {
+export function Hero({ h, landing, corporate }: { h: any; landing?: EType; corporate?: EType }) {
   const t1: string = h?.heroTitle1 || 'Сайты для бизнеса'
   const t2: string = h?.heroTitle2 || 'в Севастополе и Крыму'
   const stats: { value: number; suffix?: string; label: string }[] = h?.heroStats?.length
@@ -55,12 +58,19 @@ export function Hero({ h, landingPrice }: { h: any; landingPrice?: string }) {
         { icon: 'fas fa-file-signature', text: 'Цена в договоре' },
         { icon: 'fas fa-map-marker-alt', text: 'Севастополь' },
       ]
+  const shownStats = landing ? stats.map((stat) => /на\s+лендинг/i.test(stat.label)
+    ? { value: landing.days, suffix: '', label: 'Раб. дней на лендинг' }
+    : stat) : stats
+  let subtitle: string = h?.heroSubtitle ||
+    'Лендинги и корпоративные сайты с уникальным дизайном, без шаблонов. Цена фиксируется в договоре, вы работаете напрямую с разработчиком.'
+  if (landing) subtitle = subtitle.replace(/(лендинг[а-яё-]*\s+от\s+)[\d\s]+₽/iu, (_, prefix: string) => prefix + rubles(landing.price))
+  if (corporate) subtitle = subtitle.replace(/(корпоративн[а-яё]+\s+сайт[а-яё]*\s+от\s+)[\d\s]+₽/iu, (_, prefix: string) => prefix + rubles(corporate.price))
   return (
     <section className="hero" id="hero">
       <canvas id="heroCanvas"></canvas>
       <div className="hero-bg-grid"></div>
       <div className="container">
-        <div className="hero-content">
+        <div className="hero-content" style={{ minWidth: 0, maxWidth: 'min(720px, calc(100vw - 32px))' }}>
           <div className="hero-badge">
             <span className="badge-dot"></span>
             <span>{h?.heroBadge || 'Севастополь, Крым и вся Россия'}</span>
@@ -70,15 +80,15 @@ export function Hero({ h, landingPrice }: { h: any; landingPrice?: string }) {
             <span className="line gradient-text">{typo(t2)}</span>
           </h1>
           <p className="hero-subtitle">
-            {h?.heroSubtitle ||
-              'Лендинги и корпоративные сайты с уникальным дизайном, без шаблонов. Цена фиксируется в договоре, вы работаете напрямую с разработчиком.'}
+            {subtitle}
           </p>
           <div className="hero-actions">
-            <HeroButton primary text={h?.heroCta1Text || 'Рассчитать стоимость'} action={h?.heroCta1Action || 'calculator'} custom={h?.heroCta1ActionCustom} />
+            <HeroButton primary text="Подобрать тип сайта" action="custom" custom="/services/#service-formats" />
+            <HeroButton text={h?.heroCta1Text || 'Рассчитать стоимость'} action={h?.heroCta1Action || 'calculator'} custom={h?.heroCta1ActionCustom} />
             <HeroButton text={h?.heroCta2Text || 'Написать в Telegram'} action={h?.heroCta2Action || 'custom'} custom={h?.heroCta2ActionCustom || 'https://t.me/KRAKENO9'} />
           </div>
           <div className="hero-stats">
-            {stats.map((st, i) => (
+            {shownStats.map((st, i) => (
               <span key={i} style={{ display: 'contents' }}>
                 {i > 0 && <div className="stat-divider"></div>}
                 <div className="stat-item">
@@ -135,7 +145,7 @@ export function Hero({ h, landingPrice }: { h: any; landingPrice?: string }) {
                   <li className="in">
                     <span className="t-prop">landing</span>
                     <span className="t-pun">: </span>
-                    <span className="t-num">{`'от ${landingPrice || '29 900 ₽'}'`}</span>
+                    <span className="t-num">{landing ? `'от ${rubles(landing.price)}'` : "'по договору'"}</span>
                     <span className="t-pun">,</span>
                   </li>
                   <li>
@@ -146,7 +156,7 @@ export function Hero({ h, landingPrice }: { h: any; landingPrice?: string }) {
               </div>
               <div className="hcode__status">
                 <span>
-                  <i className="fas fa-bolt" aria-hidden="true"></i>Лендинг 1–2 недели
+                  <i className="fas fa-bolt" aria-hidden="true"></i>{landing ? `Лендинг от ${workingDays(landing.days, true)}` : 'Лендинг под ключ'}
                 </span>
                 <span>
                   <i className="fas fa-search" aria-hidden="true"></i>SEO с первого дня
@@ -183,7 +193,7 @@ export function ServicesSection({ h, services }: { h: any; services: any[] }) {
         <div className="section-header">
           <span className="section-tag">{h?.servicesTag || 'Услуги'}</span>
           <Html as="h2" className="section-title" html={h?.servicesTitle || 'Создание сайтов <span class="gradient-text">под ключ</span>'} />
-          <p className="section-desc">{h?.servicesDesc || 'Делаю сайты для бизнеса в Севастополе, по Крыму и удалённо по всей России — от лендинга за 1–2 недели до интернет-магазина. Цена известна заранее.'}</p>
+          <p className="section-desc">{h?.servicesDesc?.replace(/лендинга за 1[–-]2 недели/gi, 'лендинга') || 'Делаю сайты для бизнеса в Севастополе, по Крыму и удалённо по всей России — от лендинга до интернет-магазина. Цена известна заранее.'}</p>
         </div>
         <div className="services-grid">
           {services.slice(0, 5).map((s, i) => (
@@ -356,34 +366,65 @@ export function ProcessSection({ h }: { h: any }) {
   )
 }
 
-export function PortfolioSection({ projects, categories }: { projects: any[]; categories: any[] }) {
+export function PortfolioSection({ projects }: { projects: Project[] }) {
+  const cases = portfolioGroups(projects).client
+  if (!cases.length) return null
+
+  const featured = spotlightCase(cases)
+  const cover = featured ? mediaUrl(featured.cover, 'wide') || mediaUrl(featured.cover) : ''
+  const outcomes = featured?.results?.filter(({ value, label }) => value && label && !value.includes('₽')).slice(0, 2) || []
+  const otherCases = cases.filter((project) => project.id !== featured?.id).slice(0, 3)
+
   return (
-    <section className="portfolio section-padding" id="portfolio">
+    <section className="portfolio section-padding" id="portfolio" aria-labelledby="home-client-cases-title">
       <div className="container">
         <div className="section-header">
-          <span className="section-tag">Портфолио</span>
-          <h2 className="section-title" dangerouslySetInnerHTML={{ __html: 'Последние <span class="gradient-text">работы</span>' }} />
-          <p className="section-desc">Сайты для бизнеса, логотипы и собственные проекты — в каждом кейсе задача, решение и результат</p>
+          <h2 className="section-title" id="home-client-cases-title">Клиентские <span className="gradient-text">кейсы</span></h2>
+          <p className="section-desc">Что нужно было клиентам, какую работу выполнила GeoBit и что получилось.</p>
         </div>
-        <div className="portfolio-filter">
-          <button className="filter-btn active" data-filter="all">
-            Все
-          </button>
-          {categories.map((c) => (
-            <button className="filter-btn" data-filter={c.slug} key={c.id}>
-              {c.name}
-            </button>
-          ))}
-        </div>
-        <div className="pf-grid">
-          {projects.slice(0, 6).map((p) => (
-            <PfCard p={p} key={p.id} />
-          ))}
-        </div>
+        {featured && (
+          <article aria-labelledby="featured-client-case-title" style={{
+            display: 'grid',
+            gridTemplateColumns: cover ? 'repeat(auto-fit, minmax(min(100%, 340px), 1fr))' : 'minmax(0, 1fr)',
+            gap: 24,
+            alignItems: 'center',
+            padding: 'clamp(16px, 3vw, 36px)',
+            border: '1px solid rgba(124,0,255,0.28)',
+            borderRadius: 'var(--radius-lg)',
+            background: 'var(--dark-3)',
+            marginBottom: 26,
+          }}>
+            <div style={{ minWidth: 0 }}>
+              <span className="section-tag">Клиентский кейс</span>
+              <h3 className="section-title" id="featured-client-case-title" style={{ fontSize: 'clamp(1.55rem, 3vw, 2.4rem)', margin: '10px 0 12px' }}>{featured.title}</h3>
+              {featured.excerpt && <p style={{ color: 'var(--white-3)', lineHeight: 1.6 }}>{featured.excerpt}</p>}
+              {outcomes.length > 0 && (
+                <ul style={{ listStyle: 'none', margin: '16px 0', padding: 0, color: 'var(--gray-2)' }}>
+                  {outcomes.map((item, index) => (
+                    <li key={item.id || index}>
+                        <strong style={{ color: 'var(--white)' }}>{item.value}</strong>
+                        {/^[0-9]/.test(item.value) ? ' — ' : ' '}{item.label}
+                      </li>
+                  ))}
+                </ul>
+              )}
+              <a href={paths.project(featured.slug)} className="btn btn-primary btn-lg" style={{ marginTop: 16 }}>
+                Смотреть кейс <i className="fas fa-arrow-right" aria-hidden="true"></i>
+              </a>
+            </div>
+            {cover && (
+              <img src={cover} alt={typeof featured.cover === 'object' ? featured.cover?.alt || featured.title : featured.title}
+                width={800} height={500} loading="lazy" decoding="async" style={{ display: 'block', width: '100%', height: 'auto', borderRadius: 'var(--radius)' }} />
+            )}
+          </article>
+        )}
+        {otherCases.length > 0 && (
+          <div className="pf-grid">
+            {otherCases.map((project) => <PfCard p={project} key={project.id} />)}
+          </div>
+        )}
         <div className="section-cta">
-          <a href="/portfolio/" className="btn btn-outline btn-lg">
-            Смотреть все проекты
-          </a>
+          <a href="/portfolio/" className="btn btn-outline btn-lg">Смотреть всё портфолио</a>
         </div>
       </div>
     </section>

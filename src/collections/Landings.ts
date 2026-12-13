@@ -78,7 +78,7 @@ export const Landings: CollectionConfig = {
               type: 'relationship',
               relationTo: 'projects',
               hasMany: true,
-              admin: { description: 'Пусто — свежие работы из портфолио.' },
+              admin: { description: 'Выберите клиентские кейсы, подходящие этой странице. Если список пуст, блок скрыт.' },
             },
             {
               name: 'steps',

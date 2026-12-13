@@ -1,0 +1,58 @@
+.contact-quick-links {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .contacts-grid {
+    gap: 24px;
+  }
+
+  .contact-quick-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .contact-quick-link {
+    display: flex;
+    flex: 1 1 calc(50% - 5px);
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    min-height: 48px;
+    padding: 10px 14px;
+    border: 1px solid rgba(255,255,255,.12);
+    border-radius: var(--radius);
+    background: var(--dark-3);
+    color: var(--white);
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  .contact-quick-link--phone {
+    flex-basis: 100%;
+  }
+
+  .contact-quick-link > :first-child {
+    color: var(--accent-cyan);
+    flex-shrink: 0;
+  }
+
+  .contact-quick-link:hover {
+    border-color: var(--accent-cyan);
+  }
+
+  .contact-quick-link:focus-visible {
+    outline: 2px solid var(--accent-cyan);
+    outline-offset: 3px;
+  }
+
+  .contact-item--phone,
+  .contact-messengers-desktop {
+    display: none;
+  }
+
+  .contacts-grid .contact-form {
+    min-width: 0;
+  }
+}

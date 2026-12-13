@@ -1,7 +1,6 @@
 import { getGlobal, getLandings, getServices } from '@/lib/payload'
 import { LANDING_HUB, paths, telHref } from '@/lib/util'
 import { LogoInner, MaxIcon } from './Common'
-import { COOKIE_BANNER_HTML } from './cookie-banner-html'
 
 export default async function Footer() {
   const [s, nav, services, landings] = await Promise.all([getGlobal<any>('settings'), getGlobal<any>('navigation'), getServices(), getLandings().catch(() => [] as any[])])
@@ -141,7 +140,7 @@ export default async function Footer() {
                   {l.label}
                 </a>
               ))}
-              <a href="#" data-cookie-settings>
+              <a href="#gb-cookie-settings" data-cookie-settings aria-haspopup="dialog">
                 Настройки cookie
               </a>
             </div>
@@ -151,7 +150,6 @@ export default async function Footer() {
       <button className="scroll-top" id="scrollTop" aria-label="Наверх">
         <i className="fas fa-chevron-up"></i>
       </button>
-      <div style={{ display: 'contents' }} dangerouslySetInnerHTML={{ __html: COOKIE_BANNER_HTML }} />
     </>
   )
 }

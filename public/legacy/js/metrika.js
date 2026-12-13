@@ -1,53 +1,80 @@
-/* Яндекс Метрика — только после согласия на «Аналитику» (cookie-баннер) */
+/* Яндекс Метрика — только после согласия на аналитику. */
 (function () {
-  var id = window.GEOBIT_CFG && window.GEOBIT_CFG.metrikaId;
-  if (!id) return;
-  var loaded = false;
-  function loadMetrika() {
-    if (loaded) return;
-    loaded = true;
-    (function (m, e, t, r, i, k, a) {
-      m[i] = m[i] || function () { (m[i].a = m[i].a || []).push(arguments) };
-      m[i].l = 1 * new Date();
-      k = e.createElement(t), a = e.getElementsByTagName(t)[0], k.async = 1, k.src = r, a.parentNode.insertBefore(k, a)
-    })(window, document, 'script', 'https://mc.yandex.ru/metrika/tag.js', 'ym');
-    window.ym(Number(id), 'init', { clickmap: true, trackLinks: true, accurateTrackBounce: true, webvisor: false });
-  }
-  function check(c) { if (c && c.analytics) loadMetrika(); }
-  try { check(JSON.parse(localStorage.getItem('cb_consent') || 'null')); } catch (e) {}
-  document.addEventListener('cb:consent', function (e) { check(e.detail); });
-  // Цели: отправка заявки и клики по контактам
-  window.geobitGoal = function (name) { try { if (loaded && window.ym) window.ym(Number(id), 'reachGoal', name); } catch (e) {} };
-  document.addEventListener('click', function (e) {
-    var a = e.target.closest && e.target.closest('a[href]');
-    if (!a) return;
-    var h = a.getAttribute('href') || '';
-    if (h.indexOf('tel:') === 0) window.geobitGoal('click_phone');
-    else if (/t\.me\//.test(h)) window.geobitGoal('click_telegram');
-    else if (/max\.ru\//.test(h)) window.geobitGoal('click_max');
-    else if (/wa\.me\//.test(h)) window.geobitGoal('click_whatsapp');
-  });
-})();
+  if (document.documentElement.classList.contains('gb-in-preview')) return;
 
-/* Бейдж рейтинга Яндекс Бизнеса в подвале: до согласия — обычная ссылка, после — живой бейдж (iframe Яндекса ставит свои cookie) */
-(function () {
-  var id = window.GEOBIT_CFG && window.GEOBIT_CFG.yaBadge;
-  if (!id) return;
-  function show() {
-    var a = document.querySelector('.ya-badge');
-    if (!a || a.getAttribute('data-done')) return;
-    a.setAttribute('data-done', '1');
-    var f = document.createElement('iframe');
-    f.src = 'https://yandex.ru/sprav/widget/rating-badge/' + encodeURIComponent(id) + '?type=rating&theme=dark';
-    f.width = '150'; f.height = '50'; f.setAttribute('frameborder', '0'); f.title = 'Рейтинг GeoBit на Яндекс Картах';
-    f.loading = 'lazy'; f.className = 'ya-badge-frame';
-    a.parentNode.insertBefore(f, a.nextSibling);
-    a.style.display = 'none';
+  var config = window.GEOBIT_CFG || {};
+  var id = Number(config.metrikaId);
+  var validId = Number.isSafeInteger(id) && id > 0;
+  var script = null;
+  var badge = null;
+  var badgeLink = document.querySelector('.ya-badge');
+  var enabled = false;
+
+  function setMetrika(allowed) {
+    if (!validId) return;
+    window['disableYaCounter' + id] = !allowed;
+    if (!allowed) {
+      if (script) {
+        try { window.ym(id, 'destruct'); } catch (error) {}
+        script.remove();
+        script = null;
+      }
+      return;
+    }
+    if (script) return;
+
+    window.ym = window.ym || function () { (window.ym.a = window.ym.a || []).push(arguments); };
+    window.ym.l = Date.now();
+    script = document.createElement('script');
+    script.src = 'https://mc.yandex.ru/metrika/tag.js';
+    script.async = true;
+    document.head.appendChild(script);
+    window.ym(id, 'init', { clickmap: true, trackLinks: true, accurateTrackBounce: true, webvisor: false });
   }
-  function check(c) { if (c && c.analytics) show(); }
-  function init() {
-    try { check(JSON.parse(localStorage.getItem('cb_consent') || 'null')); } catch (e) {}
-    document.addEventListener('cb:consent', function (e) { check(e.detail); });
+
+  function setBadge(allowed) {
+    if (!badgeLink || !config.yaBadge) return;
+    if (!allowed) {
+      if (badge) {
+        badge.remove();
+        badge = null;
+      }
+      badgeLink.style.display = '';
+      return;
+    }
+    if (badge) return;
+    badge = document.createElement('iframe');
+    badge.src = 'https://yandex.ru/sprav/widget/rating-badge/' + encodeURIComponent(config.yaBadge) + '?type=rating&theme=dark';
+    badge.width = '150';
+    badge.height = '50';
+    badge.title = 'Рейтинг GeoBit на Яндекс Картах';
+    badge.loading = 'lazy';
+    badge.className = 'ya-badge-frame';
+    badgeLink.after(badge);
+    badgeLink.style.display = 'none';
   }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+
+  function apply(consent) {
+    enabled = Boolean(consent && consent.analytics);
+    setMetrika(enabled);
+    setBadge(enabled);
+  }
+
+  window.geobitGoal = function (name) {
+    try {
+      if (enabled && script) window.ym(id, 'reachGoal', name);
+    } catch (error) {}
+  };
+  document.addEventListener('click', function (event) {
+    var link = event.target.closest?.('a[href]');
+    if (!link) return;
+    var href = link.getAttribute('href') || '';
+    if (href.startsWith('tel:')) window.geobitGoal('click_phone');
+    else if (/t\.me\//.test(href)) window.geobitGoal('click_telegram');
+    else if (/max\.ru\//.test(href)) window.geobitGoal('click_max');
+    else if (/wa\.me\//.test(href)) window.geobitGoal('click_whatsapp');
+  });
+
+  apply(window.geobitConsent);
+  document.addEventListener('cb:consent', function (event) { apply(event.detail); });
 })();

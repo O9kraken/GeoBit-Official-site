@@ -73,19 +73,62 @@ const burgerBtn = document.getElementById('burgerBtn');
 const navLinks = document.getElementById('navLinks');
 
 if (burgerBtn && navLinks) {
-    burgerBtn.addEventListener('click', () => {
-        burgerBtn.classList.toggle('active');
-        navLinks.classList.toggle('open');
-        document.body.style.overflow = navLinks.classList.contains('open') ? 'hidden' : '';
-    });
+    const mobileNav = window.matchMedia('(max-width: 900px)');
+    let restoreOverflow = '';
 
-    // Close on nav link click
-    navLinks.querySelectorAll('.nav-link').forEach(link => {
-        link.addEventListener('click', () => {
-            burgerBtn.classList.remove('active');
-            navLinks.classList.remove('open');
-            document.body.style.overflow = '';
+    function closeMobileNav(restoreFocus = false) {
+        const wasOpen = navLinks.classList.contains('open');
+        burgerBtn.classList.remove('active');
+        burgerBtn.setAttribute('aria-expanded', 'false');
+        burgerBtn.setAttribute('aria-label', 'Открыть меню');
+        if (wasOpen && restoreFocus) burgerBtn.focus({ preventScroll: true });
+        navLinks.classList.remove('open');
+        navLinks.inert = mobileNav.matches;
+        if (!wasOpen) return;
+
+        document.body.style.overflow = restoreOverflow;
+        navLinks.querySelectorAll('.drop-open').forEach(item => {
+            item.classList.remove('drop-open');
+            item.querySelector('.nav-drop-toggle')?.setAttribute('aria-expanded', 'false');
         });
+    }
+
+    function openMobileNav() {
+        restoreOverflow = document.body.style.overflow;
+        document.body.style.overflow = 'hidden';
+        navLinks.inert = false;
+        navLinks.classList.add('open');
+        burgerBtn.classList.add('active');
+        burgerBtn.setAttribute('aria-expanded', 'true');
+        burgerBtn.setAttribute('aria-label', 'Закрыть меню');
+        navLinks.querySelector('.nav-link')?.focus({ preventScroll: true });
+    }
+
+    closeMobileNav();
+    mobileNav.addEventListener('change', () => closeMobileNav());
+    burgerBtn.addEventListener('click', () => {
+        if (!mobileNav.matches) return;
+        if (navLinks.classList.contains('open')) closeMobileNav(true);
+        else openMobileNav();
+    });
+    navLinks.addEventListener('click', event => {
+        if (event.target.closest?.('a[href]')) closeMobileNav(true);
+    });
+    document.addEventListener('keydown', event => {
+        if (!navLinks.classList.contains('open')) return;
+        if (event.key === 'Escape') {
+            event.preventDefault();
+            closeMobileNav(true);
+        } else if (event.key === 'Tab') {
+            const focusable = [burgerBtn, ...navLinks.querySelectorAll('a[href], button:not([disabled])')]
+                .filter(el => el.tabIndex >= 0 && el.getClientRects().length && getComputedStyle(el).visibility === 'visible');
+            const first = focusable[0];
+            const last = focusable[focusable.length - 1];
+            if (!focusable.includes(document.activeElement) || (event.shiftKey ? document.activeElement === first : document.activeElement === last)) {
+                event.preventDefault();
+                (event.shiftKey ? last : first)?.focus();
+            }
+        }
     });
 }
 
@@ -450,12 +493,14 @@ function initPortfolioFilter() {
         filterBtns.forEach(btn => {
             btn.addEventListener('click', () => {
                 const filter = btn.getAttribute('data-filter');
-                filterBtns.forEach(b => b.classList.remove('active'));
-                btn.classList.add('active');
+                filterBtns.forEach(b => {
+                    b.classList.toggle('active', b === btn);
+                    if (b.hasAttribute('aria-pressed')) b.setAttribute('aria-pressed', String(b === btn));
+                });
 
                 items.forEach(item => {
-                    const category = item.getAttribute('data-category');
-                    if (filter === 'all' || category === filter) {
+                    const categories = (item.getAttribute('data-categories') || item.getAttribute('data-category') || '').split(/\s+/);
+                    if (filter === 'all' || categories.includes(filter)) {
                         item.classList.remove('hidden');
                         item.style.animation = 'filterIn 0.4s ease forwards';
                     } else {

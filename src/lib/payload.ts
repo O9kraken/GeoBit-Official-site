@@ -1,6 +1,8 @@
 import configPromise from '@payload-config'
 import { getPayload } from 'payload'
 import { cache } from 'react'
+import { mergeConfig } from './estimator'
+import { withSiteRate } from './site-rates'
 
 export const payload = cache(async () => getPayload({ config: configPromise }))
 
@@ -13,6 +15,13 @@ export const getServices = cache(async () => {
   const p = await payload()
   const r = await p.find({ collection: 'services', sort: 'order', limit: 100, depth: 1 })
   return r.docs
+})
+
+export const getEstimatorConfig = cache(async () => mergeConfig(await getGlobal('estimator').catch(() => undefined)))
+
+export const getServicesWithRates = cache(async () => {
+  const [services, cfg] = await Promise.all([getServices(), getEstimatorConfig()])
+  return services.map((service) => withSiteRate(service, cfg))
 })
 
 export const getLandings = cache(async () => {

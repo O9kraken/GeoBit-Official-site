@@ -3,8 +3,10 @@ import type { Metadata } from 'next'
 import { FaqSection, Html } from '@/components/Common'
 import LegacyScripts from '@/components/LegacyScripts'
 import Cta from '@/components/sections/Cta'
+import ServiceFormats from '@/components/sections/ServiceFormats'
 import { PageHero, PlanModal, pageFaqs } from '@/components/sections/Pages'
-import { getGlobal, getServices } from '@/lib/payload'
+import { ESTIMATOR_PATH } from '@/lib/estimator'
+import { getGlobal, getServicesWithRates } from '@/lib/payload'
 import { buildMeta, breadcrumbSchema } from '@/lib/seo'
 import { JsonLd } from '@/components/Common'
 import { SITE_URL, lines, mediaUrl, paths } from '@/lib/util'
@@ -19,7 +21,7 @@ const anchorOf = (s: any) => s.anchor || s.slug
 const iconOf = (i?: string) => (i && /^fa[srbl]? /.test(i) ? i : `fas ${i || 'fa-code'}`)
 
 export default async function ServicesPage() {
-  const [g, services] = await Promise.all([getGlobal<any>('services-page'), getServices()])
+  const [g, services] = await Promise.all([getGlobal<any>('services-page'), getServicesWithRates()])
   const faqs = await pageFaqs(g?.faq)
   const plans: any[] = g?.plans || []
   return (
@@ -31,6 +33,12 @@ export default async function ServicesPage() {
         title={g?.title || 'Наши <span class="gradient-text">услуги</span>'}
         subtitle={g?.subtitle || 'Полный цикл создания веб-присутствия — от идеи и дизайна до запуска и SEO-продвижения'}
       />
+      <ServiceFormats services={services} />
+      <div className="container" style={{ marginBottom: 32 }}>
+        <a href={ESTIMATOR_PATH} className="btn btn-primary btn-lg">
+          Рассчитать стоимость сайта <i className="fas fa-arrow-right" aria-hidden="true"></i>
+        </a>
+      </div>
       <section style={{ padding: '24px 0', background: 'var(--dark-2)', borderBottom: '1px solid rgba(255,255,255,0.06)' }}>
         <div className="container">
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', justifyContent: 'center' }}>

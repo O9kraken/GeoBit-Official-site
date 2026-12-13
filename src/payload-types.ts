@@ -977,6 +977,14 @@ export interface Project {
   categories?: (number | PortfolioCategory)[] | null;
   serviceCategories?: (number | ServiceCategory)[] | null;
   /**
+   * На главной и в примерах услуг показываются клиентские кейсы.
+   */
+  projectKind?: ('client' | 'own' | 'other') | null;
+  /**
+   * Выбирайте только услуги, которые действительно оказаны в этом кейсе.
+   */
+  relatedServices?: (number | Service)[] | null;
+  /**
    * Привязка делается в самом отзыве: поле «Кейс в портфолио»
    */
   testimonials?: {
@@ -2008,6 +2016,8 @@ export interface ProjectsSelect<T extends boolean = true> {
   slug?: T;
   categories?: T;
   serviceCategories?: T;
+  projectKind?: T;
+  relatedServices?: T;
   testimonials?: T;
   isFeatured?: T;
   order?: T;

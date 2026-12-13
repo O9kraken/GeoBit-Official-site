@@ -1,6 +1,6 @@
 'use client'
 import { useEffect, useMemo, useState, useRef } from 'react'
-import { estimate, featureFor, GROUPS, rubles, summary, type EChoice, type EConfig, type EFeature } from '@/lib/estimator'
+import { estimate, featureFor, GROUPS, rubles, summary, workingDays, type EChoice, type EConfig, type EFeature } from '@/lib/estimator'
 
 type Props = { cfg: EConfig; initialType?: string; refId?: string; phone?: string; telegramUrl?: string }
 
@@ -17,7 +17,7 @@ export function Estimator({ cfg, initialType, refId, phone, telegramUrl }: Props
     type: firstType?.key || '',
     pages: firstType?.pages || 1,
     design: cfg.designs.find((d) => Number(d.mult) === 1)?.key || cfg.designs[0]?.key || '',
-    speed: cfg.speeds[0]?.key || '',
+    speed: cfg.speeds.find((s) => Number(s.priceMult) === 1 && Number(s.daysMult) === 1)?.key || cfg.speeds[0]?.key || '',
     features: [],
   })
   const [sent, setSent] = useState(false)
@@ -86,7 +86,7 @@ export function Estimator({ cfg, initialType, refId, phone, telegramUrl }: Props
               <button type="button" key={t.key} className={`es-card${c.type === t.key ? ' is-on' : ''}`} onClick={() => pickType(t.key)} aria-pressed={c.type === t.key}>
                 <b>{t.name}</b>
                 {t.hint && <small>{t.hint}</small>}
-                <em>от {rubles(t.price)} · от {t.days} {plural(t.days, 'дня', 'дней', 'дней')}</em>
+                <em>от {rubles(t.price)} · от {workingDays(t.days, true)}</em>
               </button>
             ))}
           </div>
@@ -166,7 +166,7 @@ export function Estimator({ cfg, initialType, refId, phone, telegramUrl }: Props
             от {rubles(r.low)} до {rubles(r.high)}
           </p>
           <p className="es-sum__days">
-            Срок: <b>{r.daysMin}–{r.daysMax} рабочих {plural(r.daysMax, 'дня', 'дней', 'дней')}</b>
+            Срок: <b>{r.daysMin}–{workingDays(r.daysMax)}</b>
           </p>
           <ul className="es-sum__lines">
             {r.lines.map((l, i) => (
@@ -225,7 +225,7 @@ export function Estimator({ cfg, initialType, refId, phone, telegramUrl }: Props
               )}
               {err && <p className="es-err">{err}</p>}
               <button type="submit" className="es-send" disabled={busy}>
-                {busy ? 'Отправляю…' : refId ? 'Отправить расчёт Георгию' : 'Получить точный расчёт'}
+                {busy ? 'Отправляю…' : refId ? 'Отправить расчёт Георгию' : 'Уточнить стоимость проекта'}
               </button>
               <p className="es-hint">
                 {refId ? 'Расчёт добавится к вашей заявке — повторно оставлять контакты не нужно.' : 'Перезвоню или напишу в течение часа в рабочее время. Без спама и навязчивых звонков.'}

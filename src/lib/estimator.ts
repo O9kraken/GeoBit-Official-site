@@ -1,6 +1,12 @@
 /* Квиз-калькулятор стоимости и сроков: значения по умолчанию и сам расчёт.
    Файл без серверных зависимостей — используется и на странице /raschet/, и на сервере. */
 
+export const ESTIMATOR_PATH = '/raschet/'
+
+export function estimateHref(type?: string) {
+  return type ? `${ESTIMATOR_PATH}?${new URLSearchParams({ type })}` : ESTIMATOR_PATH
+}
+
 export type EType = { key: string; name: string; hint?: string; price: number; days: number; pages: number; maxPages: number; pagePrice: number; pageDays: number }
 export type EFeature = { key: string; name: string; hint?: string; group: 'func' | 'integr' | 'content' | 'promo'; price: number; days: number; perPage?: boolean; types?: string }
 export type EDesign = { key: string; name: string; hint?: string; mult: number; days: number }
@@ -106,7 +112,9 @@ export function estimate(cfg: EConfig, c: EChoice): EResult {
   const extra = Math.max(0, pages - N(type?.pages, 1))
   const mult = N(design?.mult, 1)
   const lines: EResult['lines'] = []
-  const base = r100((N(type?.price) + extra * N(type?.pagePrice)) * mult)
+  const startingPrice = N(type?.price)
+  const subtotal = startingPrice + extra * N(type?.pagePrice)
+  const base = mult === 1 ? subtotal : r100(subtotal * mult)
   lines.push({ name: `${type?.name || 'Сайт'}${extra ? `, ${pages} стр.` : ''}${design ? ` — ${design.name.toLowerCase()}` : ''}`, price: base })
   let days = N(type?.days) + extra * N(type?.pageDays) + N(design?.days)
   let featDays = 0
@@ -122,12 +130,26 @@ export function estimate(cfg: EConfig, c: EChoice): EResult {
   const pm = N(speed?.priceMult, 1)
   if (pm !== 1) lines.push({ name: speed?.name || 'Срочность', price: r100(sub * (pm - 1)) })
   const total = lines.reduce((s, l) => s + l.price, 0)
-  const sp = N(cfg.spread, 10) / 100
+  const sp = Math.max(0, Math.min(100, N(cfg.spread, 10))) / 100
+  // The range respects the advertised minimum unless an explicit cheaper option is selected.
+  const low = Math.min(total, Math.max(Math.min(startingPrice, total), r100(total * (1 - sp))))
+  const high = Math.max(total, r100(total * (1 + sp)))
   const daysMin = Math.max(3, Math.ceil(days * N(speed?.daysMult, 1)))
-  return { type, design, speed, pages, lines, total, low: r100(total * (1 - sp)), high: r100(total * (1 + sp)), daysMin, daysMax: Math.ceil(daysMin * 1.25) }
+  return { type, design, speed, pages, lines, total, low, high, daysMin, daysMax: Math.ceil(daysMin * 1.25) }
 }
 
 export const rubles = (n: number) => `${Math.round(n).toLocaleString('ru-RU').replace(/ /g, ' ')} ₽`
+
+export function workingDays(days: number, afterFrom = false) {
+  const ones = days % 10
+  const lastTwo = days % 100
+  if (afterFrom) return `${days} ${ones === 1 && lastTwo !== 11 ? 'рабочего дня' : 'рабочих дней'}`
+  if (lastTwo < 11 || lastTwo > 14) {
+    if (ones === 1) return `${days} рабочий день`
+    if (ones >= 2 && ones <= 4) return `${days} рабочих дня`
+  }
+  return `${days} рабочих дней`
+}
 
 /** Сводка для заявки. Без пустых строк: обработчик форм берёт её целиком до первой пустой строки */
 export function summary(cfg: EConfig, c: EChoice, r: EResult) {

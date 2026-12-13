@@ -22,8 +22,8 @@ export const Services: CollectionConfig = {
             {
               type: 'row',
               fields: [
-                { name: 'price', label: 'Цена', type: 'text', admin: { description: 'Например: 29 900 ₽' } },
-                { name: 'duration', label: 'Срок', type: 'text', admin: { description: 'Например: 7 дней' } },
+                { name: 'price', label: 'Цена', type: 'text', admin: { description: 'Для четырёх типов сайтов публичный ориентир берётся из настроек расчёта стоимости. Для остальных услуг укажите цену здесь.' } },
+                { name: 'duration', label: 'Срок', type: 'text', admin: { description: 'Для четырёх типов сайтов срок в рабочих днях берётся из настроек расчёта стоимости.' } },
                 { name: 'number', label: 'Номер', type: 'text' },
               ],
             },

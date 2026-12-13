@@ -3,7 +3,8 @@ import { FaqList, JsonLd, faqSchema } from '@/components/Common'
 import LegacyScripts from '@/components/LegacyScripts'
 import Cta from '@/components/sections/Cta'
 import { PageHero } from '@/components/sections/Pages'
-import { getGlobal } from '@/lib/payload'
+import { getEstimatorConfig, getGlobal } from '@/lib/payload'
+import { syncRateFaq } from '@/lib/site-rates'
 import { buildMeta } from '@/lib/seo'
 
 
@@ -19,8 +20,8 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function FaqPage() {
-  const g = await getGlobal<any>('faq-page')
-  const faqs = g?.faq || []
+  const [g, cfg] = await Promise.all([getGlobal<any>('faq-page'), getEstimatorConfig()])
+  const faqs = syncRateFaq(g?.faq || [], cfg)
   return (
     <main id="main" role="main">
       <PageHero

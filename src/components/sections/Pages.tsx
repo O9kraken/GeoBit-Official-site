@@ -2,8 +2,9 @@ import { convertLexicalToHTML } from '@payloadcms/richtext-lexical/html'
 import { Breadcrumbs, Html, JsonLd, MaxIcon } from '@/components/Common'
 import { breadcrumbSchema } from '@/lib/seo'
 import { Consent, HiddenFields, MethodField } from '@/components/LeadForm'
-import { getGlobal } from '@/lib/payload'
-import { mediaUrl } from '@/lib/util'
+import { getEstimatorConfig, getGlobal } from '@/lib/payload'
+import { syncRateFaq } from '@/lib/site-rates'
+import { mediaUrl, telHref } from '@/lib/util'
 import type { FaqItem } from '@/components/Common'
 
 export type Crumb = { label: string; href?: string }
@@ -60,9 +61,8 @@ export const richHtml = (data: any) => {
 
 /** FAQ для внутренних страниц: свои вопросы страницы → общие со страницы FAQ (как template-parts/faq.php) */
 export async function pageFaqs(own?: FaqItem[] | null): Promise<FaqItem[]> {
-  if (own?.length) return own
-  const f = await getGlobal<any>('faq-page')
-  return f?.faq || []
+  const faqs = own?.length ? own : (await getGlobal<{ faq?: FaqItem[] }>('faq-page'))?.faq || []
+  return syncRateFaq(faqs, await getEstimatorConfig())
 }
 
 /** template-parts/newsletter.php */
@@ -137,7 +137,7 @@ export function PlanModal({ service = '' }: { service?: string }) {
   return (
     <div className="gbx-modal" id="planModal" aria-hidden="true">
       <div className="gbx-modal-overlay" data-plan-close></div>
-      <div className="gbx-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="planModalTitle">
+      <div className="gbx-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="planModalTitle" aria-describedby="planModalSub" tabIndex={-1}>
         <button type="button" className="gbx-modal-x" data-plan-close aria-label="Закрыть">
           <i className="fas fa-xmark"></i>
         </button>
@@ -196,20 +196,48 @@ export function PlanModal({ service = '' }: { service?: string }) {
   )
 }
 
+type ContactChannels = { phone?: string | null; telegramUrl?: string | null; maxUrl?: string | null; instagramUrl?: string | null }
+
+function messengerLinks(s?: ContactChannels | null) {
+  return [
+    { href: s?.telegramUrl, cls: 'tg', icon: <i className="fab fa-telegram fa-lg" aria-hidden="true"></i>, label: 'Telegram' },
+    { href: s?.maxUrl, cls: 'max', icon: <MaxIcon className="fa-lg" />, label: 'MAX' },
+    { href: s?.instagramUrl, cls: 'ig', icon: <i className="fab fa-instagram fa-lg" aria-hidden="true"></i>, label: 'Instagram' },
+  ].filter((item) => item.href)
+}
+
+export function ContactQuickLinks({ s }: { s?: ContactChannels | null }) {
+  const items = messengerLinks(s)
+  if (!s?.phone && !items.length) return null
+
+  return (
+    <nav className="contact-quick-links" aria-label="Связаться напрямую">
+      {s?.phone && (
+        <a href={telHref(s.phone)} className="contact-quick-link contact-quick-link--phone" aria-label={`Позвонить: ${s.phone}`}>
+          <i className="fas fa-phone" aria-hidden="true"></i>
+          {s.phone}
+        </a>
+      )}
+      {items.map(({ href, cls, icon, label }) => (
+        <a key={cls} href={href || undefined} className="contact-quick-link" target="_blank" rel="noopener">
+          {icon}
+          {label}
+        </a>
+      ))}
+    </nav>
+  )
+}
+
 /** Кнопки мессенджеров страницы «Контакты» */
-export function MessengerButtons({ s }: { s: any }) {
-  const items = [
-    s?.telegramUrl && { href: s.telegramUrl, cls: 'tg', icon: <i className="fab fa-telegram fa-lg"></i>, label: 'Telegram' },
-    s?.maxUrl && { href: s.maxUrl, cls: 'max', icon: <MaxIcon className="fa-lg" />, label: 'MAX' },
-    s?.instagramUrl && { href: s.instagramUrl, cls: 'ig', icon: <i className="fab fa-instagram fa-lg"></i>, label: 'Instagram' },
-  ].filter(Boolean) as any[]
+export function MessengerButtons({ s }: { s?: ContactChannels | null }) {
+  const items = messengerLinks(s)
   if (!items.length) return null
   return (
-    <>
+    <div className="contact-messengers-desktop">
       <h3 style={{ fontSize: '0.9rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: 1, marginBottom: 16, color: 'var(--white)' }}>Мессенджеры</h3>
       <div className="contact-messengers">
         {items.map((it) => (
-          <a key={it.cls} href={it.href} className={`contact-messenger-btn ${it.cls}`} target="_blank" rel="noopener">
+          <a key={it.cls} href={it.href || undefined} className={`contact-messenger-btn ${it.cls}`} target="_blank" rel="noopener">
             {it.icon}
             <div>
               <div>{it.label}</div>
@@ -218,7 +246,7 @@ export function MessengerButtons({ s }: { s: any }) {
           </a>
         ))}
       </div>
-    </>
+    </div>
   )
 }
 

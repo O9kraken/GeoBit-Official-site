@@ -8,6 +8,7 @@ import Cta from '@/components/sections/Cta'
 import { pageFaqs } from '@/components/sections/Pages'
 import { findBySlug, getProjects, getProjectTestimonials, cmsRedirect } from '@/lib/payload'
 import { breadcrumbSchema, docMeta } from '@/lib/seo'
+import { FEATURED_CLIENT_CASE_SLUG, portfolioGroups, projectKind } from '@/lib/project-cases'
 import { SITE_URL, autop, mediaUrl, paths } from '@/lib/util'
 
 
@@ -33,13 +34,14 @@ export default async function ProjectPage({ params }: P) {
   const resultTxt = results.map((r) => (r.label ? `${r.value} — ${r.label}` : r.value)).join('. ')
   const cover = mediaUrl(p.cover, 'wide') || mediaUrl(p.cover)
   const displayCat = p.categoryLabel || catName
+  const kind = projectKind(p)
+  const coffeeCase = p.slug === FEATURED_CLIENT_CASE_SLUG && kind === 'client'
   const tsr = [
     { label: 'Задача', text: p.challenge, mod: 'task' },
-    { label: 'Решение', text: p.solution, mod: 'solution' },
+    { label: 'Что сделала GeoBit', text: p.solution, mod: 'solution' },
     { label: 'Результат', text: resultTxt, mod: 'result' },
   ].filter((i) => i.text)
-  // «Другие проекты»: в WP было orderby=rand — берём стабильный порядок, чтобы страница кэшировалась
-  const others = all.filter((x: any) => x.id !== p.id).slice(0, 3)
+  const others = portfolioGroups(all)[kind].filter((project) => project.id !== p.id).slice(0, 3)
   const info = [
     ['Клиент', p.client],
     ['Тип проекта', displayCat],
@@ -54,7 +56,11 @@ export default async function ProjectPage({ params }: P) {
           <div className="pf-single-hero">
             <div className="pf-single-cover">{cover && <img src={cover} decoding="async" alt={p.title} width={800} height={600} />}</div>
             <div className="pf-single-text">
-              {catName && <span className="section-tag pf-single-tag">{catName}</span>}
+              {(kind !== 'other' || catName) && (
+                <span className="section-tag pf-single-tag">
+                  {kind === 'client' ? 'Клиентский кейс' : kind === 'own' ? 'Собственный проект' : catName}
+                </span>
+              )}
               <h1 className="pf-single-title">{p.title}</h1>
               <p className="pf-single-lead">{p.excerpt}</p>
               <AnswerBox text={p.meta?.answer} />
@@ -88,7 +94,12 @@ export default async function ProjectPage({ params }: P) {
               </div>
               {p.url && (
                 <a href={p.url} className="btn btn-primary btn-lg" target="_blank" rel="noopener">
-                  <i className="fas fa-external-link-alt"></i> Открыть сайт
+                  <i className="fas fa-external-link-alt" aria-hidden="true"></i> {kind === 'client' && !coffeeCase ? 'Сайт клиента' : 'Открыть сайт'}
+                </a>
+              )}
+              {coffeeCase && (
+                <a href="/contacts/" className="btn btn-outline btn-lg" style={{ width: '100%', justifyContent: 'center', marginTop: 12 }}>
+                  Обсудить похожий сайт
                 </a>
               )}
             </div>
@@ -175,14 +186,14 @@ export default async function ProjectPage({ params }: P) {
             </div>
           )}
 
-          <div className="pf-single-others">
-            <h3 className="pf-single-section-title">Другие проекты</h3>
-            <div className="pf-grid">
-              {others.map((o: any) => (
-                <PfCard key={o.id} p={o} />
-              ))}
+          {others.length > 0 && (
+            <div className="pf-single-others">
+              <h3 className="pf-single-section-title">{kind === 'client' ? 'Другие клиентские кейсы' : kind === 'own' ? 'Другие собственные проекты' : 'Другие работы'}</h3>
+              <div className="pf-grid">
+                {others.map((o) => <PfCard key={o.id} p={o} />)}
+              </div>
             </div>
-          </div>
+          )}
         </div>
       </section>
       <FaqSection faqs={p.meta?.faq?.length ? p.meta.faq : faqs} />

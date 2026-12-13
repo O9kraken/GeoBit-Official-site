@@ -82,7 +82,7 @@ const MAP: Group[] = [
       { label: 'Контакты, соцсети, счётчики', href: G('settings'), slug: 'settings', icon: 'gear' },
       { label: 'SEO и ИИ-поиск', href: G('seo-settings'), slug: 'seo-settings', icon: 'search' },
       { label: 'Меню сайта', href: G('navigation'), slug: 'navigation', icon: 'menu' },
-      { label: 'Калькулятор на главной', href: G('calculator'), slug: 'calculator', icon: 'calc' },
+      { label: 'Старый калькулятор (архив)', href: G('calculator'), slug: 'calculator', icon: 'calc' },
       { label: 'Редиректы', href: C('redirects'), slug: 'redirects', icon: 'redirect' },
       { label: 'Пользователи и роли', href: C('users'), slug: 'users', icon: 'shield' },
       { label: 'История изменений', href: C('audit-log'), slug: 'audit-log', icon: 'history' },

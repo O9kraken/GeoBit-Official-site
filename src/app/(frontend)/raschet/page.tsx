@@ -1,14 +1,14 @@
 import type { Metadata } from 'next'
 import { buildMeta } from '@/lib/seo'
-import { payload as getPayload } from '@/lib/payload'
-import { mergeConfig } from '@/lib/estimator'
+import { getEstimatorConfig, getGlobal } from '@/lib/payload'
+import { ESTIMATOR_PATH } from '@/lib/estimator'
 import { Estimator } from '@/components/Estimator'
 
 export const dynamic = 'force-dynamic'
 
 export async function generateMetadata(): Promise<Metadata> {
   return buildMeta({
-    path: '/raschet/',
+    path: ESTIMATOR_PATH,
     title: 'Калькулятор стоимости сайта — цена и сроки за 2 минуты | GeoBit',
     pageTitle: 'Калькулятор стоимости сайта',
     description: 'Отметьте, что нужно на сайте, и сразу увидите стоимость и сроки разработки: лендинг, сайт-визитка, корпоративный сайт, интернет-магазин. Севастополь и Крым.',
@@ -17,12 +17,10 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function RaschetPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const sp = await searchParams
-  const p = await getPayload()
-  const [g, site]: any[] = await Promise.all([
-    p.findGlobal({ slug: 'estimator' as any, depth: 0 }).catch(() => ({})),
-    p.findGlobal({ slug: 'settings' as any, depth: 0 }).catch(() => ({})),
+  const [cfg, site] = await Promise.all([
+    getEstimatorConfig(),
+    getGlobal<{ phone?: string; telegramUrl?: string }>('settings').catch(() => undefined),
   ])
-  const cfg = mergeConfig(g)
   const one = (v: any) => (Array.isArray(v) ? v[0] : v) as string | undefined
   const ref = one(sp.ref)
   return (
