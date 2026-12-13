@@ -6,24 +6,26 @@ import Cta from '@/components/sections/Cta'
 import ServiceFormats from '@/components/sections/ServiceFormats'
 import { PageHero, PlanModal, pageFaqs } from '@/components/sections/Pages'
 import { ESTIMATOR_PATH } from '@/lib/estimator'
-import { getGlobal, getServicesWithRates } from '@/lib/payload'
+import { getEstimatorConfig, getGlobal, getServicesWithRates } from '@/lib/payload'
+import { discountMoneyText, discountPriceField } from '@/lib/site-rates'
 import { buildMeta, breadcrumbSchema } from '@/lib/seo'
 import { JsonLd } from '@/components/Common'
 import { SITE_URL, lines, mediaUrl, paths } from '@/lib/util'
 
 
 export async function generateMetadata(): Promise<Metadata> {
-  const g = await getGlobal<any>('services-page')
-  return buildMeta({ path: '/services/', seo: g?.seo, title: 'Услуги веб-студии GeoBit' })
+  const [g, cfg] = await Promise.all([getGlobal<any>('services-page'), getEstimatorConfig()])
+  const seo = g?.seo ? { ...g.seo, title: discountMoneyText(g.seo.title, cfg.discountPercent), description: discountMoneyText(g.seo.description, cfg.discountPercent) } : undefined
+  return buildMeta({ path: '/services/', seo, title: 'Услуги веб-студии GeoBit' })
 }
 
 const anchorOf = (s: any) => s.anchor || s.slug
 const iconOf = (i?: string) => (i && /^fa[srbl]? /.test(i) ? i : `fas ${i || 'fa-code'}`)
 
 export default async function ServicesPage() {
-  const [g, services] = await Promise.all([getGlobal<any>('services-page'), getServicesWithRates()])
+  const [g, services, cfg] = await Promise.all([getGlobal<any>('services-page'), getServicesWithRates(), getEstimatorConfig()])
   const faqs = await pageFaqs(g?.faq)
-  const plans: any[] = g?.plans || []
+  const plans = (g?.plans || []).map((plan: { price?: string | null }) => ({ ...plan, price: discountPriceField(plan.price, cfg.discountPercent) }))
   return (
     <main id="main" role="main">
       <link rel="stylesheet" href={av("/legacy/css/inline-services-0.css")} precedence="default" />
@@ -33,7 +35,7 @@ export default async function ServicesPage() {
         title={g?.title || 'Наши <span class="gradient-text">услуги</span>'}
         subtitle={g?.subtitle || 'Полный цикл создания веб-присутствия — от идеи и дизайна до запуска и SEO-продвижения'}
       />
-      <ServiceFormats services={services} />
+      <ServiceFormats services={services} discountPercent={cfg.discountPercent} />
       <div className="container" style={{ marginBottom: 32 }}>
         <a href={ESTIMATOR_PATH} className="btn btn-primary btn-lg">
           Рассчитать стоимость сайта <i className="fas fa-arrow-right" aria-hidden="true"></i>
@@ -74,8 +76,8 @@ export default async function ServicesPage() {
                     {num} — {s.title}
                   </span>
                   <h2>{s.title}</h2>
-                  {s.shortDesc && <p className="service-lead">{s.shortDesc}</p>}
-                  {s.excerpt && <div dangerouslySetInnerHTML={{ __html: `<p>${s.excerpt}</p>` }} />}
+                  {s.shortDesc && <p className="service-lead">{discountMoneyText(s.shortDesc, cfg.discountPercent)}</p>}
+                  {s.excerpt && <div dangerouslySetInnerHTML={{ __html: `<p>${discountMoneyText(s.excerpt, cfg.discountPercent)}</p>` }} />}
                   {s.features?.length > 0 && (
                     <ul className="service-includes">
                       {s.features.map((f: any, i: number) => (

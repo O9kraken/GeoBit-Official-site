@@ -1,6 +1,8 @@
 import config from '@payload-config'
 import { getPayload } from 'payload'
 import { SITE_URL, paths, stripTags } from '@/lib/util'
+import { getEstimatorConfig } from '@/lib/payload'
+import { discountMoneyText, discountPriceField, siteRate, syncRateFaq, syncServiceAnswer, withSiteRate } from '@/lib/site-rates'
 import { profileLinks } from '@/lib/seo'
 
 export const dynamic = 'force-dynamic'
@@ -15,7 +17,7 @@ export async function GET() {
   const p = await getPayload({ config })
   const s: any = await p.findGlobal({ slug: 'seo-settings', depth: 0 }).catch(() => ({}))
   if (s?.llmsEnabled === false) return new Response('Not found', { status: 404 })
-  const [site, home, faqPage, services, projects, posts, landings]: any[] = await Promise.all([
+  const [site, home, faqPage, services, projects, posts, landings, cfg]: any[] = await Promise.all([
     p.findGlobal({ slug: 'settings', depth: 0 }).catch(() => ({})),
     p.findGlobal({ slug: 'home', depth: 0 }).catch(() => ({})),
     p.findGlobal({ slug: 'faq-page', depth: 0 }).catch(() => ({})),
@@ -23,6 +25,7 @@ export async function GET() {
     p.find({ collection: 'projects', limit: 50, depth: 0, sort: 'order' }).then((r) => r.docs),
     p.find({ collection: 'posts', limit: 100, depth: 0, sort: '-publishedAt', where: { _status: { equals: 'published' } } }).then((r) => r.docs),
     p.find({ collection: 'landings' as any, limit: 100, depth: 0, sort: 'order' }).then((r) => r.docs).catch(() => []),
+    getEstimatorConfig(),
   ])
   const visible = (d: any) => !d?.meta?.noindex
   const u = (path: string) => `${SITE_URL}${path}`
@@ -46,9 +49,11 @@ export async function GET() {
   if (profiles.length) out.push('Профили компании: ' + profiles.join(', ') + '.', '')
 
   out.push('## Услуги', '')
-  for (const sv of services.filter(visible)) {
+  for (const doc of services.filter(visible)) {
+    const sv = withSiteRate(doc, cfg)
+    const rate = siteRate(cfg, doc.slug)
     const facts = [sv.price && `от ${sv.price}`, sv.duration && `срок от ${sv.duration}`].filter(Boolean).join(', ')
-    const about = clean(sv.meta?.answer) || clean(sv.meta?.description) || clean(sv.shortDesc) || clean(sv.excerpt)
+    const about = clean(syncServiceAnswer(sv.meta?.answer, rate, cfg.discountPercent)) || clean(discountMoneyText(sv.meta?.description || sv.shortDesc || sv.excerpt, cfg.discountPercent))
     out.push(`- [${sv.title}](${u(paths.service(sv.slug))})${facts ? ` (${facts})` : ''}: ${about}`)
   }
   out.push('')
@@ -57,8 +62,9 @@ export async function GET() {
   if (land.length) {
     out.push('## Города и отрасли', '')
     for (const l of land) {
-      const facts = [l.price && `от ${l.price}`, l.duration && `срок от ${l.duration}`].filter(Boolean).join(', ')
-      const about = clean(l.meta?.answer) || clean(l.meta?.description) || clean(l.shortDesc)
+      const price = discountPriceField(l.price, cfg.discountPercent)
+      const facts = [price && `от ${price}`, l.duration && `срок от ${l.duration}`].filter(Boolean).join(', ')
+      const about = clean(discountMoneyText(l.meta?.answer || l.meta?.description || l.shortDesc, cfg.discountPercent))
       out.push(`- [${clean(l.cardTitle) || clean(l.title)}](${u(paths.landing(l.slug))})${facts ? ` (${facts})` : ''}: ${about}`)
     }
     out.push('')
@@ -74,11 +80,11 @@ export async function GET() {
     for (const po of posts.filter(visible)) out.push(`- [${po.title}](${u(paths.post(po.slug))}): ${clean(po.meta?.answer) || clean(po.meta?.description) || clean(po.excerpt)}`)
     out.push('')
   }
-  const faq = (faqPage?.faq?.length ? faqPage.faq : home?.faq || []).slice(0, 15)
+  const faq = syncRateFaq(faqPage?.faq?.length ? faqPage.faq : home?.faq || [], cfg).slice(0, 15)
   if (faq.length) {
     out.push('## Частые вопросы', '')
     for (const f of faq) out.push(`### ${clean(f.q)}`, clean(f.a), '')
   }
   out.push('## Страницы', '', `- [О студии](${u('/about/')})`, `- [Контакты](${u('/contacts/')})`, `- [Все вопросы и ответы](${u('/faq/')})`, `- [Блог](${u('/blog/')})`, '')
-  return new Response(out.join('\n'), { headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'public, max-age=3600' } })
+  return new Response(out.join('\n'), { headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'public, no-cache' } })
 }

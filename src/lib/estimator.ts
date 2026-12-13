@@ -1,6 +1,8 @@
 /* Квиз-калькулятор стоимости и сроков: значения по умолчанию и сам расчёт.
    Файл без серверных зависимостей — используется и на странице /raschet/, и на сервере. */
 
+export const DEFAULT_SERVICE_DISCOUNT = 60
+
 export const ESTIMATOR_PATH = '/raschet/'
 
 export function estimateHref(type?: string) {
@@ -11,7 +13,7 @@ export type EType = { key: string; name: string; hint?: string; price: number; d
 export type EFeature = { key: string; name: string; hint?: string; group: 'func' | 'integr' | 'content' | 'promo'; price: number; days: number; perPage?: boolean; types?: string }
 export type EDesign = { key: string; name: string; hint?: string; mult: number; days: number }
 export type ESpeed = { key: string; name: string; hint?: string; priceMult: number; daysMult: number }
-export type EConfig = { title?: string; intro?: string; note?: string; spread?: number; types: EType[]; features: EFeature[]; designs: EDesign[]; speeds: ESpeed[] }
+export type EConfig = { title?: string; intro?: string; note?: string; spread?: number; discountPercent?: number; types: EType[]; features: EFeature[]; designs: EDesign[]; speeds: ESpeed[] }
 
 export const GROUPS: Record<EFeature['group'], string> = {
   func: 'Функции сайта',
@@ -73,6 +75,7 @@ export function mergeConfig(g: any): EConfig {
     intro: g?.intro || DEFAULT_ESTIMATOR.intro,
     note: g?.note || DEFAULT_ESTIMATOR.note,
     spread: g?.spread ?? DEFAULT_ESTIMATOR.spread,
+    discountPercent: normalizeDiscount(g?.discountPercent ?? DEFAULT_SERVICE_DISCOUNT),
     types: pick<EType>(g?.types, DEFAULT_ESTIMATOR.types),
     features: pick<EFeature>(g?.features, DEFAULT_ESTIMATOR.features),
     designs: pick<EDesign>(g?.designs, DEFAULT_ESTIMATOR.designs),
@@ -104,6 +107,15 @@ export type EResult = {
 const r100 = (n: number) => Math.round(n / 100) * 100
 const N = (v: any, d = 0) => (Number.isFinite(Number(v)) ? Number(v) : d)
 
+export function normalizeDiscount(value: unknown) {
+  const number = typeof value === 'number' ? value : Number.NaN
+  return Number.isFinite(number) ? Math.min(100, Math.max(0, number)) : 0
+}
+
+export function discountedPrice(price: number, percent = 0) {
+  return percent ? Math.round(price * (100 - normalizeDiscount(percent)) / 100) : price
+}
+
 export function estimate(cfg: EConfig, c: EChoice): EResult {
   const type = cfg.types.find((t) => t.key === c.type) || cfg.types[0]
   const design = cfg.designs.find((d) => d.key === c.design) || cfg.designs.find((d) => N(d.mult, 1) === 1) || cfg.designs[0]
@@ -129,13 +141,25 @@ export function estimate(cfg: EConfig, c: EChoice): EResult {
   const sub = lines.reduce((s, l) => s + l.price, 0)
   const pm = N(speed?.priceMult, 1)
   if (pm !== 1) lines.push({ name: speed?.name || 'Срочность', price: r100(sub * (pm - 1)) })
-  const total = lines.reduce((s, l) => s + l.price, 0)
+  const originalTotal = lines.reduce((s, l) => s + l.price, 0)
   const sp = Math.max(0, Math.min(100, N(cfg.spread, 10))) / 100
   // The range respects the advertised minimum unless an explicit cheaper option is selected.
-  const low = Math.min(total, Math.max(Math.min(startingPrice, total), r100(total * (1 - sp))))
-  const high = Math.max(total, r100(total * (1 + sp)))
+  const originalLow = Math.min(originalTotal, Math.max(Math.min(startingPrice, originalTotal), r100(originalTotal * (1 - sp))))
+  const originalHigh = Math.max(originalTotal, r100(originalTotal * (1 + sp)))
+  const total = discountedPrice(originalTotal, cfg.discountPercent)
+  const low = discountedPrice(originalLow, cfg.discountPercent)
+  const high = discountedPrice(originalHigh, cfg.discountPercent)
+  let runningPrice = 0
+  let runningDiscounted = 0
+  const discountedLines = lines.map((line) => {
+    runningPrice += line.price
+    const next = discountedPrice(runningPrice, cfg.discountPercent)
+    const price = next - runningDiscounted
+    runningDiscounted = next
+    return { ...line, price }
+  })
   const daysMin = Math.max(3, Math.ceil(days * N(speed?.daysMult, 1)))
-  return { type, design, speed, pages, lines, total, low, high, daysMin, daysMax: Math.ceil(daysMin * 1.25) }
+  return { type, design, speed, pages, lines: discountedLines, total, low, high, daysMin, daysMax: Math.ceil(daysMin * 1.25) }
 }
 
 export const rubles = (n: number) => `${Math.round(n).toLocaleString('ru-RU').replace(/ /g, ' ')} ₽`

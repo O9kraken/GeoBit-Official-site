@@ -1,7 +1,8 @@
 import type { Metadata } from 'next'
 import { notFound, permanentRedirect } from 'next/navigation'
 import { LandingView } from '@/components/sections/Landing'
-import { cmsRedirect, findBySlug } from '@/lib/payload'
+import { cmsRedirect, findBySlug, getEstimatorConfig } from '@/lib/payload'
+import { discountCommercialMeta } from '@/lib/site-rates'
 import { docMeta } from '@/lib/seo'
 import { LANDING_HUB, paths } from '@/lib/util'
 
@@ -9,8 +10,8 @@ type P = { params: Promise<{ slug: string }> }
 
 export async function generateMetadata({ params }: P): Promise<Metadata> {
   const { slug } = await params
-  const d = await findBySlug('landings', decodeURIComponent(slug))
-  return d ? docMeta(d, paths.landing(d.slug)) : {}
+  const [d, cfg] = await Promise.all([findBySlug('landings', decodeURIComponent(slug)), getEstimatorConfig()])
+  return d ? docMeta(discountCommercialMeta(d, cfg.discountPercent), paths.landing(d.slug)) : {}
 }
 
 export default async function LandingPage({ params }: P) {

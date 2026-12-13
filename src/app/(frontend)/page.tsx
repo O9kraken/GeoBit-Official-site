@@ -1,5 +1,5 @@
 import { ESTIMATOR_PATH } from '@/lib/estimator'
-import { siteRate, syncRateFaq } from '@/lib/site-rates'
+import { discountMoneyText, siteRate, syncRateFaq } from '@/lib/site-rates'
 import type { Metadata } from 'next'
 import LegacyScripts from '@/components/LegacyScripts'
 import Cta from '@/components/sections/Cta'
@@ -20,8 +20,9 @@ import { buildMeta } from '@/lib/seo'
 
 
 export async function generateMetadata(): Promise<Metadata> {
-  const h = await getGlobal<any>('home')
-  return buildMeta({ path: '/', seo: h?.seo, title: 'Создание сайтов в Севастополе и Крыму — GeoBit' })
+  const [h, cfg] = await Promise.all([getGlobal<any>('home'), getEstimatorConfig()])
+  const seo = h?.seo ? { ...h.seo, title: discountMoneyText(h.seo.title, cfg.discountPercent), description: discountMoneyText(h.seo.description, cfg.discountPercent) } : undefined
+  return buildMeta({ path: '/', seo, title: 'Создание сайтов в Севастополе и Крыму — GeoBit' })
 }
 
 export default async function HomePage() {

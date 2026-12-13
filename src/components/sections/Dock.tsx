@@ -1,4 +1,4 @@
-import { getGlobal, getServices } from '@/lib/payload'
+import { getGlobal, getServicesWithRates } from '@/lib/payload'
 import { paths, telHref } from '@/lib/util'
 import { LogoInner, MaxIcon } from '../Common'
 import DockScroll from './DockScroll'
@@ -10,7 +10,7 @@ import DockScroll from './DockScroll'
  * variant="top" — остальные страницы: островок сверху сразу.
  */
 export default async function Dock({ variant = 'hero' }: { variant?: 'hero' | 'top' }) {
-  const [nav, s, services] = await Promise.all([getGlobal<any>('navigation'), getGlobal<any>('settings'), getServices()])
+  const [nav, s, services] = await Promise.all([getGlobal<any>('navigation'), getGlobal<any>('settings'), getServicesWithRates()])
   const items: { label: string; url: string; dropdown?: string }[] = nav?.header?.length
     ? nav.header
     : [

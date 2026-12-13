@@ -1,4 +1,4 @@
-import { rubles, workingDays, type EConfig, type EType } from './estimator'
+import { discountedPrice, rubles, workingDays, type EConfig, type EType } from './estimator'
 
 const websiteTypes: Partial<Record<string, string>> = {
   'landing-page': 'landing',
@@ -9,17 +9,59 @@ const websiteTypes: Partial<Record<string, string>> = {
 
 export function siteRate(cfg: EConfig, slug: string) {
   const key = websiteTypes[slug]
-  return key ? cfg.types.find((type) => type.key === key) : undefined
+  const rate = key ? cfg.types.find((type) => type.key === key) : undefined
+  return rate ? { ...rate, price: discountedPrice(rate.price, cfg.discountPercent) } : undefined
 }
 
 export function withSiteRate<T extends { slug: string; price?: string | null; duration?: string | null }>(service: T, cfg: EConfig): T {
   const rate = siteRate(cfg, service.slug)
-  return rate ? { ...service, price: rubles(rate.price), duration: workingDays(rate.days, true) } : service
+  return rate
+    ? { ...service, price: rubles(rate.price), duration: workingDays(rate.days, true) }
+    : { ...service, price: discountPriceField(service.price, cfg.discountPercent) }
 }
 
-export function syncServiceAnswer(text?: string | null, rate?: EType) {
-  if (!text || !rate) return text
-  return text
+const groupedAmount = String.raw`(?:\d{1,3}(?:[ \u00a0\u202f]\d{3})+|\d+)(?:[,.]\d+)?`
+const rubleSuffix = String.raw`\s*(?:₽|руб(?:\.|лей|ля|ль)?(?![а-яё]))`
+const money = new RegExp(String.raw`(${groupedAmount})(?:(\s*(?:[–-]|до)\s*)(${groupedAmount}))?(\s*тыс\.?)?${rubleSuffix}`, 'giu')
+const priceField = new RegExp(String.raw`^\s*(?:от\s+)?(${groupedAmount})\s*$`, 'iu')
+const parseAmount = (value: string) => Number(value.replace(/[ \u00a0\u202f]/g, '').replace(',', '.'))
+
+/** Суммы в коммерческом тексте, с явной валютой. Храним исходный текст в CMS. */
+export function discountMoneyText<T extends string | null | undefined>(text: T, percent?: number): T {
+  if (!text || !percent) return text
+  return text.replace(money, (match, first: string, separator: string | undefined, last: string | undefined, thousands: string | undefined, offset: number) => {
+    const clause = text.slice(0, offset).split(/[.!?;\n]/).at(-1) || ''
+    if (/\b(?:20\d{2}) г(?:од)?[а-яё]*\s*$|домен|хостинг|рекламн[а-яё]* бюджет|бюджет на рекламу|расход[а-яё]* на сторонн/iu.test(clause)) return match
+    const discount = (amount: string) => rubles(discountedPrice(parseAmount(amount) * (thousands ? 1000 : 1), percent))
+    return last ? discount(first).replace(/ ₽$/, '') + separator + discount(last) : discount(first)
+  }) as T
+}
+
+/** В отдельных полях цены допускаются также суммы без символа ₽. */
+export function discountPriceField<T extends string | null | undefined>(price: T, percent?: number): T {
+  if (!price || !percent) return price
+  const plain = price.match(priceField)?.[1]
+  if (plain) return price.replace(plain, rubles(discountedPrice(parseAmount(plain), percent))) as T
+  return discountMoneyText(price, percent)
+}
+
+export function startingRubles(value?: string | null) {
+  const match = value?.match(priceField) || (value ? [...value.matchAll(money)][0] : undefined)
+  if (!match) return undefined
+  const price = parseAmount(match[1]) * (match[4] ? 1000 : 1)
+  return Number.isFinite(price) ? price : undefined
+}
+
+export function discountCommercialMeta<T extends { meta?: { title?: string | null; description?: string | null } | null }>(doc: T, percent?: number): T {
+  if (!doc.meta || !percent) return doc
+  const { title, description } = doc.meta
+  return { ...doc, meta: { ...doc.meta, title: discountMoneyText(title, percent), description: discountMoneyText(description, percent) } }
+}
+
+export function syncServiceAnswer(text?: string | null, rate?: EType, percent?: number) {
+  const answer = discountMoneyText(text, percent)
+  if (!answer || !rate) return answer
+  return answer
     .replace(/от\s+[\d\s]+₽/iu, 'от ' + rubles(rate.price))
     .replace(/от\s+\d+\s+(?:рабочи[йх]\s+)?(?:день|дня|дней)/iu, 'от ' + workingDays(rate.days, true))
 }
@@ -35,20 +77,20 @@ export function syncRateFaq<T extends { q: string; a: string }>(faqs: T[], cfg: 
     const item = siteRate(cfg, slug)
     return item ? [item] : []
   })
-  if (!rates.length) return faqs
   const listing = (format: (item: EType) => string) =>
     rates.map((item, index) => (index === 0 ? item.name : item.name.toLowerCase()) + ' — от ' + format(item)).join(', ')
 
   return faqs.map((faq) => {
-    const question = faq.q.trim()
-    if (generalPrice.test(question) || (rate && servicePrice.test(question))) {
+    const question = faq.q?.trim() || ''
+    if (rates.length && (generalPrice.test(question) || (rate && servicePrice.test(question)))) {
       const first = rate ? rate.name + ' — от ' + rubles(rate.price) : listing((item) => rubles(item.price))
       return { ...faq, a: first + '. Итоговая стоимость зависит от состава работ. Точную цену фиксируем в договоре.' }
     }
-    if (generalDuration.test(question) || (rate && serviceDuration.test(question))) {
+    if (rates.length && (generalDuration.test(question) || (rate && serviceDuration.test(question)))) {
       const first = rate ? rate.name + ' — от ' + workingDays(rate.days, true) : listing((item) => workingDays(item.days, true))
       return { ...faq, a: first + '. Срок зависит от объёма проекта, функций и готовности материалов.' }
     }
-    return faq
+    const answer = discountMoneyText(faq.a, cfg.discountPercent)
+    return answer === faq.a ? faq : { ...faq, a: answer }
   })
 }

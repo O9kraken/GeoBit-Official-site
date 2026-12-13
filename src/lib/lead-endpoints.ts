@@ -5,6 +5,7 @@ import { SITE } from './email-layout'
 import { channels, maxSend, notifyStaff, telegramSend } from './notify'
 import { checkLeadRef, greeting, leadRef, pickTemplate, renderFirst } from './first-message'
 import { estimate, mergeConfig, summary, type EChoice } from './estimator'
+import { withSiteRate } from './site-rates'
 import { overLimit, clientIpFrom } from './rate-limit'
 
 const err = (msg: string, status = 400) => Response.json({ error: msg }, { status })
@@ -30,8 +31,10 @@ async function servicePrice(payload: Payload, service?: string | null) {
   const r = await payload.find({ collection: 'services', limit: 50, depth: 0, overrideAccess: true, pagination: false })
   const hit = (r.docs as any[]).find((x) => s.includes(String(x.title || '').toLowerCase().replace(/-page$/, '')) || (estimatorType(x.title) && estimatorType(x.title) === estimatorType(s)))
   if (!hit) return {}
-  const price = String(hit.price || '').trim()
-  return { price: price ? (/^от\s/i.test(price) ? price.replace(/^от\s*/i, '') : price) : undefined, days: hit.duration ? String(hit.duration) : undefined }
+  const rawConfig = await payload.findGlobal({ slug: 'estimator', overrideAccess: true, depth: 0 }).catch(() => undefined)
+  const current = withSiteRate(hit, mergeConfig(rawConfig))
+  const price = String(current.price || '').trim()
+  return { price: price ? price.replace(/^от\s*/i, '') : undefined, days: current.duration || undefined }
 }
 
 export async function firstMessageFor(payload: Payload, lead: any) {

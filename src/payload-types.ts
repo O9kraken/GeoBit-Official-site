@@ -3211,6 +3211,10 @@ export interface Estimator {
   intro?: string | null;
   note?: string | null;
   /**
+   * Применяется к базовым ценам услуг, тарифов и калькулятора. Укажите 0, чтобы отключить скидку.
+   */
+  discountPercent: number;
+  /**
    * Клиент видит «от … до …» вокруг расчётной суммы
    */
   spread?: number | null;
@@ -3855,6 +3859,7 @@ export interface EstimatorSelect<T extends boolean = true> {
   title?: T;
   intro?: T;
   note?: T;
+  discountPercent?: T;
   spread?: T;
   types?:
     | T

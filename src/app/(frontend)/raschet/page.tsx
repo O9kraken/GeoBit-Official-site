@@ -29,6 +29,7 @@ export default async function RaschetPage({ searchParams }: { searchParams: Prom
       <div className="container">
         <header className="es-head">
           <span className="section-tag">Калькулятор</span>
+          {!!cfg.discountPercent && <p className="es-sale">Скидка {cfg.discountPercent}% уже учтена в ценах</p>}
           <h1 className="section-title">{cfg.title}</h1>
           {cfg.intro && <p className="section-desc">{cfg.intro}</p>}
         </header>
@@ -54,6 +55,7 @@ const CSS = `
 .es-head { max-width: 760px; margin: 0 0 34px; }
 .es-head .section-title { margin: 10px 0 12px; }
 .es-head .section-desc { margin: 0; max-width: 680px; }
+.es-sale { margin: 10px 0 0; color: var(--accent-cyan-ink); font-weight: 700; }
 .es { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 28px; align-items: start; }
 .es-main { display: grid; gap: 22px; }
 .es-step { padding: 24px; border-radius: 22px; background: var(--dark-2); border: 1px solid var(--es-line); }

@@ -1,7 +1,7 @@
 import type { GlobalConfig } from 'payload'
 import { anyone } from '../access'
 import { isAdmin } from '../access/roles'
-import { DEFAULT_ESTIMATOR } from '../lib/estimator'
+import { DEFAULT_ESTIMATOR, DEFAULT_SERVICE_DISCOUNT } from '../lib/estimator'
 
 const key = { name: 'key', label: 'Ключ', type: 'text' as const, required: true, admin: { width: '16%' } }
 const name = { name: 'name', label: 'Название', type: 'text' as const, required: true }
@@ -24,6 +24,7 @@ export const Estimator: GlobalConfig = {
             { name: 'title', label: 'Заголовок', type: 'text', defaultValue: DEFAULT_ESTIMATOR.title },
             { name: 'intro', label: 'Подзаголовок', type: 'textarea', defaultValue: DEFAULT_ESTIMATOR.intro },
             { name: 'note', label: 'Что входит в цену', type: 'textarea', defaultValue: DEFAULT_ESTIMATOR.note },
+            { name: 'discountPercent', label: 'Скидка на услуги, %', type: 'number', required: true, min: 0, max: 100, defaultValue: DEFAULT_SERVICE_DISCOUNT, admin: { description: 'Применяется к базовым ценам услуг, тарифов и калькулятора. Укажите 0, чтобы отключить скидку.' } },
             { name: 'spread', label: 'Разброс цены, ±%', type: 'number', defaultValue: 10, admin: { description: 'Клиент видит «от … до …» вокруг расчётной суммы' } },
           ],
         },

@@ -1,5 +1,6 @@
 import { AnswerBox } from '@/components/sections/Aeo'
 import type { Metadata } from 'next'
+import type { Service } from '@/payload-types'
 import { notFound, permanentRedirect } from 'next/navigation'
 import { Breadcrumbs, JsonLd, faqSchema, topFaq } from '@/components/Common'
 import LegacyScripts from '@/components/LegacyScripts'
@@ -8,7 +9,7 @@ import { ServiceCaseList } from '@/components/sections/ServiceCaseList'
 import { clientCasesForServices } from '@/lib/project-cases'
 import { estimateHref } from '@/lib/estimator'
 import { findBySlug, getEstimatorConfig, getProjects, getServicesWithRates, cmsRedirect } from '@/lib/payload'
-import { siteRate, syncRateFaq, syncServiceAnswer, withSiteRate } from '@/lib/site-rates'
+import { discountCommercialMeta, discountMoneyText, discountPriceField, siteRate, syncRateFaq, syncServiceAnswer, withSiteRate } from '@/lib/site-rates'
 import { breadcrumbSchema, docMeta, serviceSchema } from '@/lib/seo'
 import { SITE_URL, lines, mediaUrl, paths } from '@/lib/util'
 
@@ -17,8 +18,8 @@ type P = { params: Promise<{ slug: string }> }
 
 export async function generateMetadata({ params }: P): Promise<Metadata> {
   const { slug } = await params
-  const s = await findBySlug('services', decodeURIComponent(slug))
-  return s ? docMeta(s, paths.service(s.slug)) : {}
+  const [s, cfg] = await Promise.all([findBySlug('services', decodeURIComponent(slug)), getEstimatorConfig()])
+  return s ? docMeta(discountCommercialMeta(s, cfg.discountPercent), paths.service(s.slug)) : {}
 }
 
 const grad = { background: 'linear-gradient(135deg,var(--accent-pink),var(--accent-purple),var(--accent-cyan))', WebkitBackgroundClip: 'text', backgroundClip: 'text', WebkitTextFillColor: 'transparent' } as const
@@ -40,7 +41,7 @@ export default async function ServicePage({ params }: P) {
   const img = mediaUrl(s.image, 'wide') || mediaUrl(s.image)
   const features: string[] = (s.features || []).map((f: any) => f.text).filter(Boolean)
   const steps: any[] = s.steps || []
-  const plans: any[] = s.plans || []
+  const plans = ((s.plans || []) as NonNullable<Service['plans']>).map((plan) => ({ ...plan, price: discountPriceField(plan.price, cfg.discountPercent) }))
   const faqs = topFaq(syncRateFaq([...(s.faq || []), ...(s.meta?.faq || [])].filter((f: any) => f.q), cfg, rate))
   const ex = s.explainer || {}
   const exPoints: string[] = (ex.points || []).map((p: any) => p.text).filter(Boolean)
@@ -69,13 +70,15 @@ export default async function ServicePage({ params }: P) {
                 </span>
               )}
               <h1 style={{ fontFamily: 'var(--font-main)', fontSize: 'clamp(2rem,4vw,3.4rem)', fontWeight: 800, lineHeight: 1.12, marginBottom: 20 }}>{s.title}</h1>
-              {s.shortDesc && <p className="service-lead">{s.shortDesc}</p>}
-              <AnswerBox text={syncServiceAnswer(s.meta?.answer, rate)} />
+              {s.shortDesc && <p className="service-lead">{discountMoneyText(s.shortDesc, cfg.discountPercent)}</p>}
+              <AnswerBox text={syncServiceAnswer(s.meta?.answer, rate, cfg.discountPercent)} />
               {(s.price || s.duration) && (
                 <div style={{ display: 'flex', gap: 32, marginBottom: 36, flexWrap: 'wrap' }}>
                   {s.price && (
                     <div>
-                      <div style={{ fontSize: '0.85rem', color: 'var(--gray)', marginBottom: 4 }}>Стоимость</div>
+                      <div style={{ fontSize: '0.85rem', color: 'var(--gray)', marginBottom: 4 }}>
+                        {cfg.discountPercent ? `Стоимость со скидкой ${cfg.discountPercent}%` : 'Стоимость'}
+                      </div>
                       <div style={{ fontFamily: 'var(--font-main)', fontSize: '1.8rem', fontWeight: 800, ...grad }}>от {s.price}</div>
                     </div>
                   )}

@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { startingRubles } from './site-rates'
 import { SITE_URL, mediaUrl, stripTags } from './util'
 
 const ORG_ID = `${SITE_URL}/#organization`
@@ -75,18 +76,21 @@ export function organizationSchema(s: any) {
   return [org, website]
 }
 
-export const serviceSchema = (svc: any, url: string) => ({
-  '@context': 'https://schema.org',
-  '@type': 'Service',
-  name: svc.title,
-  description: stripTags(svc.shortDesc || svc.excerpt || ''),
-  provider: { '@id': ORG_ID },
-  areaServed: AREA_SERVED,
-  url,
-  ...(svc.price
-    ? { offers: { '@type': 'Offer', priceCurrency: 'RUB', price: String(svc.price).replace(/[^\d]/g, ''), priceSpecification: { '@type': 'PriceSpecification', priceCurrency: 'RUB', minPrice: String(svc.price).replace(/[^\d]/g, '') } } }
-    : {}),
-})
+export const serviceSchema = (svc: any, url: string) => {
+  const price = startingRubles(svc.price)
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'Service',
+    name: svc.title,
+    description: stripTags(svc.shortDesc || svc.excerpt || ''),
+    provider: { '@id': ORG_ID },
+    areaServed: AREA_SERVED,
+    url,
+    ...(price !== undefined
+      ? { offers: { '@type': 'Offer', priceCurrency: 'RUB', price, priceSpecification: { '@type': 'PriceSpecification', priceCurrency: 'RUB', minPrice: price } } }
+      : {}),
+  }
+}
 
 export const breadcrumbSchema = (items: { name: string; url: string }[]) => ({
   '@context': 'https://schema.org',

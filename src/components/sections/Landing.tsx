@@ -9,7 +9,8 @@ import { ESTIMATOR_PATH } from '@/lib/estimator'
 import { PlanModal } from '@/components/sections/Pages'
 import { ServiceCaseList } from '@/components/sections/ServiceCaseList'
 import { pickedClientCases } from '@/lib/project-cases'
-import { getLandings, getProjects, getServices } from '@/lib/payload'
+import { getEstimatorConfig, getLandings, getProjects, getServicesWithRates } from '@/lib/payload'
+import { discountMoneyText, discountPriceField, startingRubles, syncRateFaq } from '@/lib/site-rates'
 import { breadcrumbSchema } from '@/lib/seo'
 import { LANDING_HUB, SITE_URL, mediaUrl, paths, stripTags } from '@/lib/util'
 
@@ -36,7 +37,8 @@ function paras(t: string): string[] {
 }
 
 export async function LandingView({ doc }: { doc: any }) {
-  const [all, services, projects] = await Promise.all([getLandings(), getServices(), getProjects()])
+  const [all, services, projects, cfg] = await Promise.all([getLandings(), getServicesWithRates(), getProjects(), getEstimatorConfig()])
+  const price = discountPriceField<string | undefined>(doc.price, cfg.discountPercent)
   const isHub = doc.slug === LANDING_HUB
   const url = `${SITE_URL}${paths.landing(doc.slug)}`
   const hub = all.find((l: any) => l.slug === LANDING_HUB)
@@ -48,17 +50,21 @@ export async function LandingView({ doc }: { doc: any }) {
   const exPoints: string[] = (ex.points || []).map((p: any) => p.text).filter(Boolean)
   const features: any[] = (doc.features || []).filter((f: any) => f.title)
   const steps: any[] = doc.steps || []
-  const faqs: any[] = topFaq([...(doc.faq || []), ...(doc.meta?.faq || [])].filter((f: any) => f.q))
+  const faqs = topFaq(syncRateFaq([...(doc.faq || []), ...(doc.meta?.faq || [])].filter((f: any) => f.q), cfg))
   const img = mediaUrl(doc.image, 'wide') || mediaUrl(doc.image)
   const visual3d = !img && VISUAL_3D.includes(doc.slug) ? `/landing-3d/${doc.slug}.webp` : ''
 
-  const picked: any[] = (doc.services || []).filter((x: any) => typeof x === 'object' && x)
+  const picked = (doc.services || []).flatMap((value: number | { id: number }) => {
+    const service = services.find((item) => item.id === relId(value))
+    return service ? [service] : []
+  })
   const svc = picked.length ? picked : DEFAULT_SERVICES.map((s) => services.find((x: any) => x.slug === s)).filter(Boolean)
   const cases = pickedClientCases(projects, doc.cases || []).slice(0, 4)
 
   const cities = all.filter((l: any) => l.kind === 'city' && l.id !== doc.id)
   const industries = all.filter((l: any) => l.kind === 'industry' && l.id !== doc.id)
 
+  const schemaPrice = startingRubles(price)
   const schema = {
     '@context': 'https://schema.org',
     '@type': 'Service',
@@ -68,7 +74,7 @@ export async function LandingView({ doc }: { doc: any }) {
     provider: { '@id': `${SITE_URL}/#organization` },
     areaServed: doc.place ? [{ '@type': 'City', name: doc.place }] : [{ '@type': 'AdministrativeArea', name: 'Крым' }, { '@type': 'Country', name: 'Россия' }],
     url,
-    ...(doc.price ? { offers: { '@type': 'Offer', priceCurrency: 'RUB', price: String(doc.price).replace(/[^\d]/g, '') } } : {}),
+    ...(schemaPrice !== undefined ? { offers: { '@type': 'Offer', priceCurrency: 'RUB', price: schemaPrice } } : {}),
   }
   const crumbs = isHub ? [{ label: name }] : [{ label: hubLabel, href: paths.landing(LANDING_HUB) }, { label: name }]
 
@@ -84,14 +90,14 @@ export async function LandingView({ doc }: { doc: any }) {
                 <i className={iconOf(doc.icon)}></i> {doc.kind === 'industry' ? 'Сайты для бизнеса' : doc.place || 'Крым'}
               </span>
               <h1 style={{ fontFamily: 'var(--font-main)', fontSize: 'clamp(2rem,4vw,3.4rem)', fontWeight: 800, lineHeight: 1.12, marginBottom: 20 }}>{doc.title}</h1>
-              {doc.shortDesc && <p className="service-lead">{doc.shortDesc}</p>}
-              <AnswerBox text={doc.meta?.answer} />
-              {(doc.price || doc.duration) && (
+              {doc.shortDesc && <p className="service-lead">{discountMoneyText(doc.shortDesc, cfg.discountPercent)}</p>}
+              <AnswerBox text={discountMoneyText(doc.meta?.answer, cfg.discountPercent)} />
+              {(price || doc.duration) && (
                 <div style={{ display: 'flex', gap: 32, marginBottom: 36, flexWrap: 'wrap' }}>
-                  {doc.price && (
+                  {price && (
                     <div>
                       <div style={{ fontSize: '0.85rem', color: 'var(--gray)', marginBottom: 4 }}>Стоимость</div>
-                      <div style={{ fontFamily: 'var(--font-main)', fontSize: '1.8rem', fontWeight: 800, ...grad }}>от {doc.price}</div>
+                      <div style={{ fontFamily: 'var(--font-main)', fontSize: '1.8rem', fontWeight: 800, ...grad }}>от {price}</div>
                     </div>
                   )}
                   {doc.duration && (

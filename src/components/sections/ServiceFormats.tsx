@@ -33,7 +33,7 @@ function startingAt(value: string | null | undefined, fallback: string) {
   return text ? `от\u00a0${text}` : fallback
 }
 
-export default function ServiceFormats({ services }: { services: Pick<Service, 'slug' | 'price' | 'duration'>[] }) {
+export default function ServiceFormats({ services, discountPercent }: { services: Pick<Service, 'slug' | 'price' | 'duration'>[]; discountPercent?: number }) {
   const formats = siteFormats.flatMap((format) => {
     const service = services.find((item) => item.slug === format.slug)
     return service ? [{ ...format, service }] : []
@@ -45,7 +45,7 @@ export default function ServiceFormats({ services }: { services: Pick<Service, '
         <h2 className="section-title" id="service-formats-title">Какой сайт вам подойдёт?</h2>
         {formats.length ? (
           <>
-            <p className="service-formats-intro">Сравните, для каких задач подходит каждый формат, что входит в работу, сколько она стоит и занимает времени.</p>
+            <p className="service-formats-intro">Сравните, для каких задач подходит каждый формат, что входит в работу, сколько она стоит и занимает времени. {discountPercent ? `Скидка ${discountPercent}% уже учтена в ценах.` : ''}</p>
             <div className="service-formats-grid">
               {formats.map(({ slug, title, purpose, contents, service }) => (
                 <article className="service-format" key={slug}>

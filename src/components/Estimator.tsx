@@ -1,6 +1,6 @@
 'use client'
 import { useEffect, useMemo, useState, useRef } from 'react'
-import { estimate, featureFor, GROUPS, rubles, summary, workingDays, type EChoice, type EConfig, type EFeature } from '@/lib/estimator'
+import { discountedPrice, estimate, featureFor, GROUPS, rubles, summary, workingDays, type EChoice, type EConfig, type EFeature } from '@/lib/estimator'
 
 type Props = { cfg: EConfig; initialType?: string; refId?: string; phone?: string; telegramUrl?: string }
 
@@ -96,7 +96,7 @@ export function Estimator({ cfg, initialType, refId, phone, telegramUrl }: Props
               <button type="button" key={t.key} className={`es-card${c.type === t.key ? ' is-on' : ''}`} onClick={() => pickType(t.key)} aria-pressed={c.type === t.key}>
                 <b>{t.name}</b>
                 {t.hint && <small>{t.hint}</small>}
-                <em>от {rubles(t.price)} · от {workingDays(t.days, true)}</em>
+                <em>от {rubles(discountedPrice(t.price, cfg.discountPercent))} · от {workingDays(t.days, true)}</em>
               </button>
             ))}
           </div>
@@ -110,7 +110,7 @@ export function Estimator({ cfg, initialType, refId, phone, telegramUrl }: Props
               <b>{r.pages} {plural(r.pages, 'страница', 'страницы', 'страниц')}</b>
             </div>
             <p className="es-hint">
-              В цену входит {type.pages} {plural(type.pages, 'страница', 'страницы', 'страниц')}, каждая следующая — {rubles(type.pagePrice)}. Страница — это отдельный экран вроде «Услуги», «О компании», «Цены».
+              В цену входит {type.pages} {plural(type.pages, 'страница', 'страницы', 'страниц')}, каждая следующая — {rubles(discountedPrice(type.pagePrice, cfg.discountPercent))}. Страница — это отдельный экран вроде «Услуги», «О компании», «Цены».
             </p>
           </section>
         )}
@@ -144,7 +144,7 @@ export function Estimator({ cfg, initialType, refId, phone, telegramUrl }: Props
                         {f.hint && <small>{f.hint}</small>}
                       </span>
                       <em>
-                        +{rubles(f.price)}
+                        +{rubles(discountedPrice(f.price, cfg.discountPercent))}
                         {f.perPage ? '/стр.' : ''}
                       </em>
                     </label>
