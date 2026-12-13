@@ -1,4 +1,5 @@
 import { av } from '@/lib/asset'
+import PriceDisplay from '@/components/PriceDisplay'
 import type { Metadata } from 'next'
 import { FaqSection, Html } from '@/components/Common'
 import LegacyScripts from '@/components/LegacyScripts'
@@ -7,7 +8,7 @@ import ServiceFormats from '@/components/sections/ServiceFormats'
 import { PageHero, PlanModal, pageFaqs } from '@/components/sections/Pages'
 import { ESTIMATOR_PATH } from '@/lib/estimator'
 import { getEstimatorConfig, getGlobal, getServicesWithRates } from '@/lib/payload'
-import { discountMoneyText, discountPriceField } from '@/lib/site-rates'
+import { discountMoneyText, withDiscountedPrice } from '@/lib/site-rates'
 import { buildMeta, breadcrumbSchema } from '@/lib/seo'
 import { JsonLd } from '@/components/Common'
 import { SITE_URL, lines, mediaUrl, paths } from '@/lib/util'
@@ -25,7 +26,7 @@ const iconOf = (i?: string) => (i && /^fa[srbl]? /.test(i) ? i : `fas ${i || 'fa
 export default async function ServicesPage() {
   const [g, services, cfg] = await Promise.all([getGlobal<any>('services-page'), getServicesWithRates(), getEstimatorConfig()])
   const faqs = await pageFaqs(g?.faq)
-  const plans = (g?.plans || []).map((plan: { price?: string | null }) => ({ ...plan, price: discountPriceField(plan.price, cfg.discountPercent) }))
+  const plans = (g?.plans || []).map((plan: { price?: string | null }) => withDiscountedPrice(plan, cfg.discountPercent))
   return (
     <main id="main" role="main">
       <link rel="stylesheet" href={av("/legacy/css/inline-services-0.css")} precedence="default" />
@@ -90,7 +91,7 @@ export default async function ServicesPage() {
                   <div className="service-price-box">
                     <div>
                       <div className="price-label">Стоимость</div>
-                      <div className="price-value">{s.price ? `от ${s.price}` : 'По запросу'}</div>
+                      <div className="price-value"><PriceDisplay price={s.price || 'По запросу'} discount={s.priceDiscount} from /></div>
                     </div>
                     {s.duration && (
                       <div>
@@ -144,7 +145,7 @@ export default async function ServicesPage() {
                   )}
                   <h3 style={{ fontFamily: 'var(--font-main)', fontSize: '1.2rem', fontWeight: 700, marginBottom: 8 }}>{plan.name}</h3>
                   {plan.desc && <p style={{ color: 'var(--gray-2)', fontSize: '0.875rem', marginBottom: 20 }}>{plan.desc}</p>}
-                  <div style={{ fontFamily: 'var(--font-main)', fontSize: '1.8rem', fontWeight: 800, color: 'var(--accent-cyan)', marginBottom: 24 }}>{plan.price}</div>
+                  {plan.price && <div style={{ fontFamily: 'var(--font-main)', fontSize: '1.8rem', marginBottom: 24 }}><PriceDisplay price={plan.price} discount={plan.priceDiscount} /></div>}
                   {lines(plan.features).length > 0 && (
                     <ul style={{ display: 'flex', flexDirection: 'column', gap: 10, marginBottom: 28 }}>
                       {lines(plan.features).map((line, j) => {

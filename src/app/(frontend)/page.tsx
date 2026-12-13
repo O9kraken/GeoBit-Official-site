@@ -41,21 +41,29 @@ export default async function HomePage() {
   const corporate = siteRate(cfg, 'corp-site')
   return (
     <main id="main" role="main">
-      <Hero h={h} landing={landing} corporate={corporate} />
+      <Hero h={h} landing={landing} corporate={corporate} discountPercent={cfg.discountPercent} />
       {/* Пустой скрипт сразу после первого экрана: браузер на нём отрисовывает уже разобранную часть страницы,
           не дожидаясь разбора остального HTML — первый экран появляется раньше */}
       <script dangerouslySetInnerHTML={{ __html: '/*paint*/' }} />
       <Dock variant="hero" />
       <ServicesSection h={h} services={services} />
       <PortfolioSection projects={projects} />
-      <section id="calculator" className="section-padding" style={{ scrollMarginTop: 80 }}>
+      <section id="calculator" className="section-padding home-calculator" aria-labelledby="home-calculator-title">
         <div className="container">
-          <div className="section-header" style={{ marginBottom: 0 }}>
-            <h2 className="section-title">Сколько будет стоить ваш сайт?</h2>
-            <p className="section-desc">Выберите тип сайта и нужные функции, чтобы увидеть предварительную стоимость и срок.</p>
-            <a href={ESTIMATOR_PATH} className="btn btn-primary btn-lg" style={{ marginTop: 24 }}>
-              Рассчитать стоимость <i className="fas fa-arrow-right" aria-hidden="true"></i>
-            </a>
+          <div className={cfg.discountPercent ? "home-calculator__banner" : "home-calculator__banner home-calculator__banner--single"}>
+            <div className="home-calculator__content">
+              <h2 className="section-title" id="home-calculator-title">Сколько будет стоить ваш сайт?</h2>
+              <p>Выберите тип сайта и нужные функции, чтобы увидеть предварительную стоимость и срок.</p>
+              <a href={ESTIMATOR_PATH} className="btn btn-primary btn-lg">
+                Рассчитать стоимость <i className="fas fa-arrow-right" aria-hidden="true"></i>
+              </a>
+            </div>
+            {!!cfg.discountPercent && (
+              <p className="home-calculator__offer">
+                <strong aria-label={`Новогодняя скидка ${cfg.discountPercent}%`}>−{cfg.discountPercent}%</strong>
+                <span>Новогодняя скидка на услуги GeoBit</span>
+              </p>
+            )}
           </div>
         </div>
       </section>

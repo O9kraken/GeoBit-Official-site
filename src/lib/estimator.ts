@@ -98,6 +98,7 @@ export type EResult = {
   pages: number
   lines: { name: string; price: number }[]
   total: number
+  originalTotal: number
   low: number
   high: number
   daysMin: number
@@ -159,7 +160,7 @@ export function estimate(cfg: EConfig, c: EChoice): EResult {
     return { ...line, price }
   })
   const daysMin = Math.max(3, Math.ceil(days * N(speed?.daysMult, 1)))
-  return { type, design, speed, pages, lines: discountedLines, total, low, high, daysMin, daysMax: Math.ceil(daysMin * 1.25) }
+  return { type, design, speed, pages, lines: discountedLines, total, originalTotal, low, high, daysMin, daysMax: Math.ceil(daysMin * 1.25) }
 }
 
 export const rubles = (n: number) => `${Math.round(n).toLocaleString('ru-RU').replace(/ /g, ' ')} ₽`

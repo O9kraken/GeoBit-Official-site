@@ -29,7 +29,7 @@ export default async function RaschetPage({ searchParams }: { searchParams: Prom
       <div className="container">
         <header className="es-head">
           <span className="section-tag">Калькулятор</span>
-          {!!cfg.discountPercent && <p className="es-sale">Скидка {cfg.discountPercent}% уже учтена в ценах</p>}
+          {!!cfg.discountPercent && <p className="es-sale">Новогодняя скидка {cfg.discountPercent}% уже учтена в ценах</p>}
           <h1 className="section-title">{cfg.title}</h1>
           {cfg.intro && <p className="section-desc">{cfg.intro}</p>}
         </header>
@@ -78,7 +78,8 @@ const CSS = `
 .es-feat { display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: start; padding: 13px 14px; border-radius: 14px; border: 1px solid var(--es-line); background: var(--dark-3); color: var(--white); cursor: pointer; transition: border-color .2s, background .2s; }
 .es-feat:hover { border-color: rgba(var(--ink-rgb), .25); }
 .es-feat input { width: 18px; height: 18px; margin: 1px 0 0; accent-color: var(--accent-purple); }
-.es-feat span { display: grid; gap: 3px; }
+.es-feat > span { display: grid; gap: 3px; }
+.es-feat .gb-price--compact { flex-direction: column; align-items: flex-end; }
 .es-feat b { font-size: 14px; font-weight: 600; line-height: 1.35; }
 .es-feat small { color: var(--gray-2); font-size: 12.5px; line-height: 1.4; }
 .es-feat em { font-style: normal; font-size: 13px; color: var(--white-3); white-space: nowrap; }

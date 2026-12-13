@@ -1,3 +1,4 @@
+import PriceDisplay from '@/components/PriceDisplay'
 import { getGlobal, getServicesWithRates } from '@/lib/payload'
 import { paths, telHref } from '@/lib/util'
 import { LogoInner, MaxIcon } from '../Common'
@@ -34,7 +35,7 @@ export default async function Dock({ variant = 'hero' }: { variant?: 'hero' | 't
                 </span>
                 <span className="gb-dock__drop-text">
                   <b>{sv.title}</b>
-                  {sv.price && <small>{sv.price}</small>}
+                  {sv.price && <small><PriceDisplay price={sv.price} discount={sv.priceDiscount} compact /></small>}
                 </span>
               </a>
             ))}

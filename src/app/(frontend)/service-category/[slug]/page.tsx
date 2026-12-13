@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
+import PriceDisplay from '@/components/PriceDisplay'
 import LegacyScripts from '@/components/LegacyScripts'
 import { escapeHtmlText } from '@/components/sections/Archive'
 import { PfCard } from '@/components/sections/Cards'
@@ -55,7 +56,7 @@ export default async function ServiceCategoryPage({ params }: P) {
                   <i className={fa(s.icon)} style={{ fontSize: '1.6rem', color: 'var(--accent-cyan)' }}></i>
                   <h3 style={{ fontSize: '1.1rem', fontWeight: 700 }}>{s.title}</h3>
                   {(s.shortDesc || s.excerpt) && <p style={{ color: 'var(--gray-2)', fontSize: '0.9rem', lineHeight: 1.65, flex: 1 }}>{s.shortDesc || s.excerpt}</p>}
-                  {s.price && <div style={{ fontWeight: 800, color: 'var(--accent-green)' }}>от {s.price}</div>}
+                  {s.price && <PriceDisplay price={s.price} discount={s.priceDiscount} from />}
                   <a href={paths.service(s.slug)} className="btn btn-outline btn-sm" style={{ alignSelf: 'flex-start' }}>
                     Подробнее <i className="fas fa-arrow-right"></i>
                   </a>

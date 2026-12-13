@@ -2,6 +2,7 @@
  * Посадочная страница: город Крыма или отрасль (коллекция landings).
  * Используется в /sozdanie-sajtov/ (регион) и /sozdanie-sajtov/[slug]/.
  */
+import PriceDisplay from '@/components/PriceDisplay'
 import { AnswerBox } from '@/components/sections/Aeo'
 import { Breadcrumbs, JsonLd, faqSchema, topFaq } from '@/components/Common'
 import LegacyScripts from '@/components/LegacyScripts'
@@ -10,7 +11,7 @@ import { PlanModal } from '@/components/sections/Pages'
 import { ServiceCaseList } from '@/components/sections/ServiceCaseList'
 import { pickedClientCases } from '@/lib/project-cases'
 import { getEstimatorConfig, getLandings, getProjects, getServicesWithRates } from '@/lib/payload'
-import { discountMoneyText, discountPriceField, startingRubles, syncRateFaq } from '@/lib/site-rates'
+import { discountMoneyText, startingRubles, syncRateFaq, withDiscountedPrice } from '@/lib/site-rates'
 import { breadcrumbSchema } from '@/lib/seo'
 import { LANDING_HUB, SITE_URL, mediaUrl, paths, stripTags } from '@/lib/util'
 
@@ -38,7 +39,7 @@ function paras(t: string): string[] {
 
 export async function LandingView({ doc }: { doc: any }) {
   const [all, services, projects, cfg] = await Promise.all([getLandings(), getServicesWithRates(), getProjects(), getEstimatorConfig()])
-  const price = discountPriceField<string | undefined>(doc.price, cfg.discountPercent)
+  const { price, priceDiscount } = withDiscountedPrice({ price: doc.price as string | undefined }, cfg.discountPercent)
   const isHub = doc.slug === LANDING_HUB
   const url = `${SITE_URL}${paths.landing(doc.slug)}`
   const hub = all.find((l: any) => l.slug === LANDING_HUB)
@@ -96,8 +97,8 @@ export async function LandingView({ doc }: { doc: any }) {
                 <div style={{ display: 'flex', gap: 32, marginBottom: 36, flexWrap: 'wrap' }}>
                   {price && (
                     <div>
-                      <div style={{ fontSize: '0.85rem', color: 'var(--gray)', marginBottom: 4 }}>Стоимость</div>
-                      <div style={{ fontFamily: 'var(--font-main)', fontSize: '1.8rem', fontWeight: 800, ...grad }}>от {price}</div>
+                      <div style={{ fontSize: '0.85rem', color: 'var(--gray)', marginBottom: 4 }}>{priceDiscount ? 'Стоимость с новогодней скидкой' : 'Стоимость'}</div>
+                      <div style={{ fontFamily: 'var(--font-main)', fontSize: '1.8rem' }}><PriceDisplay price={price} discount={priceDiscount} from /></div>
                     </div>
                   )}
                   {doc.duration && (
@@ -209,7 +210,7 @@ export async function LandingView({ doc }: { doc: any }) {
                     <h3>{s.title}</h3>
                     {(s.shortDesc || s.excerpt) && <p>{stripTags(s.shortDesc || s.excerpt).split(/\s+/).slice(0, 22).join(' ')}</p>}
                     <div className="gb-land-svc-foot">
-                      {s.price && <strong style={grad}>от {s.price}</strong>}
+                      {s.price && <PriceDisplay price={s.price} discount={s.priceDiscount} from />}
                       {s.duration && <span>от {s.duration}</span>}
                       <i className="fas fa-arrow-right"></i>
                     </div>

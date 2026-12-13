@@ -1,4 +1,6 @@
+import PriceDisplay from '@/components/PriceDisplay'
 import type { Service } from '@/payload-types'
+import type { PriceDiscount } from '@/lib/site-rates'
 import { paths } from '@/lib/util'
 
 const siteFormats = [
@@ -33,7 +35,7 @@ function startingAt(value: string | null | undefined, fallback: string) {
   return text ? `от\u00a0${text}` : fallback
 }
 
-export default function ServiceFormats({ services, discountPercent }: { services: Pick<Service, 'slug' | 'price' | 'duration'>[]; discountPercent?: number }) {
+export default function ServiceFormats({ services, discountPercent }: { services: (Pick<Service, 'slug' | 'price' | 'duration'> & { priceDiscount?: PriceDiscount })[]; discountPercent?: number }) {
   const formats = siteFormats.flatMap((format) => {
     const service = services.find((item) => item.slug === format.slug)
     return service ? [{ ...format, service }] : []
@@ -45,24 +47,24 @@ export default function ServiceFormats({ services, discountPercent }: { services
         <h2 className="section-title" id="service-formats-title">Какой сайт вам подойдёт?</h2>
         {formats.length ? (
           <>
-            <p className="service-formats-intro">Сравните, для каких задач подходит каждый формат, что входит в работу, сколько она стоит и занимает времени. {discountPercent ? `Скидка ${discountPercent}% уже учтена в ценах.` : ''}</p>
+            <p className="service-formats-intro">Сравните, для каких задач подходит каждый формат, что входит в работу, сколько она стоит и занимает времени. {discountPercent ? `Новогодняя скидка ${discountPercent}% уже учтена в ценах.` : ''}</p>
             <div className="service-formats-grid">
               {formats.map(({ slug, title, purpose, contents, service }) => (
                 <article className="service-format" key={slug}>
                   <h3>{title}</h3>
                   <p>{purpose}</p>
-                  <dl>
-                    <div className="service-format-contents">
-                      <dt>Что входит</dt>
-                      <dd>{contents}</dd>
-                    </div>
+                  <dl className="service-format-contents">
+                    <dt>Что входит</dt>
+                    <dd>{contents}</dd>
+                  </dl>
+                  <dl className="service-format-facts">
                     <div>
                       <dt>Стоимость</dt>
-                      <dd className="service-format-price">{startingAt(service.price, 'По запросу').replace(/\s+₽/g, '\u00a0₽')}</dd>
+                      <dd><PriceDisplay price={service.price || "По запросу"} discount={service.priceDiscount} from /></dd>
                     </div>
                     <div>
                       <dt>Срок</dt>
-                      <dd>{startingAt(service.duration, 'По задаче')}</dd>
+                      <dd>{startingAt(service.duration, "По задаче")}</dd>
                     </div>
                   </dl>
                   <a className="btn btn-outline service-format-link" href={paths.service(slug)} aria-label={`Подробнее: ${title}`}>

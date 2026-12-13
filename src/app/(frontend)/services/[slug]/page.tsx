@@ -1,3 +1,4 @@
+import PriceDisplay from '@/components/PriceDisplay'
 import { AnswerBox } from '@/components/sections/Aeo'
 import type { Metadata } from 'next'
 import type { Service } from '@/payload-types'
@@ -9,7 +10,7 @@ import { ServiceCaseList } from '@/components/sections/ServiceCaseList'
 import { clientCasesForServices } from '@/lib/project-cases'
 import { estimateHref } from '@/lib/estimator'
 import { findBySlug, getEstimatorConfig, getProjects, getServicesWithRates, cmsRedirect } from '@/lib/payload'
-import { discountCommercialMeta, discountMoneyText, discountPriceField, siteRate, syncRateFaq, syncServiceAnswer, withSiteRate } from '@/lib/site-rates'
+import { discountCommercialMeta, discountMoneyText, siteRate, syncRateFaq, syncServiceAnswer, withDiscountedPrice, withSiteRate } from '@/lib/site-rates'
 import { breadcrumbSchema, docMeta, serviceSchema } from '@/lib/seo'
 import { SITE_URL, lines, mediaUrl, paths } from '@/lib/util'
 
@@ -41,7 +42,7 @@ export default async function ServicePage({ params }: P) {
   const img = mediaUrl(s.image, 'wide') || mediaUrl(s.image)
   const features: string[] = (s.features || []).map((f: any) => f.text).filter(Boolean)
   const steps: any[] = s.steps || []
-  const plans = ((s.plans || []) as NonNullable<Service['plans']>).map((plan) => ({ ...plan, price: discountPriceField(plan.price, cfg.discountPercent) }))
+  const plans = ((s.plans || []) as NonNullable<Service['plans']>).map((plan) => withDiscountedPrice(plan, cfg.discountPercent))
   const faqs = topFaq(syncRateFaq([...(s.faq || []), ...(s.meta?.faq || [])].filter((f: any) => f.q), cfg, rate))
   const ex = s.explainer || {}
   const exPoints: string[] = (ex.points || []).map((p: any) => p.text).filter(Boolean)
@@ -76,10 +77,8 @@ export default async function ServicePage({ params }: P) {
                 <div style={{ display: 'flex', gap: 32, marginBottom: 36, flexWrap: 'wrap' }}>
                   {s.price && (
                     <div>
-                      <div style={{ fontSize: '0.85rem', color: 'var(--gray)', marginBottom: 4 }}>
-                        {cfg.discountPercent ? `Стоимость со скидкой ${cfg.discountPercent}%` : 'Стоимость'}
-                      </div>
-                      <div style={{ fontFamily: 'var(--font-main)', fontSize: '1.8rem', fontWeight: 800, ...grad }}>от {s.price}</div>
+                      <div style={{ fontSize: '0.85rem', color: 'var(--gray)', marginBottom: 4 }}>{s.priceDiscount ? 'Стоимость с новогодней скидкой' : 'Стоимость'}</div>
+                      <div style={{ fontFamily: 'var(--font-main)', fontSize: '1.8rem' }}><PriceDisplay price={s.price} discount={s.priceDiscount} from /></div>
                     </div>
                   )}
                   {s.duration && (
@@ -226,7 +225,7 @@ export default async function ServicePage({ params }: P) {
                       </span>
                     )}
                     <h3 style={{ fontFamily: 'var(--font-main)', fontSize: '1.4rem', marginBottom: 8 }}>{pl.name}</h3>
-                    {pl.price && <div style={{ fontFamily: 'var(--font-main)', fontSize: '2rem', fontWeight: 800, marginBottom: 24, ...grad }}>{pl.price}</div>}
+                    {pl.price && <div style={{ fontFamily: 'var(--font-main)', fontSize: '2rem', marginBottom: 24 }}><PriceDisplay price={pl.price} discount={pl.priceDiscount} /></div>}
                     {lines(pl.features).length > 0 && (
                       <ul style={{ listStyle: 'none', padding: 0, margin: '0 0 28px', display: 'flex', flexDirection: 'column', gap: 12, flexGrow: 1 }}>
                         {lines(pl.features).map((f, j) => (
@@ -290,7 +289,7 @@ export default async function ServicePage({ params }: P) {
                           <h3 className="gbx-rs-card-title">{r.title}</h3>
                           {short && <p className="gbx-rs-card-desc">{short}</p>}
                           <div className="gbx-rs-card-foot">
-                            {r.price && <span className="gbx-rs-card-price">{r.price}</span>}
+                            {r.price && <span className="gbx-rs-card-price"><PriceDisplay price={r.price} discount={r.priceDiscount} compact /></span>}
                             <span className="gbx-rs-card-link">
                               Подробнее <i className="fas fa-arrow-right"></i>
                             </span>

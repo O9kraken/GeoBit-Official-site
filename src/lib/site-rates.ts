@@ -7,17 +7,36 @@ const websiteTypes: Partial<Record<string, string>> = {
   shops: 'shop',
 }
 
-export function siteRate(cfg: EConfig, slug: string) {
+function baseSiteRate(cfg: EConfig, slug: string) {
   const key = websiteTypes[slug]
-  const rate = key ? cfg.types.find((type) => type.key === key) : undefined
+  return key ? cfg.types.find((type) => type.key === key) : undefined
+}
+
+export function siteRate(cfg: EConfig, slug: string) {
+  const rate = baseSiteRate(cfg, slug)
   return rate ? { ...rate, price: discountedPrice(rate.price, cfg.discountPercent) } : undefined
 }
 
-export function withSiteRate<T extends { slug: string; price?: string | null; duration?: string | null }>(service: T, cfg: EConfig): T {
-  const rate = siteRate(cfg, service.slug)
-  return rate
-    ? { ...service, price: rubles(rate.price), duration: workingDays(rate.days, true) }
-    : { ...service, price: discountPriceField(service.price, cfg.discountPercent) }
+export type PriceDiscount = { original: string; percent: number }
+
+export function priceDiscount(original?: string | null, current?: string | null, percent?: number): PriceDiscount | undefined {
+  if (!percent || !original || !current) return
+  const before = startingRubles(original)
+  const after = startingRubles(current)
+  if (before !== undefined && after !== undefined && after < before) return { original, percent }
+}
+
+export function withDiscountedPrice<T extends { price?: string | null }>(item: T, percent?: number) {
+  const price = discountPriceField(item.price, percent)
+  return { ...item, price, priceDiscount: priceDiscount(item.price, price, percent) }
+}
+
+export function withSiteRate<T extends { slug: string; price?: string | null; duration?: string | null }>(service: T, cfg: EConfig) {
+  const rate = baseSiteRate(cfg, service.slug)
+  if (!rate) return withDiscountedPrice(service, cfg.discountPercent)
+  const original = rubles(rate.price)
+  const price = rubles(discountedPrice(rate.price, cfg.discountPercent))
+  return { ...service, price, duration: workingDays(rate.days, true), priceDiscount: priceDiscount(original, price, cfg.discountPercent) }
 }
 
 const groupedAmount = String.raw`(?:\d{1,3}(?:[ \u00a0\u202f]\d{3})+|\d+)(?:[,.]\d+)?`

@@ -86,6 +86,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         {/* style.css + geobit.css без неиспользуемых правил, сжатые (scripts/build-css.mjs) */}
         <link rel="stylesheet" href={av("/legacy/css/site.min.css")} />
         <link rel="stylesheet" href={av('/legacy/css/consent-and-menu.css')} />
+        <link rel="stylesheet" href={av('/legacy/css/prices.css')} />
       </head>
       <body suppressHydrationWarning>
         <PreviewRefresh />

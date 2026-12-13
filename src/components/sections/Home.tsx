@@ -3,6 +3,7 @@ import { ESTIMATOR_PATH, rubles, workingDays, type EType } from '@/lib/estimator
 import { portfolioGroups, spotlightCase } from '@/lib/project-cases'
 import { mediaUrl, paths, typo } from '@/lib/util'
 import type { Project } from '@/payload-types'
+import PriceDisplay from '@/components/PriceDisplay'
 import { BlogCard, PfCard, TestimonialsSlider } from './Cards'
 import Founder from './Founder'
 
@@ -41,7 +42,7 @@ function HeroButton({ text, action, custom, primary }: { text: string; action?: 
   )
 }
 
-export function Hero({ h, landing, corporate }: { h: any; landing?: EType; corporate?: EType }) {
+export function Hero({ h, landing, corporate, discountPercent }: { h: any; landing?: EType; corporate?: EType; discountPercent?: number }) {
   const t1: string = h?.heroTitle1 || 'Сайты для бизнеса'
   const t2: string = h?.heroTitle2 || 'в Севастополе и Крыму'
   const stats: { value: number; suffix?: string; label: string }[] = h?.heroStats?.length
@@ -80,7 +81,7 @@ export function Hero({ h, landing, corporate }: { h: any; landing?: EType; corpo
             <span className="line gradient-text">{typo(t2)}</span>
           </h1>
           <p className="hero-subtitle">
-            {subtitle}
+            {subtitle}{discountPercent && subtitle.includes('₽') ? ` Цены указаны с новогодней скидкой ${discountPercent}%.` : ''}
           </p>
           <div className="hero-actions">
             <HeroButton primary text="Подобрать тип сайта" action="custom" custom="/services/#service-formats" />
@@ -215,8 +216,7 @@ export function ServicesSection({ h, services }: { h: any; services: any[] }) {
               )}
               {s.price && (
                 <div className="service-card-price">
-                  <span className="service-card-price-value">от</span>
-                  <span className="service-card-price-value">{s.price}</span>
+                  <span className="service-card-price-value"><PriceDisplay price={s.price} discount={s.priceDiscount} from /></span>
                 </div>
               )}
               <a href={paths.service(s.slug)} className="btn btn-outline">

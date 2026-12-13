@@ -1,6 +1,9 @@
 'use client'
+import PriceDisplay from '@/components/PriceDisplay'
 import { useEffect, useMemo, useState, useRef } from 'react'
 import { discountedPrice, estimate, featureFor, GROUPS, rubles, summary, workingDays, type EChoice, type EConfig, type EFeature } from '@/lib/estimator'
+
+import { priceDiscount } from '@/lib/site-rates'
 
 type Props = { cfg: EConfig; initialType?: string; refId?: string; phone?: string; telegramUrl?: string }
 
@@ -42,6 +45,12 @@ export function Estimator({ cfg, initialType, refId, phone, telegramUrl }: Props
 
   const r = useMemo(() => estimate(cfg, c), [cfg, c])
   const type = r.type
+  const total = `≈ ${rubles(r.total)}`
+  const totalDiscount = priceDiscount(rubles(r.originalTotal), rubles(r.total), cfg.discountPercent)
+  const showPrice = (amount: number, prefix = '', suffix = '') => {
+    const price = prefix + rubles(discountedPrice(amount, cfg.discountPercent)) + suffix
+    return { price, discount: priceDiscount(rubles(amount), price, cfg.discountPercent) }
+  }
   const feats = cfg.features.filter((f) => featureFor(f, c.type))
   const groups = (Object.keys(GROUPS) as EFeature['group'][]).map((g) => [g, feats.filter((f) => (f.group || 'func') === g)] as const).filter(([, l]) => l.length)
 
@@ -96,7 +105,8 @@ export function Estimator({ cfg, initialType, refId, phone, telegramUrl }: Props
               <button type="button" key={t.key} className={`es-card${c.type === t.key ? ' is-on' : ''}`} onClick={() => pickType(t.key)} aria-pressed={c.type === t.key}>
                 <b>{t.name}</b>
                 {t.hint && <small>{t.hint}</small>}
-                <em>от {rubles(discountedPrice(t.price, cfg.discountPercent))} · от {workingDays(t.days, true)}</em>
+                <em><PriceDisplay {...showPrice(t.price)} from /></em>
+                <small>от {workingDays(t.days, true)}</small>
               </button>
             ))}
           </div>
@@ -110,7 +120,7 @@ export function Estimator({ cfg, initialType, refId, phone, telegramUrl }: Props
               <b>{r.pages} {plural(r.pages, 'страница', 'страницы', 'страниц')}</b>
             </div>
             <p className="es-hint">
-              В цену входит {type.pages} {plural(type.pages, 'страница', 'страницы', 'страниц')}, каждая следующая — {rubles(discountedPrice(type.pagePrice, cfg.discountPercent))}. Страница — это отдельный экран вроде «Услуги», «О компании», «Цены».
+              В цену входит {type.pages} {plural(type.pages, 'страница', 'страницы', 'страниц')}, каждая следующая — <PriceDisplay {...showPrice(type.pagePrice)} compact />. Страница — это отдельный экран вроде «Услуги», «О компании», «Цены».
             </p>
           </section>
         )}
@@ -143,10 +153,7 @@ export function Estimator({ cfg, initialType, refId, phone, telegramUrl }: Props
                         <b>{f.name}</b>
                         {f.hint && <small>{f.hint}</small>}
                       </span>
-                      <em>
-                        +{rubles(discountedPrice(f.price, cfg.discountPercent))}
-                        {f.perPage ? '/стр.' : ''}
-                      </em>
+                      <em><PriceDisplay {...showPrice(f.price, '+', f.perPage ? '/стр.' : '')} compact /></em>
                     </label>
                   )
                 })}
@@ -171,7 +178,7 @@ export function Estimator({ cfg, initialType, refId, phone, telegramUrl }: Props
       <aside ref={resultPanel} className="es-side" id="es-send" tabIndex={-1}>
         <div className="es-sum">
           <p className="es-sum__label">Предварительно</p>
-          <p className="es-sum__total">≈ {rubles(r.total)}</p>
+          <p className="es-sum__total"><PriceDisplay price={total} discount={totalDiscount} /></p>
           <p className="es-sum__range">
             от {rubles(r.low)} до {rubles(r.high)}
           </p>
@@ -262,7 +269,7 @@ export function Estimator({ cfg, initialType, refId, phone, telegramUrl }: Props
 
       <div className="es-bar" hidden={resultVisible}>
         <span>
-          ≈ <b>{rubles(r.total)}</b> · {r.daysMin}–{r.daysMax} дн.
+          <PriceDisplay price={total} discount={totalDiscount} compact /> · {r.daysMin}–{r.daysMax} дн.
         </span>
         <a href="#es-send">К расчёту</a>
       </div>
