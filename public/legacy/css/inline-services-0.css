@@ -135,6 +135,10 @@
   background: radial-gradient(ellipse at 50% 0%, rgba(124, 0, 255, .13), transparent 70%);
 }
 
+.service-formats:target:focus {
+  outline: none;
+}
+
 .service-formats .section-title {
   max-width: 24ch;
   margin-bottom: 12px;
