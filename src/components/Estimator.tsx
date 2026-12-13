@@ -24,10 +24,20 @@ export function Estimator({ cfg, initialType, refId, phone, telegramUrl }: Props
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState('')
   const [ts, setTs] = useState(0)
+  const [resultVisible, setResultVisible] = useState(false)
+  const resultPanel = useRef<HTMLElement>(null)
   const started = useRef(0)
   useEffect(() => {
     setTs(Math.floor(Date.now() / 1000))
     started.current = performance.now()
+  }, [])
+
+  useEffect(() => {
+    const panel = resultPanel.current
+    if (!panel) return
+    const observer = new IntersectionObserver(([entry]) => setResultVisible(entry.isIntersecting))
+    observer.observe(panel)
+    return () => observer.disconnect()
   }, [])
 
   const r = useMemo(() => estimate(cfg, c), [cfg, c])
@@ -158,7 +168,7 @@ export function Estimator({ cfg, initialType, refId, phone, telegramUrl }: Props
         </section>
       </div>
 
-      <aside className="es-side" id="es-send">
+      <aside ref={resultPanel} className="es-side" id="es-send" tabIndex={-1}>
         <div className="es-sum">
           <p className="es-sum__label">Предварительно</p>
           <p className="es-sum__total">≈ {rubles(r.total)}</p>
@@ -250,11 +260,11 @@ export function Estimator({ cfg, initialType, refId, phone, telegramUrl }: Props
         </div>
       </aside>
 
-      <div className="es-bar" aria-hidden="true">
+      <div className="es-bar" hidden={resultVisible}>
         <span>
           ≈ <b>{rubles(r.total)}</b> · {r.daysMin}–{r.daysMax} дн.
         </span>
-        <a href="#es-send">Отправить</a>
+        <a href="#es-send">К расчёту</a>
       </div>
     </div>
   )

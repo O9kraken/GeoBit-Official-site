@@ -1,7 +1,8 @@
+import { BlogCard } from '@/components/sections/Cards'
 import { Newsletter, PageHero } from '@/components/sections/Pages'
 import Cta from '@/components/sections/Cta'
 import LegacyScripts from '@/components/LegacyScripts'
-import { formatDateLong, mediaUrl, paths } from '@/lib/util'
+import { paths } from '@/lib/util'
 
 /** category.php / archive.php — список статей рубрики или тега */
 export function PostArchive({
@@ -39,42 +40,9 @@ export function PostArchive({
           </div>
           <div className="blog-grid-full">
             {posts.length ? (
-              posts.map((post: any) => {
-                const cat = post.categories?.[0]
-                return (
-                  <article key={post.id} className={`blog-card${kind === 'tag' ? ' blog-card-filterable' : ''}`} data-category={kind === 'tag' ? cat?.slug || '' : undefined}>
-                    <div className="blog-img">
-                      <a href={paths.post(post.slug)}>
-                        <img src={mediaUrl(post.cover, 'card') || mediaUrl(post.cover)} alt={post.title} width={600} height={360} loading="lazy" />
-                      </a>
-                    </div>
-                    <div className="blog-content">
-                      <div className="blog-meta">
-                        {cat && (
-                          <a href={paths.category(cat.slug)} className="blog-tag blog-tag--meta">
-                            {cat.name}
-                          </a>
-                        )}
-                        <span>
-                          <i className="far fa-calendar"></i> {formatDateLong(post.publishedAt)}
-                        </span>
-                        <span>
-                          <i className="far fa-clock"></i> {post.readingTime || 1} мин
-                        </span>
-                      </div>
-                      <h2 style={{ fontSize: '1.1rem' }}>
-                        <a href={paths.post(post.slug)}>{post.title}</a>
-                      </h2>
-                      <p>{post.excerpt}</p>
-                      <a href={paths.post(post.slug)} className="blog-link">
-                        Читать далее <i className="fas fa-arrow-right"></i>
-                      </a>
-                    </div>
-                  </article>
-                )
-              })
+              posts.map((post) => <BlogCard key={post.id} post={post} archive={kind} />)
             ) : (
-              <p style={{ gridColumn: 'span 3', textAlign: 'center', color: 'var(--gray-2)' }}>{kind === 'category' ? 'В этой рубрике пока нет статей.' : 'Статьи пока не добавлены.'}</p>
+              <p style={{ gridColumn: '1 / -1', textAlign: 'center', color: 'var(--gray-2)' }}>{kind === 'category' ? 'В этой рубрике пока нет статей.' : 'Статьи пока не добавлены.'}</p>
             )}
           </div>
         </div>

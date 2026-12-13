@@ -58,7 +58,7 @@ export default function ServiceFormats({ services }: { services: Pick<Service, '
                     </div>
                     <div>
                       <dt>Стоимость</dt>
-                      <dd className="service-format-price">{startingAt(service.price, 'По запросу')}</dd>
+                      <dd className="service-format-price">{startingAt(service.price, 'По запросу').replace(/\s+₽/g, '\u00a0₽')}</dd>
                     </div>
                     <div>
                       <dt>Срок</dt>

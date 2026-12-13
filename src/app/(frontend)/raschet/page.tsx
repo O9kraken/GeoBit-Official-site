@@ -108,14 +108,14 @@ const CSS = `
 .es-done b { color: #fff; }
 .es-done p { margin: 6px 0 0; color: rgba(255,255,255,.7); font-size: 14px; line-height: 1.5; }
 .es-done a { color: var(--accent-cyan, #00e5ff); }
-.es-bar { display: none; }
+.es-bar,
+.es-bar[hidden] { display: none; }
 @media (max-width: 1024px) {
   .es { grid-template-columns: 1fr; }
   .es-side { position: static; }
   .es-bar { position: fixed; left: 12px; right: 12px; bottom: 12px; z-index: 40; display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 12px 14px 12px 18px; border-radius: 16px; background: rgba(15, 12, 24, .92); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,.12); color: rgba(255,255,255,.8); font-size: 14px; box-shadow: 0 14px 40px rgba(0,0,0,.5); }
   .es-bar b { color: #fff; }
   .es-bar a { padding: 9px 14px; border-radius: 11px; background: linear-gradient(135deg, var(--accent-pink, #f39), var(--accent-cyan, #00e5ff)); color: #fff; font-weight: 700; text-decoration: none; }
-  .es-page { padding-bottom: 110px; }
 }
 @media (max-width: 560px) {
   .es-page { padding-top: 100px; }

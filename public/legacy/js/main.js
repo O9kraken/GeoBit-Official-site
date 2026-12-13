@@ -995,6 +995,7 @@ function initAboutCubes() {
 
 // ---- Анимация букв в заголовках h1 (убегают от курсора) ----
 function initH1LetterFlee() {
+    if (matchMedia('(hover: none), (pointer: coarse), (max-width: 768px), (prefers-reduced-motion: reduce)').matches) return;
     const RADIUS = 90, MAX_SHIFT = 22;
     const targets = document.querySelectorAll('h1:not(.hero-title)');
     targets.forEach(el => {

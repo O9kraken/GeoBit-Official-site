@@ -1,6 +1,6 @@
 import { postAuthor } from '@/lib/payload'
 import { projectKind } from '@/lib/project-cases'
-import { formatDateRu, mediaUrl, paths } from '@/lib/util'
+import { formatDateLong, formatDateRu, mediaUrl, paths } from '@/lib/util'
 
 export function PfCard({ p }: { p: any }) {
   const cover = mediaUrl(p.cover, 'card') || mediaUrl(p.cover)
@@ -61,16 +61,27 @@ export function PfCard({ p }: { p: any }) {
   )
 }
 
-export async function BlogCard({ post, headingTag = 'h2', featured = false }: { post: any; headingTag?: 'h2' | 'h3'; featured?: boolean }) {
+export async function BlogCard({ post, headingTag = 'h2', featured = false, archive }: {
+  post: any
+  headingTag?: 'h2' | 'h3'
+  featured?: boolean
+  archive?: 'category' | 'tag'
+}) {
   const H = headingTag
   const cat = post.categories?.[0]
   const thumb = mediaUrl(post.cover, 'card') || mediaUrl(post.cover)
-  const excerpt = (post.excerpt || '').split(/\s+/).slice(0, 22).join(' ')
+  const excerptWords = (post.excerpt || '').split(/\s+/)
+  const excerpt = archive ? post.excerpt : excerptWords.slice(0, 22).join(' ')
   const url = paths.post(post.slug)
-  const author = await postAuthor(post)
-  const authorImg = mediaUrl(author.avatar, 'thumb') || mediaUrl(author.avatar)
+  const author = archive ? undefined : await postAuthor(post)
+  const authorImg = author && (mediaUrl(author.avatar, 'thumb') || mediaUrl(author.avatar))
+  const filterable = archive === 'tag'
   return (
-    <article className={`blog-card${featured ? ' blog-card--featured' : ''}`} id={`post-${post.id}`}>
+    <article
+      className={`blog-card${featured ? ' blog-card--featured' : ''}${filterable ? ' blog-card-filterable' : ''}`}
+      id={`post-${post.id}`}
+      data-category={filterable ? cat?.slug || '' : undefined}
+    >
       {thumb ? (
         <div className="blog-card__thumb">
           <a href={url} tabIndex={-1} aria-hidden="true">
@@ -97,7 +108,7 @@ export async function BlogCard({ post, headingTag = 'h2', featured = false }: { 
             </a>
           )}
           <span className="blog-card__date">
-            <i className="far fa-calendar-alt"></i> {formatDateRu(post.publishedAt)}
+            <i className="far fa-calendar-alt"></i> {archive ? formatDateLong(post.publishedAt) : formatDateRu(post.publishedAt)}
           </span>
           <span className="blog-card__reading-time">
             <i className="far fa-clock"></i> {post.readingTime || 1} мин
@@ -106,20 +117,22 @@ export async function BlogCard({ post, headingTag = 'h2', featured = false }: { 
         <H className="blog-card__title">
           <a href={url}>{post.title}</a>
         </H>
-        <p className="blog-card__excerpt">{excerpt}{excerpt && (post.excerpt || '').split(/\s+/).length > 22 ? '...' : ''}</p>
+        <p className="blog-card__excerpt">{excerpt}{!archive && excerpt && excerptWords.length > 22 ? '...' : ''}</p>
         <div className="blog-card__footer">
-          <div className="blog-card__author">
-            {authorImg ? (
-              <img src={authorImg} alt="" className="author-avatar" width={32} height={32} loading="lazy" />
-            ) : (
-              <span className="author-avatar" aria-hidden="true">
-                <i className="fas fa-user"></i>
-              </span>
-            )}
-            <span>{author.name}</span>
-          </div>
+          {author && (
+            <div className="blog-card__author">
+              {authorImg ? (
+                <img src={authorImg} alt="" className="author-avatar" width={32} height={32} loading="lazy" />
+              ) : (
+                <span className="author-avatar" aria-hidden="true">
+                  <i className="fas fa-user"></i>
+                </span>
+              )}
+              <span>{author.name}</span>
+            </div>
+          )}
           <a href={url} className="blog-card__read-more">
-            Читать <i className="fas fa-arrow-right"></i>
+            {archive ? 'Читать далее' : 'Читать'} <i className="fas fa-arrow-right"></i>
           </a>
         </div>
       </div>

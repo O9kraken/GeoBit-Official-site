@@ -61,7 +61,7 @@ export default async function ServicePage({ params }: P) {
         <div className="container">
           <Breadcrumbs items={[{ label: 'Услуги', href: '/services/' }, { label: s.title }]} />
 
-          <div style={{ marginTop: 24, display: 'grid', gridTemplateColumns: '1.1fr 0.9fr', gap: 64, alignItems: 'center' }} className="service-hero-grid">
+          <div style={{ marginTop: 24, display: 'grid', gridTemplateColumns: 'minmax(0, 1.1fr) minmax(0, 0.9fr)', gap: 64, alignItems: 'center' }} className="service-hero-grid">
             <div>
               {(catName || s.number) && (
                 <span className="section-tag" style={{ marginBottom: 16, display: 'inline-block' }}>
@@ -203,7 +203,7 @@ export default async function ServicePage({ params }: P) {
           {plans.length > 0 && (
             <div style={{ marginTop: 80 }}>
               <h2 className="section-title" style={{ marginBottom: 40 }}>Тарифы</h2>
-              <div style={{ display: 'grid', gridTemplateColumns: `repeat(${plans.length},1fr)`, gap: 24, margin: '0 auto' }} className="service-plans-grid">
+              <div className="service-plans-grid">
                 {plans.map((pl, i) => (
                   <div
                     key={i}
