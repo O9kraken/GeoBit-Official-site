@@ -239,7 +239,7 @@ export function TestimonialsSlider({ items }: { items: any[] }) {
               {typeof t.projectRef === 'object' && t.projectRef?.slug && (
                 <a href={paths.project(t.projectRef.slug)} className="testimonial-case">
                   <span>{t.project || t.projectRef.title}</span>
-                  {kind === 'client' ? 'Смотреть кейс' : 'Смотреть проект'} <i className="fas fa-arrow-right" aria-hidden="true"></i>
+                  Смотреть кейс <i className="fas fa-arrow-right" aria-hidden="true"></i>
                 </a>
               )}
             </div>
