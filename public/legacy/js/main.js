@@ -547,18 +547,13 @@ document.querySelectorAll('a[href^="#"]').forEach(anchor => {
 
 // ---- Hero Parallax ----
 function initParallax() {
-    const heroContent = document.querySelector('.hero-content');
     const heroBgGrid = document.querySelector('.hero-bg-grid');
-    if (!heroContent) return;
+    if (!heroBgGrid) return;
 
     window.addEventListener('scroll', () => {
         const scrolled = window.scrollY;
         if (scrolled < window.innerHeight) {
-            heroContent.style.transform = `translateY(${scrolled * 0.25}px)`;
-            heroContent.style.opacity = `${1 - scrolled / (window.innerHeight * 0.7)}`;
-            if (heroBgGrid) {
-                heroBgGrid.style.transform = `translateY(${scrolled * 0.1}px)`;
-            }
+            heroBgGrid.style.transform = `translateY(${scrolled * 0.1}px)`;
         }
     }, { passive: true });
 }

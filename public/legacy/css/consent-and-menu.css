@@ -146,6 +146,49 @@ body:has(.gb-cookie-bar:not([hidden])) .hero > .container {
 
 @media (min-width: 901px) {
   .gb-cookie-bar { padding-top: 88px; }
+
+  main:has(> .gb-dock--hero) { --gb-hero-dock-height: 72px; }
+
+  main:has(> .gb-dock--hero) > .hero {
+    min-height: calc(100svh - var(--gb-hero-dock-height) - 22px);
+    padding-bottom: 0;
+  }
+
+  main:has(> .gb-dock--hero) > .hero > .container {
+    padding-block: clamp(24px, 4vh, 56px) 24px;
+  }
+
+  /* Оставляем место под меню в потоке, чтобы нижнее закрепление не перекрывало первый экран. */
+  .gb-dock--hero {
+    bottom: auto;
+    height: var(--gb-hero-dock-height);
+    margin-top: 0;
+  }
+
+  .gb-dock--hero:not(.is-island) .gb-dock__bar {
+    height: var(--gb-hero-dock-height);
+  }
+}
+
+@media (min-width: 901px) and (prefers-reduced-motion: no-preference) {
+  main:has(> .gb-dock--hero) .hero-stats { animation-name: gb-hero-stats-fade; }
+}
+
+@keyframes gb-hero-stats-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@media (min-width: 901px) and (max-height: 960px) {
+  main:has(> .gb-dock--hero) .hero-actions {
+    gap: 12px;
+    margin-bottom: clamp(16px, 3vh, 28px);
+  }
+}
+
+@media (min-width: 901px) and (max-height: 840px) {
+  main:has(> .gb-dock--hero) { --gb-hero-dock-height: 64px; }
+  main:has(> .gb-dock--hero) > .hero > .container { padding-top: 20px; }
 }
 
 @media (max-width: 900px) {
