@@ -94,6 +94,18 @@ export const featureFor = (f: EFeature, type: string) => {
 }
 
 export type EChoice = { type: string; pages: number; design: string; speed: string; features: string[] }
+export function initialEstimateChoice(cfg: EConfig, typeKey?: string, featureKey?: string): EChoice {
+  const type = cfg.types.find((item) => item.key === typeKey) || cfg.types[0]
+  const feature = type && cfg.features.find((item) => item.key === featureKey && featureFor(item, type.key))
+  return {
+    type: type?.key || '',
+    pages: type?.pages || 1,
+    design: cfg.designs.find((item) => Number(item.mult) === 1)?.key || cfg.designs[0]?.key || '',
+    speed: cfg.speeds.find((item) => Number(item.priceMult) === 1 && Number(item.daysMult) === 1)?.key || cfg.speeds[0]?.key || '',
+    features: feature ? [feature.key] : [],
+  }
+}
+
 export type EResult = {
   type?: EType
   design?: EDesign

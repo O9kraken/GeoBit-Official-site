@@ -10,6 +10,7 @@ import { estimateHref } from '@/lib/estimator'
 import { PlanModal } from '@/components/sections/Pages'
 import { ServiceCaseList } from '@/components/sections/ServiceCaseList'
 import ServiceFormats from '@/components/sections/ServiceFormats'
+import { WebsitePriceExamples } from '@/components/sections/WebsitePriceExamples'
 import { CAFE_LANDING_SLUG, FEATURED_CLIENT_CASE_SLUG, pickedClientCases } from '@/lib/project-cases'
 import { getEstimatorConfig, getLandings, getProjects, getServicesWithRates } from '@/lib/payload'
 import { discountMoneyText, startingRubles, syncRateFaq, withDiscountedPrice } from '@/lib/site-rates'
@@ -139,7 +140,12 @@ export async function LandingView({ doc }: { doc: Landing }) {
             )}
           </div>
 
-          {isHub && <ServiceFormats services={services} discountPercent={cfg.discountPercent} embedded />}
+          {isHub && (
+            <>
+              <ServiceFormats services={services} discountPercent={cfg.discountPercent} embedded />
+              <WebsitePriceExamples cfg={cfg} />
+            </>
+          )}
           {highlightedIndustries.length > 0 && (
             <section className="gb-land-block" aria-labelledby="gb-land-industry-title">
               <h2 className="section-title" id="gb-land-industry-title">Сайты для вашей отрасли</h2>

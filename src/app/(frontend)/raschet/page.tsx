@@ -1,8 +1,9 @@
 import type { Metadata } from 'next'
 import { buildMeta } from '@/lib/seo'
-import { getEstimatorConfig, getGlobal } from '@/lib/payload'
+import { getEstimatorConfig, getGlobal, hasRegionalPricePage } from '@/lib/payload'
 import { ESTIMATOR_PATH } from '@/lib/estimator'
 import { Estimator } from '@/components/Estimator'
+import { LANDING_HUB, paths } from '@/lib/util'
 
 export const dynamic = 'force-dynamic'
 
@@ -17,9 +18,10 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function RaschetPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const sp = await searchParams
-  const [cfg, site] = await Promise.all([
+  const [cfg, site, showRegionalPrices] = await Promise.all([
     getEstimatorConfig(),
     getGlobal<{ phone?: string; telegramUrl?: string }>('settings').catch(() => undefined),
+    hasRegionalPricePage(),
   ])
   const one = (v: any) => (Array.isArray(v) ? v[0] : v) as string | undefined
   const ref = one(sp.ref)
@@ -32,6 +34,9 @@ export default async function RaschetPage({ searchParams }: { searchParams: Prom
           {!!cfg.discountPercent && <p className="es-sale">Новогодняя скидка {cfg.discountPercent}% уже учтена в ценах</p>}
           <h1 className="section-title">{cfg.title}</h1>
           {cfg.intro && <p className="section-desc">{cfg.intro}</p>}
+          {showRegionalPrices && !ref && (
+            <p className="es-hint"><a href={paths.landing(LANDING_HUB)}>Сравнить форматы и примеры расчёта</a></p>
+          )}
         </header>
         <Estimator
           cfg={cfg}

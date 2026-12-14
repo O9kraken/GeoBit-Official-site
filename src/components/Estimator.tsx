@@ -1,7 +1,7 @@
 'use client'
 import PriceDisplay from '@/components/PriceDisplay'
 import { useEffect, useMemo, useState, useRef } from 'react'
-import { discountedPrice, estimate, featureFor, GROUPS, rubles, summary, workingDays, type EChoice, type EConfig, type EFeature } from '@/lib/estimator'
+import { discountedPrice, estimate, featureFor, GROUPS, initialEstimateChoice, rubles, summary, workingDays, type EChoice, type EConfig, type EFeature } from '@/lib/estimator'
 
 import { priceDiscount } from '@/lib/site-rates'
 
@@ -16,15 +16,7 @@ const plural = (n: number, a: string, b: string, c: string) => {
 
 /** Квиз-калькулятор: клиент отмечает, что нужно, цена и срок пересчитываются сразу, расчёт уходит заявкой */
 export function Estimator({ cfg, initialType, initialFeature, refId, phone, telegramUrl }: Props) {
-  const firstType = cfg.types.find((t) => t.key === initialType) || cfg.types[0]
-  const firstFeature = cfg.features.find((f) => f.key === initialFeature && firstType && featureFor(f, firstType.key))
-  const [c, setC] = useState<EChoice>({
-    type: firstType?.key || '',
-    pages: firstType?.pages || 1,
-    design: cfg.designs.find((d) => Number(d.mult) === 1)?.key || cfg.designs[0]?.key || '',
-    speed: cfg.speeds.find((s) => Number(s.priceMult) === 1 && Number(s.daysMult) === 1)?.key || cfg.speeds[0]?.key || '',
-    features: firstFeature ? [firstFeature.key] : [],
-  })
+  const [c, setC] = useState(() => initialEstimateChoice(cfg, initialType, initialFeature))
   const [sent, setSent] = useState(false)
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState('')

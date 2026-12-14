@@ -15,18 +15,19 @@ import {
   ServicesSection,
   TestimonialsSection,
 } from '@/components/sections/Home'
-import { getEstimatorConfig, getGlobal, getPosts, getProjects, getServicesWithRates, getTeam, getTestimonials } from '@/lib/payload'
+import { getEstimatorConfig, getGlobal, getPosts, getProjects, getServicesWithRates, getTeam, hasRegionalPricePage, getTestimonials } from '@/lib/payload'
 import { buildMeta } from '@/lib/seo'
+import { LANDING_HUB, paths } from '@/lib/util'
 
 
 export async function generateMetadata(): Promise<Metadata> {
   const [h, cfg] = await Promise.all([getGlobal<any>('home'), getEstimatorConfig()])
   const seo = h?.seo ? { ...h.seo, title: discountMoneyText(h.seo.title, cfg.discountPercent), description: discountMoneyText(h.seo.description, cfg.discountPercent) } : undefined
-  return buildMeta({ path: '/', seo, title: 'Создание сайтов в Севастополе и Крыму — GeoBit' })
+  return buildMeta({ path: '/', seo, title: 'Создание сайтов в Севастополе под ключ | GeoBit' })
 }
 
 export default async function HomePage() {
-  const [h, faqPage, services, projects, team, testimonials, posts, cfg] = await Promise.all([
+  const [h, faqPage, services, projects, team, testimonials, posts, cfg, showRegionalPrices] = await Promise.all([
     getGlobal<any>('home'),
     getGlobal<any>('faq-page'),
     getServicesWithRates(),
@@ -35,6 +36,7 @@ export default async function HomePage() {
     getTestimonials(),
     getPosts(3),
     getEstimatorConfig(),
+    hasRegionalPricePage(),
   ])
   const faqs = syncRateFaq(h?.faq?.length ? h.faq : faqPage?.faq || [], cfg)
   const landing = siteRate(cfg, 'landing-page')
@@ -54,9 +56,12 @@ export default async function HomePage() {
             <div className="home-calculator__content">
               <h2 className="section-title" id="home-calculator-title">Сколько будет стоить ваш сайт?</h2>
               <p>Выберите тип сайта и нужные функции, чтобы увидеть предварительную стоимость и срок.</p>
-              <a href={ESTIMATOR_PATH} className="btn btn-primary btn-lg">
-                Рассчитать стоимость <i className="fas fa-arrow-right" aria-hidden="true"></i>
-              </a>
+              <div className="gb-land-actions">
+                <a href={ESTIMATOR_PATH} className="btn btn-primary btn-lg">
+                  Рассчитать стоимость <i className="fas fa-arrow-right" aria-hidden="true"></i>
+                </a>
+                {showRegionalPrices && <a href={paths.landing(LANDING_HUB)} className="btn btn-outline btn-lg">Цены на сайты в Крыму</a>}
+              </div>
             </div>
             {!!cfg.discountPercent && (
               <p className="home-calculator__offer">

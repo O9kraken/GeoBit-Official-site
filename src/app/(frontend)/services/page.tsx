@@ -7,11 +7,11 @@ import Cta from '@/components/sections/Cta'
 import ServiceFormats from '@/components/sections/ServiceFormats'
 import { PageHero, PlanModal, pageFaqs } from '@/components/sections/Pages'
 import { ESTIMATOR_PATH } from '@/lib/estimator'
-import { getEstimatorConfig, getGlobal, getServicesWithRates } from '@/lib/payload'
+import { getEstimatorConfig, getGlobal, getServicesWithRates, hasRegionalPricePage } from '@/lib/payload'
 import { discountMoneyText, withDiscountedPrice } from '@/lib/site-rates'
 import { buildMeta, breadcrumbSchema } from '@/lib/seo'
 import { JsonLd } from '@/components/Common'
-import { SITE_URL, lines, mediaUrl, paths } from '@/lib/util'
+import { LANDING_HUB, SITE_URL, lines, mediaUrl, paths } from '@/lib/util'
 
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -24,7 +24,7 @@ const anchorOf = (s: any) => s.anchor || s.slug
 const iconOf = (i?: string) => (i && /^fa[srbl]? /.test(i) ? i : `fas ${i || 'fa-code'}`)
 
 export default async function ServicesPage() {
-  const [g, services, cfg] = await Promise.all([getGlobal<any>('services-page'), getServicesWithRates(), getEstimatorConfig()])
+  const [g, services, cfg, showRegionalPrices] = await Promise.all([getGlobal<any>('services-page'), getServicesWithRates(), getEstimatorConfig(), hasRegionalPricePage()])
   const faqs = await pageFaqs(g?.faq)
   const plans = (g?.plans || []).map((plan: { price?: string | null }) => withDiscountedPrice(plan, cfg.discountPercent))
   return (
@@ -38,9 +38,12 @@ export default async function ServicesPage() {
       />
       <ServiceFormats services={services} discountPercent={cfg.discountPercent} />
       <div className="container" style={{ marginBottom: 32 }}>
-        <a href={ESTIMATOR_PATH} className="btn btn-primary btn-lg">
-          Рассчитать стоимость сайта <i className="fas fa-arrow-right" aria-hidden="true"></i>
-        </a>
+        <div className="gb-land-actions">
+          <a href={ESTIMATOR_PATH} className="btn btn-primary btn-lg">
+            Рассчитать стоимость сайта <i className="fas fa-arrow-right" aria-hidden="true"></i>
+          </a>
+          {showRegionalPrices && <a href={paths.landing(LANDING_HUB)} className="btn btn-outline btn-lg">Цены и примеры расчёта для Крыма</a>}
+        </div>
       </div>
       <section style={{ padding: '24px 0', background: 'var(--dark-2)', borderBottom: '1px solid rgba(255,255,255,0.06)' }}>
         <div className="container">

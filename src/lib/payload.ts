@@ -3,6 +3,7 @@ import { getPayload } from 'payload'
 import { cache } from 'react'
 import { mergeConfig } from './estimator'
 import { withSiteRate } from './site-rates'
+import { LANDING_HUB } from './util'
 
 export const payload = cache(async () => getPayload({ config: configPromise }))
 
@@ -29,6 +30,8 @@ export const getLandings = cache(async () => {
   const r = await p.find({ collection: 'landings' as any, sort: 'order', limit: 100, depth: 1 })
   return r.docs as any[]
 })
+
+export const hasRegionalPricePage = cache(async () => (await getLandings()).some((landing) => landing.slug === LANDING_HUB))
 
 export const getProjects = cache(async () => {
   const p = await payload()
