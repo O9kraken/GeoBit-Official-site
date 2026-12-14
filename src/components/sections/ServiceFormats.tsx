@@ -1,5 +1,6 @@
 import PriceDisplay from '@/components/PriceDisplay'
 import type { Service } from '@/payload-types'
+import { av } from '@/lib/asset'
 import type { PriceDiscount } from '@/lib/site-rates'
 import { paths } from '@/lib/util'
 
@@ -35,16 +36,17 @@ function startingAt(value: string | null | undefined, fallback: string) {
   return text ? `от\u00a0${text}` : fallback
 }
 
-export default function ServiceFormats({ services, discountPercent }: { services: (Pick<Service, 'slug' | 'price' | 'duration'> & { priceDiscount?: PriceDiscount })[]; discountPercent?: number }) {
+export default function ServiceFormats({ services, discountPercent, embedded = false }: { services: (Pick<Service, 'slug' | 'price' | 'duration'> & { priceDiscount?: PriceDiscount })[]; discountPercent?: number; embedded?: boolean }) {
   const formats = siteFormats.flatMap((format) => {
     const service = services.find((item) => item.slug === format.slug)
     return service ? [{ ...format, service }] : []
   })
 
   return (
-    <section className="service-formats" id="service-formats" aria-labelledby="service-formats-title" tabIndex={-1}>
-      <div className="container">
-        <h2 className="section-title" id="service-formats-title">Какой сайт вам подойдёт?</h2>
+    <section className={embedded ? 'gb-land-block' : 'service-formats'} id="service-formats" aria-labelledby="service-formats-title" tabIndex={-1}>
+      {embedded && <link rel="stylesheet" href={av('/legacy/css/inline-services-0.css')} precedence="default" />}
+      <div className={embedded ? undefined : 'container'}>
+        <h2 className="section-title" id="service-formats-title">{embedded ? 'Цены и сроки разработки сайтов' : 'Какой сайт вам подойдёт?'}</h2>
         {formats.length ? (
           <>
             <p className="service-formats-intro">Сравните, для каких задач подходит каждый формат, что входит в работу, сколько она стоит и занимает времени. {discountPercent ? `Новогодняя скидка ${discountPercent}% уже учтена в ценах.` : ''}</p>

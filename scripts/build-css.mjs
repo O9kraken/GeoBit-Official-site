@@ -4,10 +4,11 @@
 // Правите стили — правьте style.css / geobit.css, а не site.min.css.
 import { readFileSync, writeFileSync, readdirSync, statSync } from 'node:fs'
 import { join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { PurgeCSS } from 'purgecss'
 import { transform } from 'lightningcss'
 
-const root = new URL('..', import.meta.url).pathname
+const root = fileURLToPath(new URL('..', import.meta.url))
 const CSS = ['public/legacy/css/style.css', 'public/legacy/css/geobit.css']
 const OUT = 'public/legacy/css/site.min.css'
 

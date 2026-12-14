@@ -39,10 +39,15 @@ export function LeadActions({ rowData }: { rowData?: any }) {
   }
   const wait = st === 'new' && rowData.createdAt ? ago(rowData.createdAt) : ''
   const late = st === 'new' && rowData.createdAt && Date.now() - new Date(rowData.createdAt).getTime() > 3600_000
+  const notificationResults = [rowData.notify?.email, rowData.notify?.telegram, rowData.notify?.max]
+  const notificationMissing = rowData.notify?.error || (notificationResults.some(Boolean) && !notificationResults.includes('ok'))
 
   return (
     <div className="gb-act gb-act--lead" onClick={(e) => e.stopPropagation()}>
       {wait && <span className={`gb-lead-wait${late ? ' is-late' : ''}`} title="Сколько заявка ждёт ответа"><Ico name="clock" size={13} /> {wait}</span>}
+      {notificationMissing && (
+        <span className="gb-lead-wait is-late" title="Заявка сохранена. Проверьте раздел «Служебное» в её карточке.">Нет уведомления</span>
+      )}
       {phone && (
         <>
           <a className="gb-act__b gb-act__b--icon" href={`tel:+${phone}`} title={`Позвонить +${phone}`} aria-label="Позвонить"><Ico name="phone" size={15} /></a>

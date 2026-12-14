@@ -6,18 +6,19 @@ import PriceDisplay from '@/components/PriceDisplay'
 import { AnswerBox } from '@/components/sections/Aeo'
 import { Breadcrumbs, JsonLd, faqSchema, topFaq } from '@/components/Common'
 import LegacyScripts from '@/components/LegacyScripts'
-import { ESTIMATOR_PATH } from '@/lib/estimator'
+import { estimateHref } from '@/lib/estimator'
 import { PlanModal } from '@/components/sections/Pages'
 import { ServiceCaseList } from '@/components/sections/ServiceCaseList'
-import { pickedClientCases } from '@/lib/project-cases'
+import ServiceFormats from '@/components/sections/ServiceFormats'
+import { CAFE_LANDING_SLUG, FEATURED_CLIENT_CASE_SLUG, pickedClientCases } from '@/lib/project-cases'
 import { getEstimatorConfig, getLandings, getProjects, getServicesWithRates } from '@/lib/payload'
 import { discountMoneyText, startingRubles, syncRateFaq, withDiscountedPrice } from '@/lib/site-rates'
 import { breadcrumbSchema } from '@/lib/seo'
 import { LANDING_HUB, SITE_URL, mediaUrl, paths, stripTags } from '@/lib/util'
+import type { Landing } from '@/payload-types'
 
 const grad = { background: 'linear-gradient(135deg,var(--accent-pink),var(--accent-purple),var(--accent-cyan))', WebkitBackgroundClip: 'text', backgroundClip: 'text', WebkitTextFillColor: 'transparent' } as const
-const iconOf = (i?: string) => (i && /^fa[srbl]? /.test(i) ? i : `fas ${i || 'fa-location-dot'}`)
-const relId = (v: any) => (typeof v === 'object' && v ? v.id : v)
+const iconOf = (i?: string | null) => (i && /^fa[srbl]? /.test(i) ? i : `fas ${i || 'fa-location-dot'}`)
 const ICONS = ['fa-route', 'fa-bullhorn', 'fa-lightbulb', 'fa-gem', 'fa-mobile-screen', 'fa-magnifying-glass']
 const TONES = ['pink', 'purple', 'cyan']
 const DEFAULT_SERVICES = ['landing-page', 'corp-site', 'shops']
@@ -37,17 +38,21 @@ function paras(t: string): string[] {
     .filter(Boolean)
 }
 
-export async function LandingView({ doc }: { doc: any }) {
+export async function LandingView({ doc }: { doc: Landing }) {
   const [all, services, projects, cfg] = await Promise.all([getLandings(), getServicesWithRates(), getProjects(), getEstimatorConfig()])
-  const { price, priceDiscount } = withDiscountedPrice({ price: doc.price as string | undefined }, cfg.discountPercent)
   const isHub = doc.slug === LANDING_HUB
+  const isTransport = doc.slug === 'dlya-gruzoperevozok'
+  const isCafe = doc.slug === CAFE_LANDING_SLUG
+  const baseOffer = (isHub || isTransport) && services.find((s) => s.slug === 'landing-page' && s.price)
+  const { price, priceDiscount, duration } = baseOffer || withDiscountedPrice(doc, cfg.discountPercent)
+  const transportCalculator = isTransport && cfg.features.some((f) => f.key === 'calc')
   const url = `${SITE_URL}${paths.landing(doc.slug)}`
   const hub = all.find((l: any) => l.slug === LANDING_HUB)
   const hubLabel = hub?.cardTitle || 'Создание сайтов в Крыму'
   const name = doc.cardTitle || doc.title
 
   const ex = doc.explainer || {}
-  const exP = paras(ex.text)
+  const exP = paras(ex.text || '')
   const exPoints: string[] = (ex.points || []).map((p: any) => p.text).filter(Boolean)
   const features: any[] = (doc.features || []).filter((f: any) => f.title)
   const steps: any[] = doc.steps || []
@@ -55,15 +60,19 @@ export async function LandingView({ doc }: { doc: any }) {
   const img = mediaUrl(doc.image, 'wide') || mediaUrl(doc.image)
   const visual3d = !img && VISUAL_3D.includes(doc.slug) ? `/landing-3d/${doc.slug}.webp` : ''
 
-  const picked = (doc.services || []).flatMap((value: number | { id: number }) => {
-    const service = services.find((item) => item.id === relId(value))
+  const picked = (doc.services || []).flatMap((value) => {
+    const service = services.find((item) => item.id === (typeof value === 'number' ? value : value.id))
     return service ? [service] : []
   })
   const svc = picked.length ? picked : DEFAULT_SERVICES.map((s) => services.find((x: any) => x.slug === s)).filter(Boolean)
-  const cases = pickedClientCases(projects, doc.cases || []).slice(0, 4)
+  const coffeeCase = isCafe ? projects.find((project) => project.slug === FEATURED_CLIENT_CASE_SLUG) : undefined
+  const cases = pickedClientCases(projects, [...(coffeeCase ? [coffeeCase] : []), ...(doc.cases || [])]).slice(0, 4)
 
   const cities = all.filter((l: any) => l.kind === 'city' && l.id !== doc.id)
   const industries = all.filter((l: any) => l.kind === 'industry' && l.id !== doc.id)
+  const highlightSlugs = ['dlya-gruzoperevozok', CAFE_LANDING_SLUG]
+  const highlightedIndustries = isHub ? industries.filter((l) => highlightSlugs.includes(l.slug)) : []
+  const remainingIndustries = industries.filter((l) => !highlightedIndustries.includes(l))
 
   const schemaPrice = startingRubles(price)
   const schema = {
@@ -92,29 +101,31 @@ export async function LandingView({ doc }: { doc: any }) {
               </span>
               <h1 style={{ fontFamily: 'var(--font-main)', fontSize: 'clamp(2rem,4vw,3.4rem)', fontWeight: 800, lineHeight: 1.12, marginBottom: 20 }}>{doc.title}</h1>
               {doc.shortDesc && <p className="service-lead">{discountMoneyText(doc.shortDesc, cfg.discountPercent)}</p>}
-              <AnswerBox text={discountMoneyText(doc.meta?.answer, cfg.discountPercent)} />
-              {(price || doc.duration) && (
-                <div style={{ display: 'flex', gap: 32, marginBottom: 36, flexWrap: 'wrap' }}>
+              {!isHub && !isTransport && <AnswerBox text={discountMoneyText(doc.meta?.answer, cfg.discountPercent)} />}
+              {(price || duration) && (
+                <dl className="gb-land-offer">
                   {price && (
                     <div>
-                      <div style={{ fontSize: '0.85rem', color: 'var(--gray)', marginBottom: 4 }}>{priceDiscount ? 'Стоимость с новогодней скидкой' : 'Стоимость'}</div>
-                      <div style={{ fontFamily: 'var(--font-main)', fontSize: '1.8rem' }}><PriceDisplay price={price} discount={priceDiscount} from /></div>
+                      <dt>{baseOffer ? 'Лендинг' : 'Стоимость'}</dt>
+                      <dd><PriceDisplay price={price} discount={priceDiscount} from /></dd>
                     </div>
                   )}
-                  {doc.duration && (
+                  {duration && (
                     <div>
-                      <div style={{ fontSize: '0.85rem', color: 'var(--gray)', marginBottom: 4 }}>Срок</div>
-                      <div style={{ fontFamily: 'var(--font-main)', fontSize: '1.8rem', fontWeight: 800, color: 'var(--white)' }}>от {doc.duration}</div>
+                      <dt>Срок разработки</dt>
+                      <dd>от {duration.replace(/^от\s+/iu, '')}</dd>
                     </div>
                   )}
-                </div>
+                </dl>
               )}
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12 }}>
-                <button type="button" className="btn btn-primary btn-lg" data-plan-open data-service={doc.title} aria-haspopup="dialog" aria-controls="planModal">
-                  <span>Обсудить проект</span>
+              {transportCalculator && <p className="gb-land-offer-note">В базовую цену входит сайт с формой заявки. Калькулятор перевозки рассчитывается отдельно.</p>}
+              <div className="gb-land-actions">
+                {isHub && <a href={estimateHref()} className="btn btn-primary btn-lg">Рассчитать стоимость сайта</a>}
+                <button type="button" className={`btn ${isHub ? 'btn-outline' : 'btn-primary'} btn-lg`} data-plan-open data-service={doc.title} aria-haspopup="dialog" aria-controls="planModal">
+                  <span>{isTransport ? 'Обсудить сайт для перевозок' : 'Обсудить проект'}</span>
                   <i className="fas fa-arrow-right" aria-hidden="true"></i>
                 </button>
-                <a href={ESTIMATOR_PATH} className="btn btn-outline btn-lg">Рассчитать стоимость</a>
+                {!isHub && <a href={estimateHref(isTransport ? 'landing' : undefined, transportCalculator ? 'calc' : undefined)} className="btn btn-outline btn-lg">{transportCalculator ? 'Рассчитать сайт с калькулятором' : 'Рассчитать стоимость'}</a>}
               </div>
             </div>
             {visual3d ? (
@@ -128,7 +139,18 @@ export async function LandingView({ doc }: { doc: any }) {
             )}
           </div>
 
-          <ServiceCaseList cases={cases} />
+          {isHub && <ServiceFormats services={services} discountPercent={cfg.discountPercent} embedded />}
+          {highlightedIndustries.length > 0 && (
+            <section className="gb-land-block" aria-labelledby="gb-land-industry-title">
+              <h2 className="section-title" id="gb-land-industry-title">Сайты для вашей отрасли</h2>
+              <div className="gb-land-chips">
+                {highlightedIndustries.map((l) => (
+                  <a key={l.id} href={paths.landing(l.slug)}>{l.slug === CAFE_LANDING_SLUG ? 'Сайт для кафе или кофейни' : 'Сайт для грузоперевозок'}</a>
+                ))}
+              </div>
+            </section>
+          )}
+          <ServiceCaseList cases={cases} title={cases.length === 1 && cases[0].slug === coffeeCase?.slug ? 'Как устроен сайт кофейни «Кофе Бу»' : undefined} />
 
           {(ex.title || exP.length > 0) && (
             <div className="svc-explainer-v2 gb-land-ex">
@@ -198,7 +220,7 @@ export async function LandingView({ doc }: { doc: any }) {
             </div>
           )}
 
-          {svc.length > 0 && (
+          {!isHub && svc.length > 0 && (
             <div className="gb-land-block">
               <h2 className="section-title">Какой сайт подойдёт</h2>
               <div className="gb-land-svc">
@@ -252,7 +274,7 @@ export async function LandingView({ doc }: { doc: any }) {
             </div>
           )}
 
-          {(cities.length > 0 || industries.length > 0) && (
+          {(cities.length > 0 || remainingIndustries.length > 0) && (
             <div className="gb-land-block gb-land-links">
               {cities.length > 0 && (
                 <div>
@@ -270,13 +292,13 @@ export async function LandingView({ doc }: { doc: any }) {
                   </div>
                 </div>
               )}
-              {industries.length > 0 && (
+              {remainingIndustries.length > 0 && (
                 <div>
                   <h2 className="gb-land-links-title">
                     <i className="fas fa-briefcase"></i> Сайты для отраслей
                   </h2>
                   <div className="gb-land-chips">
-                    {industries.map((c: any) => (
+                    {remainingIndustries.map((c) => (
                       <a key={c.id} href={paths.landing(c.slug)}>
                         {c.cardTitle || c.title}
                       </a>
@@ -289,10 +311,10 @@ export async function LandingView({ doc }: { doc: any }) {
 
           <div id="service-cta" style={{ marginTop: 90, textAlign: 'center', padding: '60px 40px', borderRadius: 24, background: 'radial-gradient(ellipse at center,rgba(123,47,255,0.15),rgba(10,8,18,0.3))', border: '1px solid rgba(124,0,255,0.25)' }} className="gb-land-cta">
             <h2 className="section-title" style={{ marginBottom: 16 }}>Обсудим ваш сайт?</h2>
-            <p style={{ color: 'var(--gray-2)', fontSize: '1.05rem', marginBottom: 32, marginLeft: 'auto', marginRight: 'auto' }}>Расскажите о задаче — назовём сроки и стоимость в течение дня</p>
-            <button type="button" className="btn btn-primary btn-lg" data-plan-open data-service={doc.title}>
-              <span>Оставить заявку</span>
-              <i className="fas fa-arrow-right"></i>
+            <p style={{ color: 'var(--gray-2)', fontSize: '1.05rem', marginBottom: 32, marginLeft: 'auto', marginRight: 'auto' }}>Расскажите о задаче. Подберём формат сайта, обсудим состав работ, цену и сроки.</p>
+            <button type="button" className="btn btn-primary btn-lg" data-plan-open data-service={doc.title} aria-haspopup="dialog" aria-controls="planModal">
+              <span>Обсудить проект</span>
+              <i className="fas fa-arrow-right" aria-hidden="true"></i>
             </button>
           </div>
         </div>

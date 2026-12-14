@@ -36,6 +36,7 @@ export default async function RaschetPage({ searchParams }: { searchParams: Prom
         <Estimator
           cfg={cfg}
           initialType={one(sp.type)}
+          initialFeature={one(sp.feature)}
           refId={ref && /^\d+\.[A-Za-z0-9_-]{16}$/.test(ref) ? ref : undefined}
           phone={site?.phone}
           telegramUrl={site?.telegramUrl}

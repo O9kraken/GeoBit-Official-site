@@ -11,7 +11,7 @@ import { clientIpFrom } from '@/lib/rate-limit'
 
 export const dynamic = 'force-dynamic'
 
-const ok = (message: string) => Response.json({ success: true, data: { message } })
+const ok = (message: string, leadSaved = false) => Response.json({ success: true, data: { message, leadSaved } })
 const fail = (message: string, status = 200) => Response.json({ success: false, data: { message } }, { status })
 
 // --- простое ограничение частоты: 5 отправок за 10 минут с одного IP (в памяти процесса) ---
@@ -81,15 +81,12 @@ export async function POST(req: Request) {
   const data = Object.fromEntries([...fd.entries()].map(([k, v]) => [k, typeof v === 'string' ? v : '']))
   const action = data.action
 
-  // Ловушки для ботов: скрытое поле и слишком быстрое заполнение. Боту отвечаем «успехом» и ничего не сохраняем.
-  // Время заполнения: новые формы присылают его сами (form_elapsed), старые — метку времени.
-  // Метка берётся с часов посетителя: если они спешат, разница выходит отрицательной — это не бот.
+  // В форме заявки автозаполнение может занять меньше трёх секунд. Время оставляем ловушкой только для подписки.
   const ts = Number(data.form_ts || 0)
-  const elapsed = data.form_elapsed !== undefined && data.form_elapsed !== '' ? Number(data.form_elapsed) : NaN
   const diff = Date.now() / 1000 - ts
-  const tooFast = Number.isFinite(elapsed) ? elapsed < 3 : ts > 0 && diff >= 0 && diff < 3
+  const tooFast = action === 'adelf_subscribe' && ts > 0 && diff >= 0 && diff < 3
   if (data.website || tooFast) {
-    console.warn('[lead-trap]', JSON.stringify({ why: data.website ? 'honeypot' : 'too-fast', page: data.page || '', elapsed, diff: Math.round(diff) }))
+    console.warn('[lead-trap]', JSON.stringify({ why: data.website ? 'honeypot' : 'too-fast', page: data.page || '' }))
     return ok('Спасибо! Мы свяжемся с вами в ближайшее время.')
   }
 
@@ -151,16 +148,18 @@ export async function POST(req: Request) {
     } as any,
   })
 
-  // уведомления не задерживают ответ посетителю дольше ~8 секунд и не ломают сохранение заявки
+  // Сохранённая заявка доступна в админке, даже если канал уведомлений недоступен.
   const notify = await notifyLead(payload, { ...lead, service }, settings?.leadEmail || process.env.LEAD_EMAIL, {
     phone: settings?.phone,
     email: settings?.email,
     telegramUrl: settings?.telegramUrl,
     maxUrl: settings?.maxUrl,
   }).catch((e) => ({ error: String(e) }))
-  await payload.update({ collection: 'leads', id: lead.id, overrideAccess: true, data: { notify } as any }).catch(() => {})
+  await payload.update({ collection: 'leads', id: lead.id, overrideAccess: true, data: { notify } as any }).catch(() => {
+    console.error('[lead-notify] Не удалось сохранить статус доставки', { leadId: lead.id })
+  })
 
-  return ok(settings?.leadSuccessText || 'Спасибо! Заявка отправлена — свяжемся с вами в течение часа в рабочее время.')
+  return ok(settings?.leadSuccessText || 'Спасибо! Заявка отправлена — свяжемся с вами в течение часа в рабочее время.', true)
 }
 
 export function GET() {

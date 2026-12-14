@@ -147,7 +147,7 @@ export function PlanModal({ service = '' }: { service?: string }) {
             Оставить заявку
           </h3>
           <p className="gbx-modal-sub" id="planModalSub">
-            Заполните форму — свяжемся в течение часа и обсудим детали
+            Свяжемся в течение часа в рабочее время и обсудим детали
           </p>
         </div>
         <div className="gbx-modal-chip" id="planModalChip" hidden>
@@ -189,7 +189,7 @@ export function PlanModal({ service = '' }: { service?: string }) {
           <p className="form-note">
             <i className="fas fa-lock" style={{ color: 'var(--accent-cyan)' }}></i> Ваши данные защищены и не передаются третьим лицам
           </p>
-          <div id="planFormMsg" className="success-msg"></div>
+          <div id="planFormMsg" className="success-msg" role="status"></div>
         </form>
       </div>
     </div>

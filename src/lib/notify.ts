@@ -14,15 +14,7 @@ import { overLimit } from './rate-limit'
 type Lead = { id: number | string; name?: string; phone?: string; email?: string; method?: string; service?: string; budget?: string; message?: string; page?: string }
 type Result = Record<string, 'ok' | 'skip' | string>
 
-async function withTimeout(p: Promise<Response>, ms = 8000) {
-  const ctrl = new AbortController()
-  const t = setTimeout(() => ctrl.abort(), ms)
-  try {
-    return await p
-  } finally {
-    clearTimeout(t)
-  }
-}
+const NOTIFY_TIMEOUT_MS = 8000
 
 /* ---------- каналы: настройки из админки («Заявки → Уведомления и первое сообщение»), .env — запасной вариант ---------- */
 
@@ -62,13 +54,12 @@ export const resetChannels = () => {
 export async function telegramSend(c: Channels['tg'], text: string): Promise<string> {
   if (!c.on || !c.token || !c.chat) return 'skip'
   try {
-    const r = await withTimeout(
-      fetch(`${c.base}/bot${c.token}/sendMessage`, {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ chat_id: c.chat, text, parse_mode: 'HTML', disable_web_page_preview: true }),
-      }),
-    )
+    const r = await fetch(`${c.base}/bot${c.token}/sendMessage`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ chat_id: c.chat, text, parse_mode: 'HTML', disable_web_page_preview: true }),
+      signal: AbortSignal.timeout(NOTIFY_TIMEOUT_MS),
+    })
     if (r.ok) return 'ok'
     const j: any = await r.json().catch(() => ({}))
     return `http ${r.status}${j?.description ? `: ${j.description}` : ''}`
@@ -82,13 +73,12 @@ export async function maxSend(c: Channels['max'], text: string): Promise<string>
   // chat_id — чат или диалог с ботом; «u123» — личные сообщения пользователю по user_id
   const target = /^u\d+$/.test(c.chat) ? `user_id=${c.chat.slice(1)}` : `chat_id=${encodeURIComponent(c.chat)}`
   try {
-    const r = await withTimeout(
-      fetch(`${c.base}/messages?${target}`, {
-        method: 'POST',
-        headers: { 'content-type': 'application/json', Authorization: c.token },
-        body: JSON.stringify({ text }),
-      }),
-    )
+    const r = await fetch(`${c.base}/messages?${target}`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', Authorization: c.token },
+      body: JSON.stringify({ text }),
+      signal: AbortSignal.timeout(NOTIFY_TIMEOUT_MS),
+    })
     if (r.ok) return 'ok'
     const j: any = await r.json().catch(() => ({}))
     return `http ${r.status}${j?.message ? `: ${j.message}` : ''}`
@@ -98,7 +88,7 @@ export async function maxSend(c: Channels['max'], text: string): Promise<string>
 }
 
 async function email(payload: Payload, to: string | undefined, lead: Lead): Promise<string> {
-  if (!to || !process.env.SMTP_HOST) return 'skip'
+  if (!to || !process.env.SMTP_HOST || !process.env.SMTP_USER) return 'skip'
   const method = { telegram: 'Telegram', max: 'MAX', call: 'Звонок' }[lead.method || ''] || lead.method
   const { html, text } = emailLayout({
     preheader: [lead.name, lead.phone, lead.service].filter(Boolean).join(' · ') || 'Новая заявка с сайта',
@@ -139,7 +129,7 @@ type Contacts = { phone?: string; email?: string; telegramUrl?: string; maxUrl?:
  */
 async function confirmClient(payload: Payload, lead: Lead, c: Contacts, g: any = {}): Promise<string> {
   // включается в админке («Сразу отправлять первое сообщение на почту») или старым флагом LEAD_CONFIRM=on
-  if (!(g?.autoEmail || process.env.LEAD_CONFIRM === 'on') || !process.env.SMTP_HOST) return 'skip'
+  if (!(g?.autoEmail || process.env.LEAD_CONFIRM === 'on') || !process.env.SMTP_HOST || !process.env.SMTP_USER) return 'skip'
   const to = String(lead.email || '').trim()
   if (!/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(to)) return 'skip'
   // Письмо уходит на адрес, который ввёл посетитель, — защищаемся от рассылки спама через форму:

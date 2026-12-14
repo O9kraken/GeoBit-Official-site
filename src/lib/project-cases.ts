@@ -5,6 +5,7 @@ type ProjectPlacement = ProjectIdentity & Pick<Project, 'id' | 'relatedServices'
 type Relation = number | { id: number }
 
 export const FEATURED_CLIENT_CASE_SLUG = 'kofe-bu'
+export const CAFE_LANDING_SLUG = 'dlya-kafe'
 
 function relationId(relation?: Relation | null) {
   return typeof relation === 'number' ? relation : relation?.id

@@ -5,7 +5,8 @@ import { discountedPrice, estimate, featureFor, GROUPS, rubles, summary, working
 
 import { priceDiscount } from '@/lib/site-rates'
 
-type Props = { cfg: EConfig; initialType?: string; refId?: string; phone?: string; telegramUrl?: string }
+type Props = { cfg: EConfig; initialType?: string; initialFeature?: string; refId?: string; phone?: string; telegramUrl?: string }
+type GoalWindow = Window & { geobitGoal?: (name: string) => void }
 
 const plural = (n: number, a: string, b: string, c: string) => {
   const x = Math.abs(n) % 100
@@ -14,26 +15,21 @@ const plural = (n: number, a: string, b: string, c: string) => {
 }
 
 /** Квиз-калькулятор: клиент отмечает, что нужно, цена и срок пересчитываются сразу, расчёт уходит заявкой */
-export function Estimator({ cfg, initialType, refId, phone, telegramUrl }: Props) {
+export function Estimator({ cfg, initialType, initialFeature, refId, phone, telegramUrl }: Props) {
   const firstType = cfg.types.find((t) => t.key === initialType) || cfg.types[0]
+  const firstFeature = cfg.features.find((f) => f.key === initialFeature && firstType && featureFor(f, firstType.key))
   const [c, setC] = useState<EChoice>({
     type: firstType?.key || '',
     pages: firstType?.pages || 1,
     design: cfg.designs.find((d) => Number(d.mult) === 1)?.key || cfg.designs[0]?.key || '',
     speed: cfg.speeds.find((s) => Number(s.priceMult) === 1 && Number(s.daysMult) === 1)?.key || cfg.speeds[0]?.key || '',
-    features: [],
+    features: firstFeature ? [firstFeature.key] : [],
   })
   const [sent, setSent] = useState(false)
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState('')
-  const [ts, setTs] = useState(0)
   const [resultVisible, setResultVisible] = useState(false)
   const resultPanel = useRef<HTMLElement>(null)
-  const started = useRef(0)
-  useEffect(() => {
-    setTs(Math.floor(Date.now() / 1000))
-    started.current = performance.now()
-  }, [])
 
   useEffect(() => {
     const panel = resultPanel.current
@@ -80,12 +76,11 @@ export function Estimator({ cfg, initialType, refId, phone, telegramUrl }: Props
         fd.set('service', `Расчёт: ${type?.name || 'сайт'}`)
         fd.set('message', [summary(cfg, c, r), comment].filter(Boolean).join('\n\n'))
         fd.set('page', '/raschet/')
-        fd.set('form_ts', String(ts))
-        fd.set('form_elapsed', String(Math.round((performance.now() - started.current) / 1000)))
         fd.delete('comment')
         const res = await fetch('/ajax/', { method: 'POST', body: fd })
         const j = await res.json().catch(() => ({}))
         if (!j?.success) throw new Error(j?.data?.message || 'Не получилось отправить, попробуйте ещё раз')
+        if (j.data?.leadSaved) (window as GoalWindow).geobitGoal?.('lead_form')
       }
       setSent(true)
     } catch (e: any) {

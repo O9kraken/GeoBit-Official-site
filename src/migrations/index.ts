@@ -39,6 +39,7 @@ import * as migration_20261127_140000_site_stats from './20261127_140000_site_st
 import * as migration_20261127_220000_trust_texts from './20261127_220000_trust_texts';
 import * as migration_20261213_140000_client_cases from './20261213_140000_client_cases';
 import * as migration_20261213_170000_service_discount from './20261213_170000_service_discount';
+import * as migration_20261214_140000_landing_offers from './20261214_140000_landing_offers';
 
 export const migrations = [
   {
@@ -245,5 +246,10 @@ export const migrations = [
     up: migration_20261213_170000_service_discount.up,
     down: migration_20261213_170000_service_discount.down,
     name: '20261213_170000_service_discount',
+  },
+  {
+    up: migration_20261214_140000_landing_offers.up,
+    down: migration_20261214_140000_landing_offers.down,
+    name: '20261214_140000_landing_offers',
   },
 ];

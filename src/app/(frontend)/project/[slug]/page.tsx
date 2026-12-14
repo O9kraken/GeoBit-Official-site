@@ -5,10 +5,10 @@ import { Breadcrumbs, FaqSection, JsonLd } from '@/components/Common'
 import LegacyScripts from '@/components/LegacyScripts'
 import { AvatarArt, PfCard } from '@/components/sections/Cards'
 import Cta from '@/components/sections/Cta'
-import { pageFaqs } from '@/components/sections/Pages'
+import { PlanModal, pageFaqs } from '@/components/sections/Pages'
 import { findBySlug, getProjects, getProjectTestimonials, cmsRedirect } from '@/lib/payload'
 import { breadcrumbSchema, docMeta } from '@/lib/seo'
-import { FEATURED_CLIENT_CASE_SLUG, portfolioGroups, projectKind } from '@/lib/project-cases'
+import { CAFE_LANDING_SLUG, FEATURED_CLIENT_CASE_SLUG, portfolioGroups, projectKind } from '@/lib/project-cases'
 import { SITE_URL, autop, mediaUrl, paths } from '@/lib/util'
 
 
@@ -36,6 +36,8 @@ export default async function ProjectPage({ params }: P) {
   const displayCat = p.categoryLabel || catName
   const kind = projectKind(p)
   const coffeeCase = p.slug === FEATURED_CLIENT_CASE_SLUG && kind === 'client'
+  const cafeService = coffeeCase ? await findBySlug('landings', CAFE_LANDING_SLUG, 0) : null
+  const cafeTitle = cafeService?.title || 'Сайт для кафе или кофейни'
   const tsr = [
     { label: 'Задача', text: p.challenge, mod: 'task' },
     { label: 'Что сделала GeoBit', text: p.solution, mod: 'solution' },
@@ -92,14 +94,19 @@ export default async function ProjectPage({ params }: P) {
                   )}
                 </div>
               </div>
+              {coffeeCase && (
+                <button type="button" className="btn btn-primary btn-lg" data-plan-open data-service={cafeTitle} aria-haspopup="dialog" aria-controls="planModal">
+                  Обсудить сайт для кафе
+                </button>
+              )}
               {p.url && (
-                <a href={p.url} className="btn btn-primary btn-lg" target="_blank" rel="noopener">
-                  <i className="fas fa-external-link-alt" aria-hidden="true"></i> {kind === 'client' && !coffeeCase ? 'Сайт клиента' : 'Открыть сайт'}
+                <a href={p.url} className={`btn ${coffeeCase ? 'btn-outline' : 'btn-primary'} btn-lg`} target="_blank" rel="noopener">
+                  <i className="fas fa-external-link-alt" aria-hidden="true"></i> {kind === 'client' ? 'Сайт клиента' : 'Открыть сайт'}
                 </a>
               )}
-              {coffeeCase && (
-                <a href="/contacts/" className="btn btn-outline btn-lg" style={{ width: '100%', justifyContent: 'center', marginTop: 12 }}>
-                  Обсудить похожий сайт
+              {cafeService && (
+                <a href={paths.landing(cafeService.slug)} className="btn btn-outline btn-lg">
+                  Варианты и цены для кафе
                 </a>
               )}
             </div>
@@ -198,6 +205,7 @@ export default async function ProjectPage({ params }: P) {
       </section>
       <FaqSection faqs={p.meta?.faq?.length ? p.meta.faq : faqs} />
       <Cta />
+      {coffeeCase && <PlanModal service={cafeTitle} />}
       <JsonLd
         data={breadcrumbSchema([
           { name: 'Главная', url: `${SITE_URL}/` },
@@ -205,7 +213,7 @@ export default async function ProjectPage({ params }: P) {
           { name: p.title, url: `${SITE_URL}${paths.project(p.slug)}` },
         ])}
       />
-      <LegacyScripts src={['/legacy/js/inline-cta-0.js']} />
+      <LegacyScripts src={coffeeCase ? ['/legacy/js/inline-cta-0.js', '/legacy/js/inline-plan-modal-0.js'] : ['/legacy/js/inline-cta-0.js']} />
     </main>
   )
 }
