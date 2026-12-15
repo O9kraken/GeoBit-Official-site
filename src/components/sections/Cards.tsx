@@ -122,7 +122,15 @@ export async function BlogCard({ post, headingTag = 'h2', featured = false, arch
           {author && (
             <div className="blog-card__author">
               {authorImg ? (
-                <img src={authorImg} alt="" className="author-avatar" width={32} height={32} loading="lazy" />
+                <img
+                  src={authorImg}
+                  alt={author.avatar?.alt?.trim() || `Аватар — ${author.name}`}
+                  aria-hidden="true"
+                  className="author-avatar"
+                  width={32}
+                  height={32}
+                  loading="lazy"
+                />
               ) : (
                 <span className="author-avatar" aria-hidden="true">
                   <i className="fas fa-user"></i>
