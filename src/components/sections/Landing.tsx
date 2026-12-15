@@ -23,6 +23,11 @@ const iconOf = (i?: string | null) => (i && /^fa[srbl]? /.test(i) ? i : `fas ${i
 const ICONS = ['fa-route', 'fa-bullhorn', 'fa-lightbulb', 'fa-gem', 'fa-mobile-screen', 'fa-magnifying-glass']
 const TONES = ['pink', 'purple', 'cyan']
 const DEFAULT_SERVICES = ['landing-page', 'corp-site', 'shops']
+const FEATURED_INDUSTRIES = new Map([
+  [CAFE_LANDING_SLUG, 'Сайт для кафе или кофейни'],
+  ['dlya-gruzoperevozok', 'Сайт для грузоперевозок'],
+  ['dlya-avtoservisa', 'Сайт для детейлинга и автосервиса'],
+])
 // 3D-визуализации, отрендеренные для посадочных (public/landing-3d/<slug>.webp)
 const VISUAL_3D = ['krym', 'simferopol', 'yalta', 'evpatoriya', 'feodosiya', 'kerch', 'dlya-kafe', 'dlya-gostinic', 'dlya-ekskursij', 'dlya-avtoservisa', 'dlya-stomatologii', 'dlya-salona-krasoty', 'dlya-stroitelnoj-kompanii', 'dlya-restorana', 'dlya-yurista', 'dlya-psihologa', 'dlya-onlajn-shkoly', 'dlya-fotografa', 'dlya-gruzoperevozok', 'dlya-turagentstva']
 
@@ -71,8 +76,7 @@ export async function LandingView({ doc }: { doc: Landing }) {
 
   const cities = all.filter((l: any) => l.kind === 'city' && l.id !== doc.id)
   const industries = all.filter((l: any) => l.kind === 'industry' && l.id !== doc.id)
-  const highlightSlugs = ['dlya-gruzoperevozok', CAFE_LANDING_SLUG]
-  const highlightedIndustries = isHub ? industries.filter((l) => highlightSlugs.includes(l.slug)) : []
+  const highlightedIndustries = isHub ? industries.filter((l) => FEATURED_INDUSTRIES.has(l.slug)) : []
   const remainingIndustries = industries.filter((l) => !highlightedIndustries.includes(l))
 
   const schemaPrice = startingRubles(price)
@@ -151,7 +155,7 @@ export async function LandingView({ doc }: { doc: Landing }) {
               <h2 className="section-title" id="gb-land-industry-title">Сайты для вашей отрасли</h2>
               <div className="gb-land-chips">
                 {highlightedIndustries.map((l) => (
-                  <a key={l.id} href={paths.landing(l.slug)}>{l.slug === CAFE_LANDING_SLUG ? 'Сайт для кафе или кофейни' : 'Сайт для грузоперевозок'}</a>
+                  <a key={l.id} href={paths.landing(l.slug)}>{FEATURED_INDUSTRIES.get(l.slug) ?? l.title}</a>
                 ))}
               </div>
             </section>

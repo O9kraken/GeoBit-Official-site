@@ -839,6 +839,9 @@ img.custom-logo {
     font-family: var(--font-main);
     font-size: 1.5rem;
     font-weight: 800;
+}
+.service-card-price-value .gb-price__amount {
+    justify-self: start;
     background: linear-gradient(135deg, var(--accent-pink), var(--accent-purple), var(--accent-cyan));
     -webkit-background-clip: text;
     background-clip: text;
