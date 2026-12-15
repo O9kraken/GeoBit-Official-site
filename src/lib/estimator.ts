@@ -5,10 +5,11 @@ export const DEFAULT_SERVICE_DISCOUNT = 60
 
 export const ESTIMATOR_PATH = '/raschet/'
 
-export function estimateHref(type?: string, feature?: string) {
+export function estimateHref(type?: string, feature?: string, industry?: string) {
   const params = new URLSearchParams()
   if (type) params.set('type', type)
   if (feature) params.set('feature', feature)
+  if (industry) params.set('industry', industry)
   return params.size ? `${ESTIMATOR_PATH}?${params}` : ESTIMATOR_PATH
 }
 

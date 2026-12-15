@@ -992,7 +992,7 @@ function initAboutCubes() {
 function initH1LetterFlee() {
     if (matchMedia('(hover: none), (pointer: coarse), (max-width: 768px), (prefers-reduced-motion: reduce)').matches) return;
     const RADIUS = 90, MAX_SHIFT = 22;
-    const targets = document.querySelectorAll('h1:not(.hero-title)');
+    const targets = document.querySelectorAll('h1:not(.hero-title):not([data-static-heading])');
     targets.forEach(el => {
         if (el.dataset.split) return;
         el.dataset.split = '1';

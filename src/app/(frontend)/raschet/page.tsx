@@ -3,6 +3,7 @@ import { buildMeta } from '@/lib/seo'
 import { getEstimatorConfig, getGlobal, hasRegionalPricePage } from '@/lib/payload'
 import { ESTIMATOR_PATH } from '@/lib/estimator'
 import { Estimator } from '@/components/Estimator'
+import { getIndustryContent } from '@/content/industry-pages'
 import { LANDING_HUB, paths } from '@/lib/util'
 
 export const dynamic = 'force-dynamic'
@@ -25,6 +26,8 @@ export default async function RaschetPage({ searchParams }: { searchParams: Prom
   ])
   const one = (v: any) => (Array.isArray(v) ? v[0] : v) as string | undefined
   const ref = one(sp.ref)
+  const industrySlug = one(sp.industry)
+  const industry = !ref && industrySlug ? getIndustryContent(industrySlug) : undefined
   return (
     <main id="main" role="main" className="es-page">
       <style>{CSS}</style>
@@ -34,7 +37,10 @@ export default async function RaschetPage({ searchParams }: { searchParams: Prom
           {!!cfg.discountPercent && <p className="es-sale">Новогодняя скидка {cfg.discountPercent}% уже учтена в ценах</p>}
           <h1 className="section-title">{cfg.title}</h1>
           {cfg.intro && <p className="section-desc">{cfg.intro}</p>}
-          {showRegionalPrices && !ref && (
+          {industry && industrySlug && (
+            <p className="es-hint"><a href={paths.landing(industrySlug)}>{industry.label}</a></p>
+          )}
+          {showRegionalPrices && !ref && !industry && (
             <p className="es-hint"><a href={paths.landing(LANDING_HUB)}>Сравнить форматы и примеры расчёта</a></p>
           )}
         </header>
@@ -42,6 +48,7 @@ export default async function RaschetPage({ searchParams }: { searchParams: Prom
           cfg={cfg}
           initialType={one(sp.type)}
           initialFeature={one(sp.feature)}
+          industryLabel={industry?.label}
           refId={ref && /^\d+\.[A-Za-z0-9_-]{16}$/.test(ref) ? ref : undefined}
           phone={site?.phone}
           telegramUrl={site?.telegramUrl}

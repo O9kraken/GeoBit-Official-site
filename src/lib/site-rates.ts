@@ -1,4 +1,4 @@
-import { discountedPrice, rubles, workingDays, type EConfig, type EType } from './estimator'
+import { DEFAULT_ESTIMATOR, discountedPrice, rubles, workingDays, type EConfig, type EType } from './estimator'
 
 const websiteTypes: Partial<Record<string, string>> = {
   'landing-page': 'landing',
@@ -46,14 +46,25 @@ const priceField = new RegExp(String.raw`^\s*(?:от\s+)?(${groupedAmount})\s*$`
 const parseAmount = (value: string) => Number(value.replace(/[ \u00a0\u202f]/g, '').replace(',', '.'))
 
 /** Суммы в коммерческом тексте, с явной валютой. Храним исходный текст в CMS. */
-export function discountMoneyText<T extends string | null | undefined>(text: T, percent?: number): T {
-  if (!text || !percent) return text
+export function discountMoneyText<T extends string | null | undefined>(text: T, percent?: number, priceForAmount?: (amount: number) => number): T {
+  if (!text || (!percent && !priceForAmount)) return text
   return text.replace(money, (match, first: string, separator: string | undefined, last: string | undefined, thousands: string | undefined, offset: number) => {
     const clause = text.slice(0, offset).split(/[.!?;\n]/).at(-1) || ''
     if (/\b(?:20\d{2}) г(?:од)?[а-яё]*\s*$|домен|хостинг|рекламн[а-яё]* бюджет|бюджет на рекламу|расход[а-яё]* на сторонн/iu.test(clause)) return match
-    const discount = (amount: string) => rubles(discountedPrice(parseAmount(amount) * (thousands ? 1000 : 1), percent))
+    const discount = (amount: string) => {
+      const base = parseAmount(amount) * (thousands ? 1000 : 1)
+      return rubles(discountedPrice(priceForAmount?.(base) ?? base, percent))
+    }
     return last ? discount(first).replace(/ ₽$/, '') + separator + discount(last) : discount(first)
   }) as T
+}
+
+/** Сохраняет авторские тексты отраслей и подставляет текущие базовые тарифы. */
+export function industryRateText<T extends string | null | undefined>(text: T, cfg: EConfig): T {
+  return discountMoneyText(text, cfg.discountPercent, (amount) => {
+    const key = DEFAULT_ESTIMATOR.types.find((type) => type.price === amount)?.key
+    return cfg.types.find((type) => type.key === key)?.price ?? amount
+  })
 }
 
 /** В отдельных полях цены допускаются также суммы без символа ₽. */
@@ -91,7 +102,8 @@ const servicePrice = /^сколько стоит (?:разработка лен�
 const serviceDuration = /^(?:за сколько дней вы сделаете лендинг|сколько времени занимает создание(?: магазина)?)\??$/i
 
 /** Синхронизируем стандартные вопросы о базовых тарифах, оставляя авторский FAQ по остальным темам. */
-export function syncRateFaq<T extends { q: string; a: string }>(faqs: T[], cfg: EConfig, rate?: EType): T[] {
+export function syncRateFaq<T extends { q: string; a: string }>(faqs: T[], cfg: EConfig, rate?: EType,
+  priceText = (text: string) => discountMoneyText(text, cfg.discountPercent)): T[] {
   const rates = Object.keys(websiteTypes).flatMap((slug) => {
     const item = siteRate(cfg, slug)
     return item ? [item] : []
@@ -109,7 +121,7 @@ export function syncRateFaq<T extends { q: string; a: string }>(faqs: T[], cfg: 
       const first = rate ? rate.name + ' — от ' + workingDays(rate.days, true) : listing((item) => workingDays(item.days, true))
       return { ...faq, a: first + '. Срок зависит от объёма проекта, функций и готовности материалов.' }
     }
-    const answer = discountMoneyText(faq.a, cfg.discountPercent)
+    const answer = priceText(faq.a)
     return answer === faq.a ? faq : { ...faq, a: answer }
   })
 }

@@ -5,7 +5,7 @@ import { discountedPrice, estimate, featureFor, GROUPS, initialEstimateChoice, r
 
 import { priceDiscount } from '@/lib/site-rates'
 
-type Props = { cfg: EConfig; initialType?: string; initialFeature?: string; refId?: string; phone?: string; telegramUrl?: string }
+type Props = { cfg: EConfig; initialType?: string; initialFeature?: string; industryLabel?: string; refId?: string; phone?: string; telegramUrl?: string }
 type GoalWindow = Window & { geobitGoal?: (name: string) => void }
 
 const plural = (n: number, a: string, b: string, c: string) => {
@@ -15,7 +15,7 @@ const plural = (n: number, a: string, b: string, c: string) => {
 }
 
 /** Квиз-калькулятор: клиент отмечает, что нужно, цена и срок пересчитываются сразу, расчёт уходит заявкой */
-export function Estimator({ cfg, initialType, initialFeature, refId, phone, telegramUrl }: Props) {
+export function Estimator({ cfg, initialType, initialFeature, industryLabel, refId, phone, telegramUrl }: Props) {
   const [c, setC] = useState(() => initialEstimateChoice(cfg, initialType, initialFeature))
   const [sent, setSent] = useState(false)
   const [busy, setBusy] = useState(false)
@@ -65,7 +65,7 @@ export function Estimator({ cfg, initialType, initialFeature, refId, phone, tele
       } else {
         const comment = String(fd.get('comment') || '').trim()
         fd.set('action', 'adelf_contact')
-        fd.set('service', `Расчёт: ${type?.name || 'сайт'}`)
+        fd.set('service', [`Расчёт: ${type?.name || 'сайт'}`, industryLabel].filter(Boolean).join(' — '))
         fd.set('message', [summary(cfg, c, r), comment].filter(Boolean).join('\n\n'))
         fd.set('page', '/raschet/')
         fd.delete('comment')
