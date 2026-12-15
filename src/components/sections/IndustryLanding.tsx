@@ -2,7 +2,7 @@ import { Breadcrumbs, JsonLd, faqSchema, topFaq } from '@/components/Common'
 import LegacyScripts from '@/components/LegacyScripts'
 import PriceDisplay from '@/components/PriceDisplay'
 import { AnswerBox } from '@/components/sections/Aeo'
-import { IndustryDemo, IndustryHeroVisual } from '@/components/sections/IndustryDemo'
+import { IndustrySitePlan } from '@/components/sections/IndustrySitePlan'
 import { PlanModal } from '@/components/sections/Pages'
 import { ServiceCaseList } from '@/components/sections/ServiceCaseList'
 import { getIndustryContent, industryGroups, type IndustryGroup, type IndustryPageContent } from '@/content/industry-pages'
@@ -28,7 +28,7 @@ function InquiryButton({ service, children, plan, price, secondary = false }: {
   secondary?: boolean
 }) {
   return (
-    <button type="button" className={'btn ' + (secondary ? 'btn-outline' : 'btn-primary')} data-plan-open data-service={service}
+    <button type="button" className={secondary ? 'btn btn-outline btn-lg' : 'btn btn-primary btn-lg'} data-plan-open data-service={service}
       data-plan={plan} data-price={price} aria-label={plan ? 'Обсудить формат «' + plan + '»' : undefined} aria-haspopup="dialog" aria-controls="planModal">
       {children}
       <i className="fas fa-arrow-right" aria-hidden="true" />
@@ -129,43 +129,43 @@ export async function IndustryLanding({ doc, story }: { doc: Landing; story: Ind
     return service && !formats.some((item) => item.service.id === service.id) ? [service] : []
   })
   const customImage = mediaUrl(doc.image, 'wide') || mediaUrl(doc.image)
-  const illustration = customImage || story.cover || '/landing-3d/' + doc.slug + '.webp'
-  const imageAlt = customImage && typeof doc.image === 'object' ? doc.image?.alt || '' : story.coverAlt || ''
+  const heroPhoto = '/industry-art/' + story.photoKey + '-hero'
 
   return (
-    <main id="main" className="industry-page" data-tone={story.tone}>
+    <main id="main" className="industry-page">
       <link rel="stylesheet" href={av('/legacy/css/industry.css')} precedence="default" />
       <section className="industry-hero" aria-labelledby="industry-title">
-        <div className="container">
+        <picture className="industry-hero__photo" aria-hidden="true">
+          {!customImage && <source media="(max-width: 700px)" srcSet={av(heroPhoto + '-small.webp')} />}
+          <img src={customImage || av(heroPhoto + '.webp')} alt="" width={1280} height={640} fetchPriority="high" decoding="async" />
+        </picture>
+        <div className="container industry-hero__container">
           <Breadcrumbs items={[{ label: hubLabel, href: hubPath }, { label: title }]} />
-          <div className="industry-hero__grid">
-            <div className="industry-hero__copy">
-              <p className="industry-kicker">{story.label}</p>
-              <h1 id="industry-title" lang="ru" data-static-heading>{doc.title}</h1>
-              {description && <p className="industry-hero__lead">{description}</p>}
-              {(offer.price || offer.duration) && (
-                <dl className="industry-hero__offer">
-                  {offer.price && (
-                    <div><dt>{startingService ? 'Лендинг' : 'Стоимость'}</dt><dd><PriceDisplay price={offer.price} discount={offer.priceDiscount} from /></dd></div>
-                  )}
-                  {offer.duration && (
-                    <div><dt>Срок разработки</dt><dd>от {offer.duration.replace(/^от\s+/iu, '')}</dd></div>
-                  )}
-                </dl>
-              )}
-              {canEstimateTransport && <p className="industry-note">Базовый лендинг включает форму заявки. Калькулятор перевозки рассчитывается отдельно.</p>}
-              <div className="industry-actions">
-                <InquiryButton service={doc.title}>Обсудить сайт</InquiryButton>
-                <a className="btn btn-outline" href={estimate}>Рассчитать стоимость</a>
-              </div>
-              {benefits.length > 0 && <ul className="industry-hero__highlights">{benefits.slice(0, 3).map((item) => (
-                <li key={item.id || item.text}><i className="fas fa-check" aria-hidden="true" />{item.text}</li>
-              ))}</ul>}
+          <div className="industry-hero__copy">
+            <p className="industry-kicker">{story.label}</p>
+            <h1 id="industry-title" lang="ru" data-static-heading>{doc.title}</h1>
+            {description && <p className="industry-hero__lead">{description}</p>}
+            {(offer.price || offer.duration) && (
+              <dl className="industry-hero__offer">
+                {offer.price && (
+                  <div><dt>{startingService ? 'Лендинг' : 'Стоимость'}</dt><dd><PriceDisplay price={offer.price} discount={offer.priceDiscount} from /></dd></div>
+                )}
+                {offer.duration && (
+                  <div><dt>Срок разработки</dt><dd>от {offer.duration.replace(/^от\s+/iu, '')}</dd></div>
+                )}
+              </dl>
+            )}
+            {canEstimateTransport && <p className="industry-note">Базовый лендинг включает форму заявки. Калькулятор перевозки рассчитывается отдельно.</p>}
+            <div className="industry-actions">
+              <InquiryButton service={doc.title}>Обсудить проект</InquiryButton>
+              <a className="btn btn-outline btn-lg" href={estimate}>Рассчитать стоимость</a>
             </div>
-            <IndustryHeroVisual story={story} image={illustration} imageAlt={imageAlt} />
+            {benefits.length > 0 && <ul className="industry-hero__highlights">{benefits.slice(0, 3).map((item) => (
+              <li key={item.id || item.text}><i className="fas fa-check" aria-hidden="true" />{item.text}</li>
+            ))}</ul>}
           </div>
           <nav className="industry-hero__nav" aria-label="На этой странице">
-            <a href="#industry-demo">Посмотреть демо <i className="fas fa-arrow-down" aria-hidden="true" /></a>
+            <a href="#industry-site-plan">Что будет на сайте <i className="fas fa-arrow-down" aria-hidden="true" /></a>
             {formats.length > 0 && <a href="#industry-formats">Сравнить форматы</a>}
             {faqs.length > 0 && <a href="#industry-faq">Частые вопросы</a>}
           </nav>
@@ -191,7 +191,7 @@ export async function IndustryLanding({ doc, story }: { doc: Landing; story: Ind
           </section>
         )}
 
-        {story.demoBeforeFeatures && <IndustryDemo story={story} />}
+        {story.planBeforeFeatures && <IndustrySitePlan story={story} />}
 
         {features.length > 0 && (
           <section className="industry-section" aria-labelledby="industry-features-title">
@@ -204,14 +204,14 @@ export async function IndustryLanding({ doc, story }: { doc: Landing; story: Ind
                   <i className={'fas ' + story.examples[index % story.examples.length].icon} aria-hidden="true" />
                   <h3>{item.title}</h3>
                   {item.text && <p>{industryRateText(item.text, cfg)}</p>}
-                  {index === 0 && <a href="#industry-demo">Попробовать демо <i className="fas fa-arrow-down" aria-hidden="true" /></a>}
+                  {index === 0 && <a href="#industry-site-plan">Посмотреть структуру <i className="fas fa-arrow-down" aria-hidden="true" /></a>}
                 </li>
               ))}
             </ul>
           </section>
         )}
 
-        {!story.demoBeforeFeatures && <IndustryDemo story={story} />}
+        {!story.planBeforeFeatures && <IndustrySitePlan story={story} />}
 
         <section className="industry-section industry-benefit" aria-labelledby="industry-benefit-title">
           <div className="industry-section__intro">
@@ -243,7 +243,7 @@ export async function IndustryLanding({ doc, story }: { doc: Landing; story: Ind
                     {service.duration && <div><dt>Срок</dt><dd>от {service.duration.replace(/^от\s+/iu, '')}</dd></div>}
                   </dl>
                   <div className="industry-actions industry-format__actions">
-                    <a className="btn btn-outline" href={industryEstimate(cfg, doc.slug, rate.key, story.feature)} aria-label={'Рассчитать стоимость формата «' + rate.name + '»'}>Рассчитать стоимость</a>
+                    <a className="btn btn-outline btn-lg" href={industryEstimate(cfg, doc.slug, rate.key, story.feature)} aria-label={'Рассчитать стоимость формата «' + rate.name + '»'}>Рассчитать стоимость</a>
                     <InquiryButton secondary service={doc.title} plan={rate.name}
                       price={service.price ? 'от ' + service.price.replace(/^от\s+/iu, '') : undefined}>Обсудить формат</InquiryButton>
                     <a className="industry-format__details" href={paths.service(service.slug)}>Состав работ <span className="industry-visually-hidden">для формата «{rate.name}»</span><i className="fas fa-arrow-right" aria-hidden="true" /></a>
@@ -278,7 +278,7 @@ export async function IndustryLanding({ doc, story }: { doc: Landing; story: Ind
             <h2 id="industry-estimate-title">Рассчитайте стоимость вашего сайта</h2>
             <p>Выберите формат, дизайн и функции. Калькулятор покажет предварительную цену и срок разработки.</p>
           </div>
-          <a className="btn btn-primary" href={estimate}>Открыть калькулятор <i className="fas fa-arrow-right" aria-hidden="true" /></a>
+          <a className="btn btn-primary btn-lg" href={estimate}>Открыть калькулятор <i className="fas fa-arrow-right" aria-hidden="true" /></a>
         </section>
 
         {(faqs.length > 0 || doc.meta?.answer) && (
@@ -306,14 +306,11 @@ export async function IndustryLanding({ doc, story }: { doc: Landing; story: Ind
             <p className="industry-kicker">{story.label}</p>
             <h2 id="industry-final-title">{story.ctaTitle}</h2>
             <p>{story.ctaHint}</p>
-            <div className="industry-actions">
-              <InquiryButton service={doc.title}>Обсудить проект</InquiryButton>
-              <a className="btn btn-outline" href={estimate}>Рассчитать стоимость</a>
-            </div>
           </div>
-          <ol className="industry-final__flow" aria-label="Возможности сайта">
-            {story.examples.map((example) => <li key={example.label}><i className={'fas ' + example.icon} aria-hidden="true" /><span>{example.label}</span></li>)}
-          </ol>
+          <div className="industry-actions industry-final__actions">
+            <InquiryButton service={doc.title}>Обсудить проект</InquiryButton>
+            <a className="btn btn-outline btn-lg" href={estimate}>Рассчитать стоимость</a>
+          </div>
         </section>
       </div>
 
