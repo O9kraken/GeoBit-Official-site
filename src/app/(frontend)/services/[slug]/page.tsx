@@ -8,19 +8,38 @@ import LegacyScripts from '@/components/LegacyScripts'
 import { PlanModal } from '@/components/sections/Pages'
 import { ServiceCaseList } from '@/components/sections/ServiceCaseList'
 import { clientCasesForServices } from '@/lib/project-cases'
-import { estimateHref } from '@/lib/estimator'
+import { estimateHref, rubles } from '@/lib/estimator'
 import { findBySlug, getEstimatorConfig, getProjects, getServicesWithRates, cmsRedirect } from '@/lib/payload'
-import { discountCommercialMeta, discountMoneyText, siteRate, syncRateFaq, syncServiceAnswer, withDiscountedPrice, withSiteRate } from '@/lib/site-rates'
+import { discountCommercialMeta, discountMoneyText, siteRate, startingRubles, syncRateFaq, syncServiceAnswer, withDiscountedPrice, withSiteRate } from '@/lib/site-rates'
 import { breadcrumbSchema, docMeta, serviceSchema } from '@/lib/seo'
-import { SITE_URL, lines, mediaUrl, paths } from '@/lib/util'
+import { SITE_URL, lines, mediaUrl, paths, stripTags } from '@/lib/util'
 
 
 type P = { params: Promise<{ slug: string }> }
 
+const SEO_SLUG = 'seo-prodvizhenie'
+const SEO_HEADING = 'Продвижение сайтов в Крыму'
+
 export async function generateMetadata({ params }: P): Promise<Metadata> {
   const { slug } = await params
   const [s, cfg] = await Promise.all([findBySlug('services', decodeURIComponent(slug)), getEstimatorConfig()])
-  return s ? docMeta(discountCommercialMeta(s, cfg.discountPercent), paths.service(s.slug)) : {}
+  if (!s) return {}
+  const doc = discountCommercialMeta(s, cfg.discountPercent)
+  if (s.slug !== SEO_SLUG) return docMeta(doc, paths.service(s.slug))
+
+  const { price } = withSiteRate(s, cfg)
+  const title = s.meta?.title?.trim()
+  const description = s.meta?.description?.trim()
+  const amount = startingRubles(price)
+  const monthly = amount == null ? '' : ` От ${rubles(amount)} в месяц.`
+  const meta = {
+    ...doc.meta,
+    title: !title || title === 'Продвижение сайта в Севастополе и Крыму — SEO в Яндексе | GeoBit'
+      ? 'SEO-продвижение сайтов в Крыму и Севастополе | GeoBit' : doc.meta.title,
+    description: !description || description === 'SEO-продвижение сайта в Яндексе и Google: аудит, семантика, тексты, техника и ежемесячный отчёт в Метрике. Белые методы, без накруток. От 18 000 ₽/мес.'
+      ? `Продвижение сайтов в Яндексе и Google для бизнеса в Крыму.${monthly} Сравните тарифы и узнайте, какие работы и отчёты входят в стоимость.` : doc.meta.description,
+  }
+  return docMeta({ ...doc, meta, price }, paths.service(s.slug))
 }
 
 const grad = { background: 'linear-gradient(135deg,var(--accent-pink),var(--accent-purple),var(--accent-cyan))', WebkitBackgroundClip: 'text', backgroundClip: 'text', WebkitTextFillColor: 'transparent' } as const
@@ -37,7 +56,16 @@ export default async function ServicePage({ params }: P) {
   const [allServices, projects, cfg] = await Promise.all([getServicesWithRates(), getProjects(), getEstimatorConfig()])
   const s = withSiteRate(doc, cfg)
   const rate = siteRate(cfg, s.slug)
-  const heading = s.slug === 'landing-page' && /^landing[ -]page$/i.test(s.title.trim()) ? 'Разработка лендинга под ключ' : s.title
+  const isSeo = s.slug === SEO_SLUG
+  const heading = isSeo && s.title.trim() === 'SEO-продвижение' ? SEO_HEADING
+    : s.slug === 'landing-page' && /^landing[ -]page$/i.test(s.title.trim()) ? 'Разработка лендинга под ключ' : s.title
+  const legacyLead = 'SEO-продвижение — это системная работа над сайтом, чтобы он стабильно показывался в поиске по запросам ваших клиентов. Не разовая «оптимизация», а ежемесячное движение вверх: техника, тексты, ссылки и поведенческие. Вы видите рост трафика и заявок в отчётах, а не верите на слово.'
+  const lead = isSeo && (!s.shortDesc || s.shortDesc.replace(/\s+/g, ' ').trim() === legacyLead)
+    ? 'Помогаем бизнесу в Севастополе, Симферополе и других городах Крыма привлекать клиентов из Яндекса и Google.'
+    : discountMoneyText(s.shortDesc, cfg.discountPercent)
+  const answer = isSeo && (!s.meta?.answer || s.meta.answer.trim() === 'SEO-продвижение в GeoBit — от 18 000 ₽ в месяц. Первые результаты в Яндексе обычно видны через 2–3 месяца работы: техническая оптимизация, семантика, тексты и отчёты.')
+    ? 'Проверим спрос в вашем городе и доработаем страницы услуг. Каждый месяц покажем, что изменили и сколько обращений из поиска зафиксировала Метрика.'
+    : syncServiceAnswer(s.meta?.answer, rate, cfg.discountPercent)
   const catId = typeof s.category === 'object' ? s.category?.id : s.category
   const catName = typeof s.category === 'object' ? s.category?.name : ''
   const img = mediaUrl(s.image, 'wide') || mediaUrl(s.image)
@@ -48,9 +76,11 @@ export default async function ServicePage({ params }: P) {
   const ex = s.explainer || {}
   const exPoints: string[] = (ex.points || []).map((p: any) => p.text).filter(Boolean)
   const exParas = splitParas(ex.text || '')
-  const exLead = exParas[0] || ''
+  const exLead = isSeo && stripTags(exParas[0]).includes('купить диван в Мурманске')
+    ? 'Например, владелец машины ищет «полировка кузова в Севастополе». На странице услуги ему нужны цена для его класса автомобиля, фотографии работ, адрес и запись. Проверяем, какую страницу показывает поиск, и помогаем человеку дойти до записи.'
+    : exParas[0] || ''
   const exRest = exParas.slice(1)
-  const exTitle = highlightTitle(ex.title || '')
+  const exTitle = isSeo && ex.title?.trim() === 'Что такое SEO-продвижение?' ? 'Как клиент находит вашу услугу' : highlightTitle(ex.title || '')
 
   const relId = (v: any) => (typeof v === 'object' ? v?.id : v)
   const cases = s.casesEnable === false ? [] : clientCasesForServices(projects, [s.id]).slice(0, 4)
@@ -59,7 +89,7 @@ export default async function ServicePage({ params }: P) {
   if (related.length < 6) related = [...related, ...allServices.filter((x: any) => x.id !== s.id && !related.includes(x)).slice(0, 8 - related.length)]
 
   return (
-    <main id="main" role="main">
+    <main id="main" role="main" className={isSeo ? 'seo-service' : undefined}>
       <section className="section-padding" style={{ paddingTop: 140 }}>
         <div className="container">
           <Breadcrumbs items={[{ label: 'Услуги', href: '/services/' }, { label: s.title }]} />
@@ -71,11 +101,11 @@ export default async function ServicePage({ params }: P) {
                   {catName || s.number}
                 </span>
               )}
-              <h1 style={{ fontFamily: 'var(--font-main)', fontSize: 'clamp(2rem,4vw,3.4rem)', fontWeight: 800, lineHeight: 1.12, marginBottom: 20 }}>{heading}</h1>
-              {s.shortDesc && <p className="service-lead">{discountMoneyText(s.shortDesc, cfg.discountPercent)}</p>}
-              <AnswerBox text={syncServiceAnswer(s.meta?.answer, rate, cfg.discountPercent)} />
+              <h1 style={{ fontFamily: 'var(--font-main)', fontSize: isSeo ? 'clamp(1.7rem, 7.8vw, 3rem)' : 'clamp(2rem,4vw,3.4rem)', fontWeight: 800, lineHeight: 1.12, marginBottom: 20 }}>{heading}</h1>
+              {lead && <p className="service-lead">{lead}</p>}
+              <AnswerBox text={answer} />
               {(s.price || s.duration) && (
-                <div style={{ display: 'flex', gap: 32, marginBottom: 36, flexWrap: 'wrap' }}>
+                <div style={{ display: 'flex', gap: isSeo ? '12px 32px' : 32, marginBottom: isSeo ? 20 : 36, flexWrap: 'wrap' }}>
                   {s.price && (
                     <div>
                       <div style={{ fontSize: '0.85rem', color: 'var(--gray)', marginBottom: 4 }}>{s.priceDiscount ? 'Стоимость с новогодней скидкой' : 'Стоимость'}</div>
@@ -84,17 +114,20 @@ export default async function ServicePage({ params }: P) {
                   )}
                   {s.duration && (
                     <div>
-                      <div style={{ fontSize: '0.85rem', color: 'var(--gray)', marginBottom: 4 }}>Срок</div>
-                      <div style={{ fontFamily: 'var(--font-main)', fontSize: '1.8rem', fontWeight: 800, color: 'var(--white)' }}>от {s.duration}</div>
+                      <div style={{ fontSize: '0.85rem', color: 'var(--gray)', marginBottom: 4 }}>{isSeo ? 'Ориентир до первых изменений' : 'Срок'}</div>
+                      <div style={{ fontFamily: 'var(--font-main)', fontSize: '1.8rem', fontWeight: 800, color: 'var(--white)' }}>{isSeo ? s.duration : 'от ' + s.duration}</div>
                     </div>
                   )}
                 </div>
               )}
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12 }}>
+              <div className="gb-land-actions">
                 <button type="button" className="btn btn-primary btn-lg" data-plan-open data-service={s.title} aria-haspopup="dialog" aria-controls="planModal">
-                  <span>Обсудить проект</span>
+                  <span>{isSeo ? 'Обсудить продвижение' : 'Обсудить проект'}</span>
                   <i className="fas fa-arrow-right" aria-hidden="true"></i>
                 </button>
+                {isSeo && plans.length > 0 && (
+                  <a className="btn btn-outline btn-lg" href={paths.service(s.slug) + '#seo-plans'}>Сравнить тарифы</a>
+                )}
                 {rate && (
                   <a href={estimateHref(rate.key)} className="btn btn-outline btn-lg">Рассчитать стоимость</a>
                 )}
@@ -110,6 +143,26 @@ export default async function ServicePage({ params }: P) {
           </div>
 
           <ServiceCaseList cases={cases} title={s.casesTitle || undefined} />
+
+          {isSeo && (
+            <section className="gb-land-block" aria-labelledby="seo-first-month">
+              <h2 className="section-title" id="seo-first-month">Что вы получите за первый месяц</h2>
+              <div className="gb-land-feats">
+                <article className="gb-land-feat">
+                  <h3>Проверка сайта и заявок</h3>
+                  <p>Проверим, какие страницы есть в поиске и видит ли Метрика отправку формы. Зафиксируем исходные показатели, чтобы сравнивать результаты по месяцам.</p>
+                </article>
+                <article className="gb-land-feat">
+                  <h3>План правок по страницам</h3>
+                  <p>Для каждой приоритетной услуги подберём запросы с учётом города. Покажем, какие страницы стоит обновить в первую очередь и что можно сделать в рамках тарифа.</p>
+                </article>
+                <article className="gb-land-feat">
+                  <h3>Отчёт о работе</h3>
+                  <p>Перечислим внесённые изменения и сравним показы, переходы и позиции. Отдельно отметим обращения из поиска, если на сайте настроен их учёт.</p>
+                </article>
+              </div>
+            </section>
+          )}
 
           {(ex.title || ex.text) && (
             <div className="svc-explainer-v2">
@@ -191,7 +244,7 @@ export default async function ServicePage({ params }: P) {
           {steps.length > 0 && (
             <div style={{ marginTop: 80 }}>
               <h2 className="section-title" style={{ marginBottom: 40 }}>Как мы работаем</h2>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(300px,1fr))', gap: 20 }} className="service-steps-grid">
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,300px),1fr))', gap: 20 }} className="service-steps-grid">
                 {steps.map((st, i) => (
                   <div key={i} style={{ padding: '28px 24px', borderRadius: 16, background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.08)', position: 'relative' }}>
                     <div style={{ fontFamily: 'var(--font-main)', fontSize: '2.2rem', fontWeight: 800, ...grad, marginBottom: 10 }}>{String(i + 1).padStart(2, '0')}</div>
@@ -204,8 +257,8 @@ export default async function ServicePage({ params }: P) {
           )}
 
           {plans.length > 0 && (
-            <div style={{ marginTop: 80 }}>
-              <h2 className="section-title" style={{ marginBottom: 40 }}>Тарифы</h2>
+            <div id={isSeo ? 'seo-plans' : undefined} tabIndex={isSeo ? -1 : undefined} style={{ marginTop: 80, scrollMarginTop: 100 }}>
+              <h2 className="section-title" style={{ marginBottom: 40 }}>{isSeo ? 'Стоимость продвижения сайта в месяц' : 'Тарифы'}</h2>
               <div className="service-plans-grid">
                 {plans.map((pl, i) => (
                   <div
@@ -237,7 +290,7 @@ export default async function ServicePage({ params }: P) {
                       </ul>
                     )}
                     <button type="button" className={`btn ${pl.featured ? 'btn-primary' : 'btn-outline'} btn-lg`} style={{ width: '100%', justifyContent: 'center', marginTop: 'auto' }} data-plan-open data-plan={pl.name} data-price={pl.price} data-service={s.title}>
-                      <span>Выбрать</span>
+                      <span>{isSeo ? `Выбрать «${pl.name}»` : 'Выбрать'}</span>
                     </button>
                   </div>
                 ))}
@@ -314,8 +367,8 @@ export default async function ServicePage({ params }: P) {
           )}
 
           <div id="service-cta" style={{ marginTop: 90, textAlign: 'center', padding: '60px 40px', borderRadius: 24, background: 'radial-gradient(ellipse at center,rgba(123,47,255,0.15),rgba(10,8,18,0.3))', border: '1px solid rgba(124,0,255,0.25)' }}>
-            <h2 className="section-title" style={{ marginBottom: 16 }}>Готовы начать проект?</h2>
-            <p style={{ color: 'var(--gray-2)', fontSize: '1.05rem', marginBottom: 32, marginLeft: 'auto', marginRight: 'auto' }}>Оставьте заявку — обсудим вашу задачу и предложим решение</p>
+            <h2 className="section-title" style={{ marginBottom: 16 }}>{isSeo ? 'Какие услуги вы хотите продвигать?' : 'Готовы начать проект?'}</h2>
+            <p style={{ color: 'var(--gray-2)', fontSize: '1.05rem', marginBottom: 32, marginLeft: 'auto', marginRight: 'auto' }}>{isSeo ? 'Пришлите адрес сайта и укажите город. Обсудим, по каким запросам вас ищут и с каких страниц начать.' : 'Оставьте заявку — обсудим вашу задачу и предложим решение'}</p>
             <button type="button" className="btn btn-primary btn-lg" data-plan-open data-service={s.title}>
               <span>Оставить заявку</span>
               <i className="fas fa-arrow-right"></i>
@@ -324,7 +377,7 @@ export default async function ServicePage({ params }: P) {
         </div>
       </section>
       <PlanModal service={s.title} />
-      <JsonLd data={serviceSchema(s, `${SITE_URL}${paths.service(s.slug)}`)} />
+      <JsonLd data={serviceSchema(isSeo ? { ...s, title: heading, shortDesc: lead } : s, `${SITE_URL}${paths.service(s.slug)}`)} />
       <JsonLd
         data={breadcrumbSchema([
           { name: 'Главная', url: `${SITE_URL}/` },
