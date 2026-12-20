@@ -23,6 +23,7 @@ const nextConfig: NextConfig = {
       { source: '/author/:name/', destination: '/blog/', statusCode: 301 },
       { source: '/blog/page/:n/', destination: '/blog/?paged=:n', statusCode: 301 },
       { source: '/home/', destination: '/', statusCode: 301 },
+      { source: '/wp-sitemap.xml', destination: '/sitemap.xml', statusCode: 301 },
       { source: '/sitemap_index.xml', destination: '/sitemap.xml', statusCode: 301 },
       { source: '/page-sitemap.xml', destination: '/sitemap.xml', statusCode: 301 },
       { source: '/post-sitemap.xml', destination: '/sitemap.xml', statusCode: 301 },

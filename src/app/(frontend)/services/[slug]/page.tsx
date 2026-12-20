@@ -37,6 +37,7 @@ export default async function ServicePage({ params }: P) {
   const [allServices, projects, cfg] = await Promise.all([getServicesWithRates(), getProjects(), getEstimatorConfig()])
   const s = withSiteRate(doc, cfg)
   const rate = siteRate(cfg, s.slug)
+  const heading = s.slug === 'landing-page' && /^landing[ -]page$/i.test(s.title.trim()) ? 'Разработка лендинга под ключ' : s.title
   const catId = typeof s.category === 'object' ? s.category?.id : s.category
   const catName = typeof s.category === 'object' ? s.category?.name : ''
   const img = mediaUrl(s.image, 'wide') || mediaUrl(s.image)
@@ -70,7 +71,7 @@ export default async function ServicePage({ params }: P) {
                   {catName || s.number}
                 </span>
               )}
-              <h1 style={{ fontFamily: 'var(--font-main)', fontSize: 'clamp(2rem,4vw,3.4rem)', fontWeight: 800, lineHeight: 1.12, marginBottom: 20 }}>{s.title}</h1>
+              <h1 style={{ fontFamily: 'var(--font-main)', fontSize: 'clamp(2rem,4vw,3.4rem)', fontWeight: 800, lineHeight: 1.12, marginBottom: 20 }}>{heading}</h1>
               {s.shortDesc && <p className="service-lead">{discountMoneyText(s.shortDesc, cfg.discountPercent)}</p>}
               <AnswerBox text={syncServiceAnswer(s.meta?.answer, rate, cfg.discountPercent)} />
               {(s.price || s.duration) && (
@@ -101,7 +102,7 @@ export default async function ServicePage({ params }: P) {
             </div>
             <div style={{ position: 'relative', borderRadius: 20, overflow: 'hidden', border: '1px solid rgba(255,255,255,0.08)', minHeight: 320, background: 'radial-gradient(ellipse at center,rgba(123,47,255,0.18),rgba(10,8,18,0.4))', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
               {img ? (
-                <img src={img} alt={s.title} width={600} height={500} style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} loading="lazy" />
+                <img src={img} alt={s.title} width={600} height={500} style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} fetchPriority="high" />
               ) : (
                 <i className={iconOf(s.icon)} style={{ fontSize: '6rem', ...grad }}></i>
               )}

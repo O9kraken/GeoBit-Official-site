@@ -40,6 +40,7 @@ export function Estimator({ cfg, initialType, initialFeature, industryLabel, ref
     return { price, discount: priceDiscount(rubles(amount), price, cfg.discountPercent) }
   }
   const feats = cfg.features.filter((f) => featureFor(f, c.type))
+  const suggested = feats.find((item) => item.key === initialFeature && c.features.includes(item.key))
   const groups = (Object.keys(GROUPS) as EFeature['group'][]).map((g) => [g, feats.filter((f) => (f.group || 'func') === g)] as const).filter(([, l]) => l.length)
 
   const pickType = (key: string) => {
@@ -87,6 +88,14 @@ export function Estimator({ cfg, initialType, initialFeature, industryLabel, ref
       <div className="es-main">
         <section className="es-step">
           <h2><span>1</span> Какой сайт нужен?</h2>
+          {suggested && (
+            <p className="es-hint" style={{ marginBottom: 16 }}>
+              В расчёт добавлена опция «{suggested.name}» (+{rubles(discountedPrice(suggested.price, cfg.discountPercent))}{suggested.perPage ? ' за страницу' : ''}).{' '}
+              <button type="button" className="btn btn-outline btn-sm" onClick={() => toggle(suggested.key)}>
+                Убрать из расчёта
+              </button>
+            </p>
+          )}
           <div className="es-cards">
             {cfg.types.map((t) => (
               <button type="button" key={t.key} className={`es-card${c.type === t.key ? ' is-on' : ''}`} onClick={() => pickType(t.key)} aria-pressed={c.type === t.key}>

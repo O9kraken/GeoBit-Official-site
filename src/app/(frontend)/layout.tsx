@@ -13,7 +13,8 @@ import LegacyScripts from '@/components/LegacyScripts'
 import { HitTracker } from '@/components/HitTracker'
 import { COOKIE_BANNER_HTML } from '@/components/cookie-banner-html'
 import { JsonLd } from '@/components/Common'
-import { getGlobal, getServices } from '@/lib/payload'
+import { getEstimatorConfig, getGlobal, getServices } from '@/lib/payload'
+import { industryRateText } from '@/lib/site-rates'
 import { organizationSchema } from '@/lib/seo'
 import { SITE_URL } from '@/lib/util'
 
@@ -64,7 +65,8 @@ const COMMON_SCRIPTS = [
 ]
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const [s, services] = await Promise.all([getGlobal<any>('settings'), getServices()])
+  const [s, services, estimator] = await Promise.all([getGlobal<any>('settings'), getServices(), getEstimatorConfig()])
+  const priceRange = industryRateText(s?.priceRange, estimator)
   const cfg = {
     metrikaId: s?.metrikaId || '',
     chatSrc: s?.chatWidgetSrc || '',
@@ -97,7 +99,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         {children}
         <Footer />
         <LeadModal services={services.map((sv: any) => sv.title)} />
-        <JsonLd data={organizationSchema(s)} />
+        <JsonLd data={organizationSchema({ ...s, priceRange })} />
         <HitTracker />
       </body>
     </html>

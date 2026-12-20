@@ -6,6 +6,7 @@ import { AnswerBox, DocFaq } from '@/components/sections/Aeo'
 import LegacyScripts from '@/components/LegacyScripts'
 import { Newsletter, richHtml } from '@/components/sections/Pages'
 import { findBySlug, getPosts, payload, cmsRedirect, postAuthor } from '@/lib/payload'
+import { ESTIMATOR_PATH } from '@/lib/estimator'
 import { articleSchema, breadcrumbSchema, docMeta } from '@/lib/seo'
 import { SITE_URL, formatDateLong, formatDateRu, mediaUrl, paths } from '@/lib/util'
 
@@ -111,6 +112,12 @@ async function PostView({ post }: { post: any }) {
               <AnswerBox text={post.meta?.answer} />
               <div className="post-content" style={{ color: 'var(--white-3)', lineHeight: 1.9, fontSize: '1.05rem' }} dangerouslySetInnerHTML={{ __html: richHtml(post.content) }} />
               <DocFaq faq={post.meta?.faq} />
+              <p style={{ marginTop: 24 }}>
+                Планируете разработку сайта?{' '}
+                <a href={ESTIMATOR_PATH} style={{ color: 'var(--accent-cyan)', textDecoration: 'underline' }}>
+                  Рассчитайте стоимость и срок без номера телефона
+                </a>
+              </p>
 
               {post.tags?.length > 0 && (
                 <div style={{ marginTop: 40, display: 'flex', flexWrap: 'wrap', gap: 8 }}>

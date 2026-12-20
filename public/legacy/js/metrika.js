@@ -70,6 +70,9 @@
     if (!link) return;
     var href = link.getAttribute('href') || '';
     if (href.startsWith('tel:')) window.geobitGoal('click_phone');
+    else if (href.startsWith('mailto:')) window.geobitGoal('click_email');
+    else if (href.startsWith('/raschet/')) window.geobitGoal('click_estimate');
+    else if (href.startsWith('/brif/')) window.geobitGoal('click_brief');
     else if (/t\.me\//.test(href)) window.geobitGoal('click_telegram');
     else if (/max\.ru\//.test(href)) window.geobitGoal('click_max');
     else if (/wa\.me\//.test(href)) window.geobitGoal('click_whatsapp');

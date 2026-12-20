@@ -3,8 +3,9 @@ import LegacyScripts from '@/components/LegacyScripts'
 import { BudgetOptions, Consent, HiddenFields, MethodField } from '@/components/LeadForm'
 import { ContactQuickLinks, MessengerButtons, PageHero } from '@/components/sections/Pages'
 import { av } from '@/lib/asset'
-import { getGlobal, getServices } from '@/lib/payload'
+import { getEstimatorConfig, getGlobal, getServices } from '@/lib/payload'
 import { buildMeta } from '@/lib/seo'
+import { syncRateFaq } from '@/lib/site-rates'
 import { telHref } from '@/lib/util'
 
 
@@ -29,8 +30,13 @@ const selectStyle = {
 }
 
 export default async function ContactsPage() {
-  const [g, s, services] = await Promise.all([getGlobal<any>('contacts-page'), getGlobal<any>('settings'), getServices()])
-  const faqs: { q: string; a: string }[] = g?.faq || []
+  const [g, s, services, cfg] = await Promise.all([
+    getGlobal<any>('contacts-page'),
+    getGlobal<any>('settings'),
+    getServices(),
+    getEstimatorConfig(),
+  ])
+  const faqs = syncRateFaq(g?.faq || [], cfg)
   return (
     <main id="main" role="main">
       <link rel="stylesheet" href={av('/legacy/css/inline-contacts.css')} precedence="default" />
@@ -151,6 +157,10 @@ export default async function ContactsPage() {
                 )}
               </div>
               <MessengerButtons s={s} />
+              <p style={{ marginTop: 24 }}>
+                Уже знаете, какие разделы и функции нужны?{' '}
+                <a href="/brif/" style={{ color: 'var(--accent-cyan)', textDecoration: 'underline' }}>Заполнить бриф на разработку сайта</a>
+              </p>
               {faqs.length > 0 && (
                 <div style={{ marginTop: 40 }}>
                   <h3 style={{ fontSize: '0.9rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: 1, marginBottom: 20, color: 'var(--white)' }}>Частые вопросы</h3>

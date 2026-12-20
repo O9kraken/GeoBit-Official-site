@@ -73,6 +73,11 @@ export function Brief({ refId, initialType }: { refId?: string; initialType?: st
       })
       const j = await r.json().catch(() => ({}))
       if (!r.ok) throw new Error(j?.error || 'Не получилось отправить, попробуйте ещё раз')
+      if (j.token) {
+        const analytics = window as Window & { geobitGoal?: (name: string) => void }
+        analytics.geobitGoal?.('brief_submit')
+        if (!refId) analytics.geobitGoal?.('lead_form')
+      }
       store.clear()
       setDone(j.token || '')
     } catch (e: any) {
