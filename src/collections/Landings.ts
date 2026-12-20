@@ -1,4 +1,7 @@
 import type { CollectionConfig } from 'payload'
+import { hubDescription, isHubDescription } from '../lib/page-copy'
+import { mergeConfig, rubles } from '../lib/estimator'
+import { siteRate } from '../lib/site-rates'
 import { anyone, authenticated } from '../access'
 import { slugField } from '../fields/slug'
 import { faqField } from '../fields/faq'
@@ -19,6 +22,15 @@ export const Landings: CollectionConfig = {
     description: 'Страницы «Создание сайтов в Симферополе», «Сайт для гостиницы» и т. п. Адрес: /sozdanie-sajtov/<slug>/',
   },
   defaultSort: 'order',
+  hooks: {
+    afterRead: [async ({ doc, req }) => {
+      if (!req.user || doc.slug !== 'krym' || !doc.meta || !isHubDescription(doc.meta.description)) return doc
+      const cfg = mergeConfig(await req.payload.findGlobal({ slug: 'estimator', depth: 0, req }))
+      const landing = siteRate(cfg, 'landing-page')
+      doc.meta.description = hubDescription(landing && rubles(landing.price))
+      return doc
+    }],
+  },
   access: { read: anyone, create: authenticated, update: authenticated, delete: authenticated },
   fields: [
     { name: 'title', label: 'Заголовок H1', type: 'text', required: true },

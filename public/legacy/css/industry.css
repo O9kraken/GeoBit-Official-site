@@ -226,7 +226,9 @@ body:has(#gb-cookie-bar.in-view) .industry-hero { padding-block-start: clamp(22p
 }
 @media (max-width: 800px) {
   .service-hero .industry-hero__copy { width: min(100%, 570px); }
-  .service-hero .industry-hero__lead { text-shadow: 0 1px 5px var(--black); }
+  .service-hero .industry-hero__photo { opacity: .72; }
+  .service-hero :is(h1, .industry-hero__lead, .breadcrumbs) { text-shadow: 0 1px 5px var(--black); }
+  .service-hero .breadcrumbs :is(a, span) { color: var(--white-3); }
 }
 @media (max-width: 540px) {
   .service-hero .gb-land-actions .btn { width: 100%; }

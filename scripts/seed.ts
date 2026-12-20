@@ -356,11 +356,6 @@ async function main() {
       heroCta1Action: 'calculator',
       heroCta2Action: 'custom',
       heroCta2ActionCustom: 'https://t.me/KRAKENO9',
-      heroStats: [
-        { value: 10, suffix: '+', label: 'Сайтов запущено' },
-        { value: 5, suffix: '', label: 'Лет в разработке' },
-        { value: 14, suffix: '', label: 'Дней на лендинг' },
-      ],
       aboutTag: m(home, 'about_tag'),
       aboutTitle: m(home, 'about_title'),
       aboutText1: fixPrice(m(home, 'about_text_1')),

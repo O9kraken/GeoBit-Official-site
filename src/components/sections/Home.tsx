@@ -48,18 +48,10 @@ export function Hero({ h, landing, corporate, discountPercent }: { h: any; landi
   const t2 = h?.heroTitle2 || homeCopy.heroTitle2
   const stats: { value: number; suffix?: string; label: string }[] = h?.heroStats?.length
     ? h.heroStats
-    : [
-        { value: 10, suffix: '+', label: 'Сайтов запущено' },
-        { value: 5, suffix: '', label: 'Лет в разработке' },
-        { value: 14, suffix: '', label: 'Дней на лендинг' },
-      ]
+    : homeCopy.heroStats
   const badges: { icon?: string; text: string }[] = h?.heroBadges?.length
     ? h.heroBadges
-    : [
-        { icon: 'fas fa-pen-ruler', text: 'Дизайн с нуля' },
-        { icon: 'fas fa-file-signature', text: 'Цена в договоре' },
-        { icon: 'fas fa-map-marker-alt', text: 'Севастополь' },
-      ]
+    : homeCopy.heroBadges
   const shownStats = landing ? stats.map((stat) => /на\s+лендинг/i.test(stat.label)
     ? { value: landing.days, suffix: '', label: 'Раб. дней на лендинг' }
     : stat) : stats

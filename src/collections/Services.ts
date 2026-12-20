@@ -1,4 +1,7 @@
 import type { CollectionConfig } from 'payload'
+import { isSeoDescription, seoDescription } from '../lib/page-copy'
+import { mergeConfig, rubles } from '../lib/estimator'
+import { startingRubles, withSiteRate } from '../lib/site-rates'
 import { anyone, authenticated } from '../access'
 import { slugField } from '../fields/slug'
 import { faqField } from '../fields/faq'
@@ -8,6 +11,15 @@ export const Services: CollectionConfig = {
   labels: { singular: 'Услуга', plural: 'Услуги' },
   admin: { useAsTitle: 'title', group: 'Контент', defaultColumns: ['title', 'price', 'duration', 'category', 'order'] },
   defaultSort: 'order',
+  hooks: {
+    afterRead: [async ({ doc, req }) => {
+      if (!req.user || doc.slug !== 'seo-prodvizhenie' || !doc.meta || !isSeoDescription(doc.meta.description)) return doc
+      const cfg = mergeConfig(await req.payload.findGlobal({ slug: 'estimator', depth: 0, req }))
+      const price = startingRubles(withSiteRate(doc, cfg).price)
+      doc.meta.description = seoDescription(price == null ? undefined : rubles(price))
+      return doc
+    }],
+  },
   access: { read: anyone, create: authenticated, update: authenticated, delete: authenticated },
   fields: [
     { name: 'title', label: 'Название', type: 'text', required: true },

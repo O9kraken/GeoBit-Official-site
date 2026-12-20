@@ -1,6 +1,16 @@
 import { rubles, workingDays, type EType } from './estimator'
 
 export const homeCopy = {
+  heroStats: [
+    { value: 10, suffix: '+', label: 'Сайтов запущено' },
+    { value: 5, suffix: '', label: 'Лет в разработке' },
+    { value: 7, suffix: '', label: 'Раб. дней на лендинг' },
+  ],
+  heroBadges: [
+    { icon: 'fas fa-pen-ruler', text: 'Дизайн с нуля' },
+    { icon: 'fas fa-file-signature', text: 'Цена в договоре' },
+    { icon: 'fas fa-map-marker-alt', text: 'Севастополь' },
+  ],
   heroBadge: 'Севастополь, Крым и вся Россия',
   heroCta1Text: 'Рассчитать стоимость',
   heroCta2Text: 'Написать в Telegram',

@@ -691,3 +691,5 @@ figure.svc-mock{margin:0}
 .pf-preview__toggle[aria-expanded="true"] { inset: 8px 16px auto auto; transform: none; }
 .pf-preview__toggle:hover { background: rgba(12, 9, 18, .95); }
 .pf-preview :focus-visible { outline: 3px solid var(--accent-purple); outline-offset: -3px; }
+.pf-preview-link { display: block; cursor: zoom-in; }
+.pf-preview-link:focus-visible { outline: 3px solid var(--accent-purple); outline-offset: -3px; }
