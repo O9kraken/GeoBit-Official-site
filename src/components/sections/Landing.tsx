@@ -2,6 +2,7 @@
  * Посадочная страница: город Крыма или отрасль (коллекция landings).
  * Используется в /sozdanie-sajtov/ (регион) и /sozdanie-sajtov/[slug]/.
  */
+import { av } from '@/lib/asset'
 import PriceDisplay from '@/components/PriceDisplay'
 import { AnswerBox } from '@/components/sections/Aeo'
 import { Breadcrumbs, JsonLd, faqSchema, topFaq } from '@/components/Common'
@@ -28,8 +29,9 @@ const FEATURED_INDUSTRIES = new Map([
   ['dlya-gruzoperevozok', 'Сайт для грузоперевозок'],
   ['dlya-avtoservisa', 'Сайт для детейлинга и автосервиса'],
 ])
-// 3D-визуализации, отрендеренные для посадочных (public/landing-3d/<slug>.webp)
-const VISUAL_3D = ['krym', 'simferopol', 'yalta', 'evpatoriya', 'feodosiya', 'kerch', 'dlya-kafe', 'dlya-gostinic', 'dlya-ekskursij', 'dlya-avtoservisa', 'dlya-stomatologii', 'dlya-salona-krasoty', 'dlya-stroitelnoj-kompanii', 'dlya-restorana', 'dlya-yurista', 'dlya-psihologa', 'dlya-onlajn-shkoly', 'dlya-fotografa', 'dlya-gruzoperevozok', 'dlya-turagentstva']
+const backgrounds: Record<string, string> = {
+  krym: 'crimea', simferopol: 'lawyer', yalta: 'hotel', evpatoriya: 'cafe', feodosiya: 'photo', kerch: 'logistics',
+}
 
 /** «Сезонность. Гостиницы…» → заголовок «Сезонность» + текст */
 function splitHead(t: string): { head: string; text: string } {
@@ -64,8 +66,8 @@ export async function LandingView({ doc }: { doc: Landing }) {
   const features: any[] = (doc.features || []).filter((f: any) => f.title)
   const steps: any[] = doc.steps || []
   const faqs = topFaq(syncRateFaq([...(doc.faq || []), ...(doc.meta?.faq || [])].filter((f: any) => f.q), cfg))
-  const img = mediaUrl(doc.image, 'wide') || mediaUrl(doc.image)
-  const visual3d = !img && VISUAL_3D.includes(doc.slug) ? `/landing-3d/${doc.slug}.webp` : ''
+  const img = mediaUrl(doc.image)
+  const scene = '/industry-art/' + (backgrounds[doc.slug] || 'travel') + '-hero'
 
   const picked = (doc.services || []).flatMap((value) => {
     const service = services.find((item) => item.id === (typeof value === 'number' ? value : value.id))
@@ -98,17 +100,21 @@ export async function LandingView({ doc }: { doc: Landing }) {
 
   return (
     <main id="main" role="main">
-      <section className="section-padding" style={{ paddingTop: 140 }}>
+      <link rel="stylesheet" href={av('/legacy/css/industry.css')} precedence="default" />
+      <section className="industry-hero service-hero region-hero" aria-labelledby="region-title">
+        <picture className="industry-hero__photo" aria-hidden="true">
+          {!img && <source media="(max-width: 768px)" srcSet={scene + '-small.webp'} />}
+          <img src={img || scene + '.webp'} alt="" width={2496} height={1248} fetchPriority="high" />
+        </picture>
         <div className="container">
           <Breadcrumbs items={crumbs} />
 
-          <div style={{ marginTop: 24, display: 'grid', gridTemplateColumns: '1.1fr 0.9fr', gap: 64, alignItems: 'center' }} className="service-hero-grid">
-            <div>
+          <div className="industry-hero__copy">
               <span className="section-tag" style={{ marginBottom: 16, display: 'inline-block' }}>
                 <i className={iconOf(doc.icon)}></i> {doc.kind === 'industry' ? 'Сайты для бизнеса' : doc.place || 'Крым'}
               </span>
-              <h1 style={{ fontFamily: 'var(--font-main)', fontSize: 'clamp(2rem,4vw,3.4rem)', fontWeight: 800, lineHeight: 1.12, marginBottom: 20 }}>{doc.title}</h1>
-              {doc.shortDesc && <p className="service-lead">{discountMoneyText(doc.shortDesc, cfg.discountPercent)}</p>}
+              <h1 id="region-title">{doc.title}</h1>
+              {doc.shortDesc && <p className="industry-hero__lead">{discountMoneyText(doc.shortDesc, cfg.discountPercent)}</p>}
               {!isHub && !isTransport && <AnswerBox text={discountMoneyText(doc.meta?.answer, cfg.discountPercent)} />}
               {(price || duration) && (
                 <dl className="gb-land-offer">
@@ -141,18 +147,11 @@ export async function LandingView({ doc }: { doc: Landing }) {
                   {priceExamples.length > 0 && <a href={paths.landing(LANDING_HUB) + '#website-price-examples'}>Примеры смет</a>}
                 </div>
               )}
-            </div>
-            {visual3d ? (
-              <div className="gb-land-3d">
-                <img src={visual3d} alt="" width={900} height={800} decoding="async" fetchPriority="high" />
-              </div>
-            ) : (
-              <div className={`gb-land-visual${img ? '' : ' gb-land-visual--icon'}`}>
-                {img ? <img src={img} alt={doc.title} width={600} height={500} loading="lazy" /> : <i className={iconOf(doc.icon)} style={grad}></i>}
-              </div>
-            )}
           </div>
-
+        </div>
+      </section>
+      <section className="section-padding" style={{ paddingTop: 0 }}>
+        <div className="container">
           {isHub && (
             <>
               <ServiceFormats services={services} discountPercent={cfg.discountPercent} embedded />

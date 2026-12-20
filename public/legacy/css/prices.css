@@ -74,3 +74,12 @@
   }
   .home-calculator__offer strong { font-size: clamp(1.75rem, 8vw, 3rem); }
 }
+
+.gbx-rs-card .gbx-rs-card-price {
+  background:none; color:var(--accent-cyan-ink); -webkit-text-fill-color:currentColor;
+}
+.gbx-rs-card-price .gb-price__badge {
+  color:#fff; -webkit-text-fill-color:currentColor; background:#5722aa;
+  border:1px solid #a479f5; line-height:1.35; font-weight:800;
+}
+.gbx-rs-card-foot { flex-wrap:wrap; row-gap:10px }

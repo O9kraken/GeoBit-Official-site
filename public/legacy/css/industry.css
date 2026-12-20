@@ -233,3 +233,17 @@ body:has(#gb-cookie-bar.in-view) .industry-hero { padding-block-start: clamp(22p
 @media (max-width: 540px) {
   .service-hero .gb-land-actions .btn { width: 100%; }
 }
+
+.region-hero .industry-hero__copy { margin-block-start:24px }
+@media (max-width: 600px) { .region-hero .industry-hero__photo, .region-hero::after { top: 56px } .region-hero { padding-block-start: 78px } .region-hero .industry-hero__photo img { object-position: 80% center } }
+.region-hero .gb-land-actions { flex-wrap:wrap }
+.service-band { position:relative; isolation:isolate; padding-block:clamp(32px,5vw,76px) }
+.service-band::before { content:""; position:absolute; inset:0; z-index:-1; background:radial-gradient(ellipse 40% 90% at 59% 0%,color-mix(in srgb,var(--accent-purple) 12%,transparent),transparent 100%),var(--dark-2); box-shadow:0 0 0 100vmax var(--dark-2); clip-path:inset(0 -100vmax) }
+.service-band + .service-band { margin-block-start:0 }
+.service-path { margin-top:clamp(40px,6vw,84px) }
+.service-path ol {list-style:none; padding:0; margin:24px 0; display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:16px}
+.service-path li {border:1px solid rgba(var(--ink-rgb),.14); padding:clamp(20px,2vw,30px);border-radius:var(--radius-lg);background:var(--dark-3)}
+.service-path li span {color:var(--accent-cyan-ink); font:700 .9rem var(--font-body)}
+.service-path h3 {font-size:1.13rem;margin:12px 0}
+.service-path p {color:var(--white-3);line-height:1.65}
+.service-path a {color:var(--accent-cyan-ink);text-decoration:underline;text-underline-offset:4px}

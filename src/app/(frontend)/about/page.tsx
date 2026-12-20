@@ -51,7 +51,7 @@ export default async function AboutPage() {
         { icon: 'fa-clock', val: '5+', lbl: 'Лет опыта', color: COLORS[1] },
         { icon: 'fa-smile', val: '98%', lbl: 'Довольных клиентов', color: COLORS[2] },
       ]
-  const storyImg = mediaUrl(g?.storyImage, 'card') || mediaUrl(g?.storyImage)
+  const storyImg = mediaUrl(g?.storyImage, 'card') || mediaUrl(g?.storyImage) || '/legacy/img/geobit-workspace.webp'
   const why = g?.why?.length ? g.why : DEF_WHY
   const values = g?.values?.length ? g.values : DEF_VALUES
   const guarantees = g?.guarantees?.length ? g.guarantees : DEF_GUAR
@@ -78,7 +78,7 @@ export default async function AboutPage() {
             </div>
             <div className="ab2-story__media">
               {storyImg ? (
-                <img src={storyImg} alt={g?.storyImage?.alt || 'Студия GeoBit'} width={600} height={600} loading="lazy" />
+                <img src={storyImg} alt={g?.storyImage?.alt || 'Георгий за разработкой сайта — иллюстрация GeoBit'} width={600} height={600} loading="lazy" />
               ) : (
                 <div className="gb-img-placeholder" aria-hidden="true"></div>
               )}

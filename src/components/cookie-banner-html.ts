@@ -16,7 +16,7 @@ export const COOKIE_BANNER_HTML = `
       <p id="gb-cookie-description">Необходимые cookie всегда включены. Они, в частности, запоминают ваш выбор.</p>
       <label class="gb-cookie-option">
         <input type="checkbox" name="analytics">
-        <span><strong>Аналитика</strong><small>Яндекс Метрика и собственный счётчик посещений GeoBit.</small></span>
+        <span><strong>Аналитика</strong><small>Яндекс Метрика и счётчики GeoBit. Для подсчёта уникальных просмотров в браузере сохраняется случайная метка для каждой статьи. При отключении аналитики эти метки удаляются.</small></span>
       </label>
       <label class="gb-cookie-option">
         <input type="checkbox" name="pref">

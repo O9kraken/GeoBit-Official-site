@@ -9,6 +9,13 @@ const countWords = (node: any): number => {
   return n
 }
 
+// Округляем вверх до полной минуты. Иллюстрации и сверку таблиц считаем отдельно.
+function readingMinutes(content: any) {
+  const blocks: any[] = content?.root?.children || []
+  const visualSeconds = blocks.reduce((s, b) => s + (b.type === 'upload' ? 12 : b.type === 'table' ? 20 : 0), 0)
+  return Math.max(1, Math.ceil(countWords(content?.root) / 170 + visualSeconds / 60))
+}
+
 /** Снять из очереди отложенную публикацию статьи (после ручной публикации она не нужна) */
 async function dropSchedule(req: PayloadRequest, id: string | number) {
   try {
@@ -111,7 +118,7 @@ export const Posts: CollectionConfig = {
       type: 'number',
       admin: { position: 'sidebar', readOnly: true, description: 'Считается само по объёму текста' },
       hooks: {
-        beforeChange: [({ siblingData }) => Math.max(1, Math.round(countWords(siblingData?.content?.root) / 180))],
+        beforeChange: [({ siblingData, originalDoc }) => readingMinutes(siblingData?.content ?? originalDoc?.content)],
       },
     },
     // Колонки списка (в форме статьи не видны)

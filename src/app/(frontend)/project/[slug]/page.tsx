@@ -35,6 +35,9 @@ export default async function ProjectPage({ params }: P) {
   const results: any[] = (p.results || []).filter((r: any) => r.value)
   const resultTxt = results.map((r) => (r.label ? `${r.value} — ${r.label}` : r.value)).join('. ')
   const cover = mediaUrl(p.cover, 'wide') || mediaUrl(p.cover)
+  const isFaza = p.slug === 'faza'
+  const isShop = p.slug === 'autobahn-site'
+  const video = isFaza && p.hoverVideo ? mediaUrl(p.hoverVideo) : ''
   const displayCat = p.categoryLabel || catName
   const kind = projectKind(p)
   const coffeeCase = p.slug === FEATURED_CLIENT_CASE_SLUG && kind === 'client'
@@ -42,7 +45,7 @@ export default async function ProjectPage({ params }: P) {
   const cafeTitle = cafeService?.title || 'Сайт для кафе или кофейни'
   const tsr = [
     { label: 'Задача', text: p.challenge, mod: 'task' },
-    { label: 'Что сделала GeoBit', text: p.solution, mod: 'solution' },
+    { label: isShop ? 'Моя работа в Webbay' : isFaza ? 'Что уже сделано' : 'Что сделала GeoBit', text: p.solution, mod: 'solution' },
     { label: 'Результат', text: resultTxt, mod: 'result' },
   ].filter((i) => i.text)
   const others = portfolioGroups(all)[kind].filter((project) => project.id !== p.id).slice(0, 3)
@@ -66,7 +69,7 @@ export default async function ProjectPage({ params }: P) {
             <div className="pf-single-text">
               {(kind !== 'other' || catName) && (
                 <span className="section-tag pf-single-tag">
-                  {kind === 'client' ? 'Клиентский кейс' : kind === 'own' ? 'Собственный проект' : catName}
+                  {isShop ? 'В команде Webbay' : isFaza ? 'В разработке' : kind === 'client' ? 'Клиентский кейс' : kind === 'own' ? 'Собственный проект' : catName}
                 </span>
               )}
               <h1 className="pf-single-title">{p.title}</h1>
@@ -107,9 +110,12 @@ export default async function ProjectPage({ params }: P) {
               )}
               {p.url && (
                 <a href={p.url} className={`btn ${coffeeCase ? 'btn-outline' : 'btn-primary'} btn-lg`} target="_blank" rel="noopener">
-                  <i className="fas fa-external-link-alt" aria-hidden="true"></i> {kind === 'client' ? 'Сайт клиента' : 'Открыть сайт'}
+                  <i className="fas fa-external-link-alt" aria-hidden="true"></i> {isFaza ? 'Посмотреть текущую версию' : kind === 'client' ? 'Сайт клиента' : 'Открыть сайт'}
                 </a>
               )}
+              {isShop && <a href="/services/shops/" className="btn btn-outline btn-lg">Разработка магазина</a>}
+              {isShop && <a href="/project/autobahn/" className="btn btn-outline btn-lg">Логотип «Автобана»</a>}
+              {isFaza && <a href="/services/corp-site/" className="btn btn-outline btn-lg">Создание многостраничного сайта</a>}
               {cafeService && (
                 <a href={paths.landing(cafeService.slug)} className="btn btn-outline btn-lg">
                   Варианты и цены для кафе
@@ -118,6 +124,10 @@ export default async function ProjectPage({ params }: P) {
             </div>
           </div>
 
+          {video && (
+            <video controls playsInline preload="none" aria-label="Видеообзор сайта ФАЗА" poster={cover || undefined}
+              src={video} style={{ width: '100%', maxHeight: '80vh', borderRadius: 20, marginTop: 32 }} />
+          )}
           {tsr.length > 0 && (
             <div className={`pf-ts-grid pf-ts-grid--${tsr.length}`}>
               {tsr.map((i) => (
@@ -178,7 +188,7 @@ export default async function ProjectPage({ params }: P) {
                   <div key={i} className="pf-media-block">
                     {b.image && (
                       <div className="pf-media-block__shot">
-                        {coffeeCase && mediaUrl(b.image) ? (
+                        {(coffeeCase || isShop || isFaza) && mediaUrl(b.image) ? (
                           <a className="pf-preview-link" href={mediaUrl(b.image)} target="_blank" rel="noopener" aria-label={`Открыть в полном размере — ${b.image.alt || p.title} (новая вкладка)`}>
                             <img src={mediaUrl(b.image)} alt={b.image.alt || p.title} loading="lazy" decoding="async" />
                           </a>

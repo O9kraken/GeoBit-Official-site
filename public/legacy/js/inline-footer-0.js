@@ -54,6 +54,10 @@
 
   function clearAnalyticsStorage() {
     try { sessionStorage.removeItem('gb_v'); } catch (error) {}
+    try {
+      Object.keys(localStorage).filter(function (key) { return /^gb_read_\d+$/.test(key); })
+        .forEach(function (key) { localStorage.removeItem(key); });
+    } catch (error) {}
     try { localStorage.removeItem('gb_seen'); } catch (error) {}
     try {
       document.cookie.split(';').forEach(function (item) {

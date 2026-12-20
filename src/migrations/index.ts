@@ -1,3 +1,6 @@
+import * as migration_20261220_162000_editorial from './20261220_162000_editorial';
+import * as migration_20261220_161000_readers from './20261220_161000_readers';
+import * as migration_20261220_160000_portfolio from './20261220_160000_portfolio';
 import * as migration_20261030_183414_initial from './20261030_183414_initial';
 import * as migration_20261111_190647_users_avatar_post_author from './20261111_190647_users_avatar_post_author';
 import * as migration_20261111_193653_seo_geo_aeo from './20261111_193653_seo_geo_aeo';
@@ -289,4 +292,7 @@ export const migrations = [
     down: migration_20261220_102000_coffee.down,
     name: '20261220_102000_coffee',
   },
+  { up: migration_20261220_160000_portfolio.up, down: migration_20261220_160000_portfolio.down, name: '20261220_160000_portfolio' },
+  { up: migration_20261220_161000_readers.up, down: migration_20261220_161000_readers.down, name: '20261220_161000_readers' },
+  { up: migration_20261220_162000_editorial.up, down: migration_20261220_162000_editorial.down, name: '20261220_162000_editorial' },
 ];

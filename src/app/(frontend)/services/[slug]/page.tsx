@@ -1,5 +1,6 @@
 import { av } from '@/lib/asset'
 import { isSeoDescription, seoDescription } from '@/lib/page-copy'
+import ServicePath from '@/components/sections/ServicePath'
 import PriceDisplay from '@/components/PriceDisplay'
 import { AnswerBox } from '@/components/sections/Aeo'
 import type { Metadata } from 'next'
@@ -130,6 +131,7 @@ export default async function ServicePage({ params }: P) {
       <section className="section-padding" style={{ paddingTop: 0 }}>
         <div className="container">
           <ServiceCaseList cases={cases} title={s.casesTitle || undefined} />
+          <ServicePath slug={s.slug} />
 
           {isSeo && (
             <section className="gb-land-block" aria-labelledby="seo-first-month">
@@ -194,7 +196,7 @@ export default async function ServicePage({ params }: P) {
           )}
 
           {features.length > 0 && (
-            <div style={{ marginTop: 80 }}>
+            <div className="service-band" style={{ marginTop: 80 }}>
               <h2 className="section-title" style={{ marginBottom: 40 }}>Что входит в услугу</h2>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2,1fr)', gap: 20, margin: '0 auto' }} className="service-features-grid">
                 {features.map((f, i) => (
@@ -244,7 +246,7 @@ export default async function ServicePage({ params }: P) {
           )}
 
           {plans.length > 0 && (
-            <div id={isSeo ? 'seo-plans' : undefined} tabIndex={isSeo ? -1 : undefined} style={{ marginTop: 80, scrollMarginTop: 100 }}>
+            <div className="service-band" id={isSeo ? 'seo-plans' : undefined} tabIndex={isSeo ? -1 : undefined} style={{ marginTop: 80, scrollMarginTop: 100 }}>
               <h2 className="section-title" style={{ marginBottom: 40 }}>{isSeo ? 'Стоимость продвижения сайта в месяц' : 'Тарифы'}</h2>
               <div className="service-plans-grid">
                 {plans.map((pl, i) => (

@@ -1,3 +1,4 @@
+import { readerCounts } from '@/lib/post-readers'
 import { postAuthor } from '@/lib/payload'
 import { projectKind } from '@/lib/project-cases'
 import { formatDateLong, formatDateRu, mediaUrl, paths } from '@/lib/util'
@@ -10,7 +11,7 @@ export function PfCard({ p }: { p: any }) {
   )
   const kind = projectKind(p)
   const clientLabel = kind === 'own' ? 'Собственный проект' : p.client
-  const catName = cat?.name || p.categoryLabel || ''
+  const catName = ['faza', 'autobahn-site'].includes(p.slug) ? p.categoryLabel : cat?.name || p.categoryLabel || ''
   const tech = (p.technologies || '').split(',').map((t: string) => t.trim()).filter(Boolean).slice(0, 3)
   const hover = p.hoverVideo ? mediaUrl(p.hoverVideo) : ''
   const excerpt = p.excerpt?.trim()
@@ -112,6 +113,9 @@ export async function BlogCard({ post, headingTag = 'h2', featured = false, arch
           </span>
           <span className="blog-card__reading-time">
             <i className="far fa-clock"></i> {post.readingTime || 1} мин
+          </span>
+          <span className="article-readers" title="Уникальные просмотры">
+            <i className="fas fa-eye" aria-hidden="true" /> {(await readerCounts()).get(post.id) ?? 0}
           </span>
         </div>
         <H className="blog-card__title">

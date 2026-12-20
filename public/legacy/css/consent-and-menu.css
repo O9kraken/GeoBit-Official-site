@@ -192,6 +192,7 @@ body:has(.gb-cookie-bar:not([hidden])) .hero > .container {
 }
 
 @media (max-width: 900px) {
+  #navbar, #navbar.scrolled { background:var(--black); border-bottom:1px solid rgba(var(--ink-rgb),.1) }
   #navbar .container > .nav-cta { display: none; }
   #navbar .nav-links:not(.open) { display: none; }
   #navbar .nav-links.open { overscroll-behavior: contain; }

@@ -1,3 +1,6 @@
+import { ArticleBody } from '@/components/ArticleBody'
+import ArticleReaders from '@/components/ArticleReaders'
+import { readerCounts } from '@/lib/post-readers'
 import { av } from '@/lib/asset'
 import type { Metadata } from 'next'
 import { notFound, permanentRedirect } from 'next/navigation'
@@ -104,13 +107,14 @@ async function PostView({ post }: { post: any }) {
                 <span style={meta}>
                   <i className="far fa-clock"></i> {post.readingTime || 1} мин
                 </span>
+                <ArticleReaders key={post.id} id={post.id} initial={(await readerCounts()).get(post.id) ?? 0} />
                 <span style={meta}>
                   <i className="far fa-user"></i> {author.name}
                 </span>
               </div>
               <h1 style={{ fontFamily: 'var(--font-main)', fontSize: 'clamp(1.6rem,3.5vw,2.8rem)', fontWeight: 800, lineHeight: 1.2, marginBottom: 28 }}>{post.title}</h1>
               <AnswerBox text={post.meta?.answer} />
-              <div className="post-content" style={{ color: 'var(--white-3)', lineHeight: 1.9, fontSize: '1.05rem' }} dangerouslySetInnerHTML={{ __html: richHtml(post.content) }} />
+              <ArticleBody data={post.content} />
               <DocFaq faq={post.meta?.faq} />
               <p style={{ marginTop: 24 }}>
                 Планируете разработку сайта?{' '}
