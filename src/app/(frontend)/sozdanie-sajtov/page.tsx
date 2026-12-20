@@ -1,3 +1,4 @@
+import { hubDescription, isHubDescription } from '@/lib/page-copy'
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { LandingView } from '@/components/sections/Landing'
@@ -15,10 +16,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const doc = discountCommercialMeta(d, cfg.discountPercent)
   const landing = siteRate(cfg, 'landing-page')
   const price = landing ? rubles(landing.price) : undefined
-  const saved = doc.meta?.description?.trim()
-  const description = !saved || saved === 'Цены и сроки разработки сайтов в Крыму. Сравните лендинг, сайт-визитку, корпоративный сайт и интернет-магазин. Рассчитайте стоимость и посмотрите клиентские кейсы.'
-    ? `Сколько стоит создание сайта в Крыму? ${price ? `Лендинг от ${price}. ` : ''}Сравните цены и сроки для четырёх форматов, изучите примеры смет и рассчитайте свой проект.`
-    : saved
+  const description = isHubDescription(d.meta?.description) ? hubDescription(price) : doc.meta?.description
   return docMeta({
     ...doc,
     price,

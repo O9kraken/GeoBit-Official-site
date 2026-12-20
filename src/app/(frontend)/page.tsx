@@ -1,4 +1,5 @@
-import { ESTIMATOR_PATH, rubles, workingDays } from '@/lib/estimator'
+import { homeDescription, isHomeDescription } from '@/lib/page-copy'
+import { ESTIMATOR_PATH } from '@/lib/estimator'
 import { portfolioGroups, spotlightCase } from '@/lib/project-cases'
 import { discountMoneyText, siteRate, syncRateFaq } from '@/lib/site-rates'
 import type { Metadata } from 'next'
@@ -25,12 +26,8 @@ import { LANDING_HUB, paths } from '@/lib/util'
 export async function generateMetadata(): Promise<Metadata> {
   const [h, cfg] = await Promise.all([getGlobal<any>('home'), getEstimatorConfig()])
   const landing = siteRate(cfg, 'landing-page')
-  const offer = landing ? `Лендинг от ${rubles(landing.price)}, срок от ${workingDays(landing.days, true)}. ` : ''
   const saved = h?.seo?.description?.trim()
-  // Меняем только прежнее штатное описание. Редактор может задать своё в Payload.
-  const description = !saved || saved === 'Разрабатываем сайты под ключ в Севастополе — лендинги, корпоративные сайты и интернет-магазины. Посмотрите работы GeoBit и рассчитайте стоимость своего проекта.'
-    ? `Веб-студия GeoBit в Севастополе. ${offer}Сравните цены на разработку сайтов, посмотрите работы и рассчитайте свой проект.`
-    : discountMoneyText(saved, cfg.discountPercent)
+  const description = isHomeDescription(saved) ? homeDescription(landing) : discountMoneyText(saved, cfg.discountPercent)
   const seo = { ...h?.seo, title: discountMoneyText(h?.seo?.title, cfg.discountPercent), description }
   return buildMeta({ path: '/', seo, title: 'Создание сайтов в Севастополе под ключ | GeoBit' })
 }

@@ -1,3 +1,4 @@
+import { homeCopy } from '@/lib/page-copy'
 import { Html, MaxIcon } from '@/components/Common'
 import { BudgetOptions, Consent, HiddenFields, MethodField } from '@/components/LeadForm'
 import { getGlobal, getServices } from '@/lib/payload'
@@ -17,9 +18,9 @@ export default async function Cta() {
               <canvas id="ctaCanvas"></canvas>
             </div>
             <div className="cta2__main">
-              <span className="section-tag">{h?.ctaTag || 'Начнём?'}</span>
-              <Html as="h2" className="cta2__title" html={h?.ctaTitle || 'Обсудим <span class="gradient-text">ваш сайт</span>?'} />
-              <p className="cta2__desc">{h?.ctaDesc || 'Расскажите о задаче — отвечу в течение дня, предложу решение и назову цену. Консультация бесплатная и ни к чему не обязывает.'}</p>
+              <span className="section-tag">{h?.ctaTag || homeCopy.ctaTag}</span>
+              <Html as="h2" className="cta2__title" html={h?.ctaTitle || homeCopy.ctaTitle} />
+              <p className="cta2__desc">{h?.ctaDesc || homeCopy.ctaDesc}</p>
               <ul className="cta2__points">
                 <li>
                   <i className="fas fa-bolt"></i> Ответим в течение дня
@@ -36,7 +37,7 @@ export default async function Cta() {
               <div className="cta2__card-title">Как удобнее связаться?</div>
               <button type="button" className="btn btn-primary btn-lg cta2__btn" id="ctaLeadOpen" aria-haspopup="dialog" aria-controls="ctaLeadModal">
                 <i className="fas fa-paper-plane"></i>
-                <span>{h?.ctaButton || 'Оставить заявку'}</span>
+                <span>{h?.ctaButton || homeCopy.ctaButton}</span>
               </button>
               <div className="cta2__or">или напишите напрямую</div>
               <div className="cta2__rows">

@@ -18,6 +18,8 @@ export const Services: CollectionConfig = {
           label: 'Карточка',
           fields: [
             { name: 'excerpt', label: 'Короткое описание (карточка на главной)', type: 'textarea' },
+            { name: 'heading', label: 'Заголовок страницы (H1)', type: 'text', admin: { description: 'Если пусто, используется название услуги.' } },
+            { name: 'heroImage', label: 'Фон первого экрана', type: 'upload', relationTo: 'media', admin: { description: 'Необязательно. По умолчанию используется фото GeoBit. Для замены загрузите широкое фото без текста, желательно 2500 × 1250.' } },
             { name: 'shortDesc', label: 'Подзаголовок на странице услуги', type: 'textarea' },
             {
               type: 'row',

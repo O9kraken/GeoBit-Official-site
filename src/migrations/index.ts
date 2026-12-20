@@ -43,6 +43,9 @@ import * as migration_20261214_140000_landing_offers from './20261214_140000_lan
 import * as migration_20261214_180000_local_search from './20261214_180000_local_search';
 import * as migration_20261215_180000_detailing_search from './20261215_180000_detailing_search';
 import * as migration_20261215_210000_industry_copy from './20261215_210000_industry_copy';
+import * as migration_20261220_100000_service_hero from './20261220_100000_service_hero';
+import * as migration_20261220_101000_page_copy from './20261220_101000_page_copy';
+import * as migration_20261220_102000_coffee from './20261220_102000_coffee';
 
 export const migrations = [
   {
@@ -85,6 +88,57 @@ export const migrations = [
     down: migration_20261113_120814_schedule_publish.down,
     name: '20261113_120814_schedule_publish',
   },
+  // На пустой БД схема услуг и связей кейсов нужна до первого payload.find().
+  {
+    up: migration_20261213_140000_client_cases.up,
+    down: migration_20261213_140000_client_cases.down,
+    name: '20261213_140000_client_cases',
+  },
+  {
+    up: migration_20261114_140000_testimonials_project.up,
+    down: migration_20261114_140000_testimonials_project.down,
+    name: '20261114_140000_testimonials_project',
+  },
+  {
+    up: migration_20261113_190000_users_admin_look.up,
+    down: migration_20261113_190000_users_admin_look.down,
+    name: '20261113_190000_users_admin_look',
+  },
+  {
+    up: migration_20261115_130000_prospects.up,
+    down: migration_20261115_130000_prospects.down,
+    name: '20261115_130000_prospects',
+  },
+  {
+    up: migration_20261115_140000_roles.up,
+    down: migration_20261115_140000_roles.down,
+    name: '20261115_140000_roles',
+  },
+  {
+    up: migration_20261115_170000_admin_pack.up,
+    down: migration_20261115_170000_admin_pack.down,
+    name: '20261115_170000_admin_pack',
+  },
+  {
+    up: migration_20261127_120000_leads_pack.up,
+    down: migration_20261127_120000_leads_pack.down,
+    name: '20261127_120000_leads_pack',
+  },
+  {
+    up: migration_20261117_120000_contracts.up,
+    down: migration_20261117_120000_contracts.down,
+    name: '20261117_120000_contracts',
+  },
+  {
+    up: migration_20261127_130000_briefs.up,
+    down: migration_20261127_130000_briefs.down,
+    name: '20261127_130000_briefs',
+  },
+  {
+    up: migration_20261220_100000_service_hero.up,
+    down: migration_20261220_100000_service_hero.down,
+    name: '20261220_100000_service_hero',
+  },
   {
     up: migration_20261113_130000_landings_content.up,
     down: migration_20261113_130000_landings_content.down,
@@ -126,11 +180,6 @@ export const migrations = [
     name: '20261113_181000_blog_posts_dec',
   },
   {
-    up: migration_20261113_190000_users_admin_look.up,
-    down: migration_20261113_190000_users_admin_look.down,
-    name: '20261113_190000_users_admin_look',
-  },
-  {
     up: migration_20261114_100000_pet_projects.up,
     down: migration_20261114_100000_pet_projects.down,
     name: '20261114_100000_pet_projects',
@@ -154,11 +203,6 @@ export const migrations = [
     up: migration_20261114_130000_portfolio_media.up,
     down: migration_20261114_130000_portfolio_media.down,
     name: '20261114_130000_portfolio_media',
-  },
-  {
-    up: migration_20261114_140000_testimonials_project.up,
-    down: migration_20261114_140000_testimonials_project.down,
-    name: '20261114_140000_testimonials_project',
   },
   {
     up: migration_20261114_150000_seo_meta_fix.up,
@@ -191,16 +235,6 @@ export const migrations = [
     name: '20261115_120000_posts_list_columns',
   },
   {
-    up: migration_20261115_130000_prospects.up,
-    down: migration_20261115_130000_prospects.down,
-    name: '20261115_130000_prospects',
-  },
-  {
-    up: migration_20261115_140000_roles.up,
-    down: migration_20261115_140000_roles.down,
-    name: '20261115_140000_roles',
-  },
-  {
     up: migration_20261115_150000_prospects_offer.up,
     down: migration_20261115_150000_prospects_offer.down,
     name: '20261115_150000_prospects_offer',
@@ -211,26 +245,6 @@ export const migrations = [
     name: '20261115_160000_users_leads_columns',
   },
   {
-    up: migration_20261115_170000_admin_pack.up,
-    down: migration_20261115_170000_admin_pack.down,
-    name: '20261115_170000_admin_pack',
-  },
-  {
-    up: migration_20261117_120000_contracts.up,
-    down: migration_20261117_120000_contracts.down,
-    name: '20261117_120000_contracts',
-  },
-  {
-    up: migration_20261127_120000_leads_pack.up,
-    down: migration_20261127_120000_leads_pack.down,
-    name: '20261127_120000_leads_pack',
-  },
-  {
-    up: migration_20261127_130000_briefs.up,
-    down: migration_20261127_130000_briefs.down,
-    name: '20261127_130000_briefs',
-  },
-  {
     up: migration_20261127_140000_site_stats.up,
     down: migration_20261127_140000_site_stats.down,
     name: '20261127_140000_site_stats',
@@ -239,11 +253,6 @@ export const migrations = [
     up: migration_20261127_220000_trust_texts.up,
     down: migration_20261127_220000_trust_texts.down,
     name: '20261127_220000_trust_texts',
-  },
-  {
-    up: migration_20261213_140000_client_cases.up,
-    down: migration_20261213_140000_client_cases.down,
-    name: '20261213_140000_client_cases',
   },
   {
     up: migration_20261213_170000_service_discount.up,
@@ -269,5 +278,15 @@ export const migrations = [
     up: migration_20261215_210000_industry_copy.up,
     down: migration_20261215_210000_industry_copy.down,
     name: '20261215_210000_industry_copy',
+  },
+  {
+    up: migration_20261220_101000_page_copy.up,
+    down: migration_20261220_101000_page_copy.down,
+    name: '20261220_101000_page_copy',
+  },
+  {
+    up: migration_20261220_102000_coffee.up,
+    down: migration_20261220_102000_coffee.down,
+    name: '20261220_102000_coffee',
   },
 ];

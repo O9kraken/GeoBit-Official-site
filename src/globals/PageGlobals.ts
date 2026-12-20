@@ -1,3 +1,6 @@
+import { homeCopy, homeDescription, homeSubtitle, isHomeDescription } from '../lib/page-copy'
+import { mergeConfig } from '../lib/estimator'
+import { siteRate } from '../lib/site-rates'
 import { seoInnerFields } from '../fields/seo'
 import type { Field, GlobalConfig } from 'payload'
 import { anyone, authenticated } from '../access'
@@ -46,10 +49,10 @@ export const HomePage = g('home', 'Главная', [
         fields: [
           { name: 'heroBadge', label: 'Плашка', type: 'text' },
           { type: 'row', fields: [
-            { name: 'heroTitle1', label: 'Заголовок, строка 1', type: 'text' },
-            { name: 'heroTitle2', label: 'Заголовок, строка 2 (градиент)', type: 'text' },
+            { name: 'heroTitle1', defaultValue: homeCopy.heroTitle1, label: 'Заголовок, строка 1', type: 'text' },
+            { name: 'heroTitle2', defaultValue: homeCopy.heroTitle2, label: 'Заголовок, строка 2 (градиент)', type: 'text' },
           ] },
-          { name: 'heroSubtitle', label: 'Подзаголовок', type: 'textarea' },
+          { name: 'heroSubtitle', label: 'Подзаголовок', type: 'textarea', admin: { description: 'Цены, срок лендинга и подпись о скидке обновляются из настроек калькулятора.' } },
           { type: 'row', fields: [
             { name: 'heroCta1Text', label: 'Кнопка 1', type: 'text' },
             ...ctaAction('heroCta1Action', 'Кнопка 1: действие', 'calculator'),
@@ -84,8 +87,8 @@ export const HomePage = g('home', 'Главная', [
         label: 'Услуги',
         fields: [
           { name: 'servicesTag', label: 'Метка', type: 'text' },
-          { name: 'servicesTitle', label: 'Заголовок', type: 'text', admin: htmlNote },
-          { name: 'servicesDesc', label: 'Описание', type: 'textarea' },
+          { name: 'servicesTitle', defaultValue: homeCopy.servicesTitle, label: 'Заголовок', type: 'text', admin: htmlNote },
+          { name: 'servicesDesc', defaultValue: homeCopy.servicesDesc, label: 'Описание', type: 'textarea' },
         ],
       },
       {
@@ -153,6 +156,26 @@ export const HomePage = g('home', 'Главная', [
     ],
   },
 ])
+
+// Первый экран в редакторе показывает те же актуальные суммы, что и публичная страница.
+HomePage.hooks = {
+  afterRead: [async ({ doc, req }) => {
+    for (const [key, value] of Object.entries(homeCopy)) {
+      if (!doc[key] || (Array.isArray(doc[key]) && !doc[key].length)) doc[key] = structuredClone(value)
+    }
+    if (!req.user) return doc
+    const cfg = mergeConfig(await req.payload.findGlobal({ slug: 'estimator', depth: 0, req }))
+    const landing = siteRate(cfg, 'landing-page')
+    doc.heroSubtitle = homeSubtitle(doc.heroSubtitle, landing, siteRate(cfg, 'corp-site'), cfg.discountPercent)
+    if (doc.heroStats && landing) {
+      for (const stat of doc.heroStats) {
+        if (/на\s+лендинг/i.test(stat.label)) Object.assign(stat, { value: landing.days, suffix: '', label: 'Раб. дней на лендинг' })
+      }
+    }
+    if (doc.seo && isHomeDescription(doc.seo.description)) doc.seo.description = homeDescription(landing)
+    return doc
+  }],
+}
 
 export const ServicesPage = g('services-page', 'Страница «Услуги»', [
   ...headerGroup(),

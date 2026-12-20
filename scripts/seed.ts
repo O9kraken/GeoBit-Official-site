@@ -7,6 +7,7 @@
  * Скрипт идемпотентный: перед загрузкой очищает контентные коллекции
  * (заявки, подписчики и пользователи не трогаются).
  */
+import { homeCopy, serviceHeadings } from '../src/lib/page-copy'
 import fs from 'node:fs'
 import path from 'node:path'
 import { getPayload, type Payload } from 'payload'
@@ -199,6 +200,7 @@ async function main() {
       collection: 'services',
       data: {
         title: it.title,
+        heading: serviceHeadings[decode(it.slug)],
         slug: decode(it.slug),
         excerpt: it.excerpt || undefined,
         shortDesc: fixPrice(m(it, 'service_short_desc')) || undefined,
@@ -350,14 +352,8 @@ async function main() {
     slug: 'home',
     data: {
       // Новый первый экран (единственное, что меняем при переносе)
-      heroBadge: 'Севастополь, Крым и вся Россия',
-      heroTitle1: 'Сайты для бизнеса',
-      heroTitle2: 'в Севастополе и Крыму',
-      heroSubtitle:
-        'Лендинги от 29\u00a0900\u00a0₽ и корпоративные сайты от 79\u00a0900\u00a0₽. Дизайн с нуля, цена и сроки в договоре, первый месяц поддержки — бесплатно.',
-      heroCta1Text: 'Рассчитать стоимость',
+      ...homeCopy,
       heroCta1Action: 'calculator',
-      heroCta2Text: 'Написать в Telegram',
       heroCta2Action: 'custom',
       heroCta2ActionCustom: 'https://t.me/KRAKENO9',
       heroStats: [

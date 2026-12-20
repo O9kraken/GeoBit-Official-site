@@ -128,7 +128,7 @@ export async function IndustryLanding({ doc, story }: { doc: Landing; story: Ind
     const service = services.find((item) => item.id === (typeof value === 'number' ? value : value.id))
     return service && !formats.some((item) => item.service.id === service.id) ? [service] : []
   })
-  const customImage = mediaUrl(doc.image, 'wide') || mediaUrl(doc.image)
+  const customImage = mediaUrl(doc.image)
   const heroPhoto = '/industry-art/' + story.photoKey + '-hero'
 
   return (
@@ -137,7 +137,7 @@ export async function IndustryLanding({ doc, story }: { doc: Landing; story: Ind
       <section className="industry-hero" aria-labelledby="industry-title">
         <picture className="industry-hero__photo" aria-hidden="true">
           {!customImage && <source media="(max-width: 700px)" srcSet={av(heroPhoto + '-small.webp')} />}
-          <img src={customImage || av(heroPhoto + '.webp')} alt="" width={1280} height={640} fetchPriority="high" decoding="async" />
+          <img src={customImage || av(heroPhoto + '.webp')} alt="" width={2496} height={1248} fetchPriority="high" decoding="async" />
         </picture>
         <div className="container industry-hero__container">
           <Breadcrumbs items={[{ label: hubLabel, href: hubPath }, { label: title }]} />

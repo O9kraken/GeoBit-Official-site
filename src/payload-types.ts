@@ -157,7 +157,7 @@ export interface UserAuthOperations {
   };
 }
 /**
- * Заявки с форм сайта. Новые подсвечиваются на панели и в меню. Хранятся 3 года, потом удаляются сами (152-ФЗ).
+ * Обращения со всех форм сайта. Ответьте на новые в течение часа — кнопки связи есть прямо в строке. Через 3 года заявки удаляются сами (152-ФЗ).
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "leads".
@@ -402,7 +402,7 @@ export interface Contract {
   createdAt: string;
 }
 /**
- * Услуги и цены: карточки на /services/ и отдельные страницы /services/<slug>/. Порядок — поле «Порядок».
+ * Карточки услуг с ценами и сроками. У каждой услуги есть своя страница на сайте. Чем меньше «Порядок», тем выше карточка.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "services".
@@ -411,13 +411,21 @@ export interface Service {
   id: number;
   title: string;
   excerpt?: string | null;
+  /**
+   * Если пусто, используется название услуги.
+   */
+  heading?: string | null;
+  /**
+   * Необязательно. По умолчанию используется фото GeoBit. Для замены загрузите широкое фото без текста, желательно 2500 × 1250.
+   */
+  heroImage?: (number | null) | Media;
   shortDesc?: string | null;
   /**
-   * Например: 29 900 ₽
+   * Для четырёх типов сайтов публичный ориентир берётся из настроек расчёта стоимости. Для остальных услуг укажите цену здесь.
    */
   price?: string | null;
   /**
-   * Например: 7 дней
+   * Для четырёх типов сайтов срок в рабочих днях берётся из настроек расчёта стоимости.
    */
   duration?: string | null;
   number?: string | null;
@@ -521,7 +529,7 @@ export interface Service {
   createdAt: string;
 }
 /**
- * Все картинки сайта. Сжатые версии делаются сами при загрузке; подпись «Alt» нужна для поиска и незрячих.
+ * Все картинки сайта. Уменьшенные копии создаются сами. Заполняйте «Alt» — описание картинки для поисковиков и незрячих.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "media".
@@ -747,7 +755,7 @@ export interface User {
   collection: 'users';
 }
 /**
- * Отдельные страницы: юридические документы, согласия, оферта. Адрес — /<slug>/.
+ * Политика конфиденциальности, согласия, оферта и другие отдельные страницы.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "pages".
@@ -861,7 +869,7 @@ export interface Landing {
    */
   services?: (number | Service)[] | null;
   /**
-   * Пусто — свежие работы из портфолио.
+   * Выберите клиентские кейсы, подходящие этой странице. Если список пуст, блок скрыт.
    */
   cases?: (number | Project)[] | null;
   steps?:
@@ -1211,7 +1219,7 @@ export interface Post {
   _status?: ('draft' | 'published') | null;
 }
 /**
- * Рубрики блога — фильтр на /blog/ и страницы /category/<slug>/.
+ * Рубрики блога: по ним посетители фильтруют статьи.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "categories".
@@ -1821,6 +1829,8 @@ export interface PagesSelect<T extends boolean = true> {
 export interface ServicesSelect<T extends boolean = true> {
   title?: T;
   excerpt?: T;
+  heading?: T;
+  heroImage?: T;
   shortDesc?: T;
   price?: T;
   duration?: T;
@@ -2415,6 +2425,9 @@ export interface Home {
   heroBadge?: string | null;
   heroTitle1?: string | null;
   heroTitle2?: string | null;
+  /**
+   * Цены, срок лендинга и подпись о скидке обновляются из настроек калькулятора.
+   */
   heroSubtitle?: string | null;
   heroCta1Text?: string | null;
   heroCta1Action?: ('popup' | 'portfolio' | 'contacts' | 'calculator' | 'custom') | null;
@@ -3200,7 +3213,7 @@ export interface LeadSetting {
   createdAt?: string | null;
 }
 /**
- * Страница /raschet/: клиент отмечает, что нужно на сайте, и сразу видит цену и сроки. Расчёт приходит вам заявкой.
+ * Основной калькулятор /raschet/. Цены и рабочие дни четырёх типов сайтов используются также в карточках услуг и FAQ. Расчёт приходит вам заявкой.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "estimator".

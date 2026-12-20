@@ -1,7 +1,8 @@
+import { homeCopy, homeSubtitle } from '@/lib/page-copy'
 import { FaqList, Html, JsonLd, MaxIcon, faqSchema, topFaq, type FaqItem } from '@/components/Common'
 import { ESTIMATOR_PATH, rubles, workingDays, type EType } from '@/lib/estimator'
 import { portfolioGroups, spotlightCase } from '@/lib/project-cases'
-import { LANDING_HUB, mediaUrl, paths, stripTags, typo } from '@/lib/util'
+import { LANDING_HUB, mediaUrl, paths, typo } from '@/lib/util'
 import type { Project } from '@/payload-types'
 import PriceDisplay from '@/components/PriceDisplay'
 import { BlogCard, PfCard, TestimonialsSlider } from './Cards'
@@ -43,9 +44,8 @@ function HeroButton({ text, action, custom, primary }: { text: string; action?: 
 }
 
 export function Hero({ h, landing, corporate, discountPercent }: { h: any; landing?: EType; corporate?: EType; discountPercent?: number }) {
-  const standardTitle = h?.heroTitle1 === 'Сайты для бизнеса' && h?.heroTitle2 === 'в Севастополе и Крыму'
-  const t1: string = standardTitle || !h?.heroTitle1 ? 'Создание сайтов' : h.heroTitle1
-  const t2: string = standardTitle || !h?.heroTitle2 ? 'в Севастополе' : h.heroTitle2
+  const t1 = h?.heroTitle1 || homeCopy.heroTitle1
+  const t2 = h?.heroTitle2 || homeCopy.heroTitle2
   const stats: { value: number; suffix?: string; label: string }[] = h?.heroStats?.length
     ? h.heroStats
     : [
@@ -63,17 +63,7 @@ export function Hero({ h, landing, corporate, discountPercent }: { h: any; landi
   const shownStats = landing ? stats.map((stat) => /на\s+лендинг/i.test(stat.label)
     ? { value: landing.days, suffix: '', label: 'Раб. дней на лендинг' }
     : stat) : stats
-  let subtitle: string = h?.heroSubtitle?.trim() || ''
-  if (!subtitle || subtitle.replace(/\s+/g, ' ').replace(/\.$/, '') === 'Лендинги от 29 900 ₽ и корпоративные сайты от 79 900 ₽. Дизайн с нуля, цена и сроки в договоре, первый месяц поддержки — бесплатно') {
-    const offers = [
-      landing && `Лендинг от ${rubles(landing.price)}, срок от ${workingDays(landing.days, true)}`,
-      corporate && `Корпоративный сайт от ${rubles(corporate.price)}`,
-    ].filter(Boolean)
-    subtitle = [...offers, 'Делаем дизайн с нуля, фиксируем цену и сроки в договоре. Первый месяц поддержки бесплатно'].join('. ') + '.'
-  } else {
-    if (landing) subtitle = subtitle.replace(/(лендинг[а-яё-]*\s+от\s+)[\d\s]+₽/iu, (_, prefix: string) => prefix + rubles(landing.price))
-    if (corporate) subtitle = subtitle.replace(/(корпоративн[а-яё]+\s+сайт[а-яё]*\s+от\s+)[\d\s]+₽/iu, (_, prefix: string) => prefix + rubles(corporate.price))
-  }
+  const subtitle = homeSubtitle(h?.heroSubtitle, landing, corporate, discountPercent)
   return (
     <section className="hero" id="hero">
       <canvas id="heroCanvas"></canvas>
@@ -82,19 +72,17 @@ export function Hero({ h, landing, corporate, discountPercent }: { h: any; landi
         <div className="hero-content" style={{ minWidth: 0, maxWidth: 'min(720px, calc(100vw - 32px))' }}>
           <div className="hero-badge">
             <span className="badge-dot"></span>
-            <span>{h?.heroBadge || 'Севастополь, Крым и вся Россия'}</span>
+            <span>{h?.heroBadge || homeCopy.heroBadge}</span>
           </div>
           <h1 className={`hero-title${(t1 + t2).length > 22 ? ' hero-title--long' : ''}`}>
             <span className="line">{typo(t1)}</span>{' '}
             <span className="line gradient-text">{typo(t2)}</span>
           </h1>
-          <p className="hero-subtitle">
-            {subtitle}{discountPercent && subtitle.includes('₽') ? `${/[.!?…]$/.test(subtitle) ? '' : '.'} Цены указаны с новогодней скидкой ${discountPercent}%.` : ''}
-          </p>
+          <p className="hero-subtitle">{subtitle}</p>
           <div className="hero-actions">
             <HeroButton primary text="Подобрать тип сайта" action="custom" custom="/services/#service-formats" />
-            <HeroButton text={h?.heroCta1Text || 'Рассчитать стоимость'} action={h?.heroCta1Action || 'calculator'} custom={h?.heroCta1ActionCustom} />
-            <HeroButton text={h?.heroCta2Text || 'Написать в Telegram'} action={h?.heroCta2Action || 'custom'} custom={h?.heroCta2ActionCustom || 'https://t.me/KRAKENO9'} />
+            <HeroButton text={h?.heroCta1Text || homeCopy.heroCta1Text} action={h?.heroCta1Action || 'calculator'} custom={h?.heroCta1ActionCustom} />
+            <HeroButton text={h?.heroCta2Text || homeCopy.heroCta2Text} action={h?.heroCta2Action || 'custom'} custom={h?.heroCta2ActionCustom || 'https://t.me/KRAKENO9'} />
           </div>
           <div className="hero-stats">
             {shownStats.map((st, i) => (
@@ -198,15 +186,14 @@ export function Hero({ h, landing, corporate, discountPercent }: { h: any; landi
 export function ServicesSection({ h, services, featured, showRegionalPrices }: {
   h: any; services: any[]; featured?: Project; showRegionalPrices?: boolean
 }) {
-  const oldTitle = stripTags(h?.servicesTitle?.replace(/<br\s*\/?>/gi, ' ')).replace(/\s+/g, ' ') === 'Выбери путь для начала развития своего бизнеса'
-  const servicesTitle = !h?.servicesTitle || oldTitle ? 'Разработка сайтов <span class="gradient-text">под ключ</span>' : h.servicesTitle
+  const servicesTitle = h?.servicesTitle || homeCopy.servicesTitle
   return (
     <section className="services section-padding" id="services">
       <div className="container">
         <div className="section-header">
-          <span className="section-tag">{h?.servicesTag || 'Услуги'}</span>
+          <span className="section-tag">{h?.servicesTag || homeCopy.servicesTag}</span>
           <Html as="h2" className="section-title" html={servicesTitle} />
-          <p className="section-desc">{h?.servicesDesc?.replace(/лендинга за 1[–-]2 недели/gi, 'лендинга') || 'Для бизнеса в Севастополе и по всему Крыму разрабатываем лендинги, корпоративные сайты и интернет-магазины. В стоимость входят дизайн, адаптация под телефоны и базовая настройка для поиска.'}</p>
+          <p className="section-desc">{h?.servicesDesc || homeCopy.servicesDesc}</p>
         </div>
         {(featured || showRegionalPrices) && (
           <div className="gb-land-chips home-service-links">
@@ -259,21 +246,8 @@ export function ServicesSection({ h, services, featured, showRegionalPrices }: {
   )
 }
 
-const ABOUT_TITLE = 'Сайты, которые <span class="gradient-text">приводят клиентов</span>'
-const ABOUT_TEXT1 =
-  'GeoBit — небольшая студия из Севастополя. Я делаю сайты для малого и среднего бизнеса: лендинги, сайты-визитки, корпоративные сайты и интернет-магазины. Каждый рисую с нуля под задачу, а не собираю из шаблона, — поэтому он выглядит как ваш бренд, а не как соседний сайт в выдаче.'
-const ABOUT_TEXT2 =
-  'Для меня сайт — не картинка, а рабочий инструмент: он должен быстро открываться, находиться в Яндексе и превращать посетителей в заявки. Поэтому адаптив под телефоны, базовое SEO и аналитика входят в каждый проект. Если нужно, сделаю логотип и фирменный стиль и займусь продвижением.'
-
-const DEFAULT_ABOUT_FEATURES = [
-  { icon: 'fa-bolt', title: 'Точно в срок', text: 'Сроки прописываю в договоре и держу их' },
-  { icon: 'fa-gem', title: 'Быстрые сайты', text: 'Страницы открываются за секунды даже с телефона' },
-  { icon: 'fa-headset', title: 'На связи', text: 'Первый месяц после запуска правлю бесплатно' },
-  { icon: 'fa-chart-line', title: 'Видно в поиске', text: 'Структура и SEO под Яндекс с первого дня' },
-]
-
 export function AboutSection({ h, team }: { h: any; team: any[] }) {
-  const features = h?.aboutFeatures?.length ? h.aboutFeatures : DEFAULT_ABOUT_FEATURES
+  const features = h?.aboutFeatures?.length ? h.aboutFeatures : homeCopy.aboutFeatures
   const used = 6 + 2 + features.length
   let ctaSpan = (4 - (used % 4)) % 4
   if (ctaSpan < 2) ctaSpan = 4
@@ -287,17 +261,17 @@ export function AboutSection({ h, team }: { h: any; team: any[] }) {
         <div className="container">
           <div className="gb-about" id="gbAbout">
             <div className="gb-ab-card gb-ab-intro" style={{ ['--d' as any]: d++ }}>
-              <span className="section-tag">{h?.aboutTag || 'О студии'}</span>
-              <Html as="h2" className="gb-ab-title" html={h?.aboutTitle || ABOUT_TITLE} />
-              <p className="gb-ab-text">{h?.aboutText1 || ABOUT_TEXT1}</p>
-              <p className="gb-ab-text">{h?.aboutText2 || ABOUT_TEXT2}</p>
+              <span className="section-tag">{h?.aboutTag || homeCopy.aboutTag}</span>
+              <Html as="h2" className="gb-ab-title" html={h?.aboutTitle || homeCopy.aboutTitle} />
+              <p className="gb-ab-text">{h?.aboutText1 || homeCopy.aboutText1}</p>
+              <p className="gb-ab-text">{h?.aboutText2 || homeCopy.aboutText2}</p>
             </div>
             <div className="gb-ab-card gb-ab-stat" style={{ ['--d' as any]: d++ }}>
               <span className="gb-ab-stat-ico c-gold">
                 <i className="fas fa-award"></i>
               </span>
-              <strong className="gb-ab-stat-num" data-count={h?.aboutYears || '5+'}>
-                {h?.aboutYears || '5+'}
+              <strong className="gb-ab-stat-num" data-count={h?.aboutYears || homeCopy.aboutYears}>
+                {h?.aboutYears || homeCopy.aboutYears}
               </strong>
               <span className="gb-ab-stat-lbl">лет в разработке</span>
             </div>
@@ -305,8 +279,8 @@ export function AboutSection({ h, team }: { h: any; team: any[] }) {
               <span className="gb-ab-stat-ico c-cyan">
                 <i className="fas fa-star"></i>
               </span>
-              <strong className="gb-ab-stat-num" data-count={h?.aboutProjects || '10+'}>
-                {h?.aboutProjects || '10+'}
+              <strong className="gb-ab-stat-num" data-count={h?.aboutProjects || homeCopy.aboutProjects}>
+                {h?.aboutProjects || homeCopy.aboutProjects}
               </strong>
               <span className="gb-ab-stat-lbl">сайтов</span>
             </div>
@@ -336,23 +310,15 @@ export function AboutSection({ h, team }: { h: any; team: any[] }) {
   )
 }
 
-const DEFAULT_STEPS = [
-  { num: '01', title: 'Знакомство', text: 'Созваниваемся, разбираю ваш бизнес, клиентов и конкурентов. Договариваемся о задачах, цене и сроках — всё фиксируем в договоре.', duration: '1–2 дня' },
-  { num: '02', title: 'Дизайн', text: 'Рисую дизайн с нуля: сначала главная, потом остальные страницы. Вносим правки, пока вам не понравится.', duration: '3–5 дней' },
-  { num: '03', title: 'Разработка', text: 'Собираю сайт по утверждённому дизайну, подключаю формы, админку и всё, что нужно для заявок.', duration: '5–14 дней' },
-  { num: '04', title: 'Проверка', text: 'Проверяю на телефонах и компьютерах, ускоряю загрузку, настраиваю SEO: мета-теги, разметку, карту сайта.', duration: '1–2 дня' },
-  { num: '05', title: 'Запуск', text: 'Публикую сайт, подключаю Метрику и Вебмастер, показываю, как самому менять тексты, цены и фото.', duration: '1 день' },
-]
-
 export function ProcessSection({ h }: { h: any }) {
-  const steps = h?.processSteps?.length ? h.processSteps : DEFAULT_STEPS
+  const steps = h?.processSteps?.length ? h.processSteps : homeCopy.processSteps
   return (
     <section className="process section-padding" id="process">
       <div className="container">
         <div className="section-header">
-          <span className="section-tag">{h?.processTag || 'Как я работаю'}</span>
-          <Html as="h2" className="section-title" html={h?.processTitle || 'Как проходит <span class="gradient-text">работа</span>'} />
-          <p className="section-desc">{h?.processDesc || 'Пять понятных шагов: на каждом вы видите результат и решаете, идём ли дальше'}</p>
+          <span className="section-tag">{h?.processTag || homeCopy.processTag}</span>
+          <Html as="h2" className="section-title" html={h?.processTitle || homeCopy.processTitle} />
+          <p className="section-desc">{h?.processDesc || homeCopy.processDesc}</p>
         </div>
         <div className="gb-proc" id="gbProc" data-count={steps.length}>
           <svg className="gb-proc-wire" preserveAspectRatio="none" aria-hidden="true">
@@ -534,8 +500,8 @@ export function HomeFaq({ h, faqs: all }: { h: any; faqs: FaqItem[] }) {
       <section className="faq section-padding" id="faq">
         <div className="container">
           <div className="section-header">
-            <span className="section-tag">{h?.faqTag || 'Вопросы и ответы'}</span>
-            <Html as="h2" className="section-title" html={h?.faqTitle || 'Частые <span class="gradient-text">вопросы</span>'} />
+            <span className="section-tag">{h?.faqTag || homeCopy.faqTag}</span>
+            <Html as="h2" className="section-title" html={h?.faqTitle || homeCopy.faqTitle} />
           </div>
           <FaqList faqs={faqs} />
         </div>

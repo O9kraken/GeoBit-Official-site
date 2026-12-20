@@ -1,3 +1,5 @@
+import { ScrollCover } from '@/components/ScrollCover'
+import { av } from '@/lib/asset'
 import { AnswerBox } from '@/components/sections/Aeo'
 import type { Metadata } from 'next'
 import { notFound, permanentRedirect } from 'next/navigation'
@@ -56,7 +58,11 @@ export default async function ProjectPage({ params }: P) {
         <div className="container">
           <Breadcrumbs items={[{ label: 'Портфолио', href: '/portfolio/' }, { label: p.title }]} />
           <div className="pf-single-hero">
-            <div className="pf-single-cover">{cover && <img src={cover} decoding="async" alt={p.title} width={800} height={600} />}</div>
+            {coffeeCase && cover ? (
+              <ScrollCover title={p.title} cover={cover} full={av('/portfolio-seed/kofebu-coffee.webp')} />
+            ) : (
+              <div className="pf-single-cover">{cover && <img src={cover} decoding="async" alt={p.title} width={800} height={600} />}</div>
+            )}
             <div className="pf-single-text">
               {(kind !== 'other' || catName) && (
                 <span className="section-tag pf-single-tag">

@@ -210,3 +210,24 @@ body:has(#gb-cookie-bar.in-view) .industry-hero { padding-block-start: clamp(22p
 @media (prefers-reduced-motion: reduce) {
   .industry-page .industry-summary-arrow { transition: none; }
 }
+
+.service-hero {
+  --industry-line: rgba(var(--ink-rgb), .16);
+  --industry-muted: var(--gray-2);
+  overflow-wrap: anywhere;
+}
+.service-hero .industry-hero__copy { width: min(57%, 676px); }
+.service-hero .industry-hero__lead { color: var(--white); }
+.service-hero .gb-answer { margin: 18px 0 0; }
+.service-hero .gb-land-actions { margin-top: 22px; }
+.service-hero .industry-hero__photo img { object-position: 76% center; }
+@media (max-width: 1024px) {
+  .service-hero .industry-hero__copy { width: min(69%, 600px); }
+}
+@media (max-width: 800px) {
+  .service-hero .industry-hero__copy { width: min(100%, 570px); }
+  .service-hero .industry-hero__lead { text-shadow: 0 1px 5px var(--black); }
+}
+@media (max-width: 540px) {
+  .service-hero .gb-land-actions .btn { width: 100%; }
+}
