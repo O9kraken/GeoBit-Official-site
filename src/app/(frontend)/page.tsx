@@ -1,9 +1,11 @@
-import { ESTIMATOR_PATH } from '@/lib/estimator'
+import { ESTIMATOR_PATH, rubles, workingDays } from '@/lib/estimator'
+import { portfolioGroups, spotlightCase } from '@/lib/project-cases'
 import { discountMoneyText, siteRate, syncRateFaq } from '@/lib/site-rates'
 import type { Metadata } from 'next'
 import LegacyScripts from '@/components/LegacyScripts'
 import Cta from '@/components/sections/Cta'
 import Dock from '@/components/sections/Dock'
+import { priceExamplesFor } from '@/components/sections/WebsitePriceExamples'
 import {
   AboutSection,
   AdvantagesSection,
@@ -22,7 +24,14 @@ import { LANDING_HUB, paths } from '@/lib/util'
 
 export async function generateMetadata(): Promise<Metadata> {
   const [h, cfg] = await Promise.all([getGlobal<any>('home'), getEstimatorConfig()])
-  const seo = h?.seo ? { ...h.seo, title: discountMoneyText(h.seo.title, cfg.discountPercent), description: discountMoneyText(h.seo.description, cfg.discountPercent) } : undefined
+  const landing = siteRate(cfg, 'landing-page')
+  const offer = landing ? `Лендинг от ${rubles(landing.price)}, срок от ${workingDays(landing.days, true)}. ` : ''
+  const saved = h?.seo?.description?.trim()
+  // Меняем только прежнее штатное описание. Редактор может задать своё в Payload.
+  const description = !saved || saved === 'Разрабатываем сайты под ключ в Севастополе — лендинги, корпоративные сайты и интернет-магазины. Посмотрите работы GeoBit и рассчитайте стоимость своего проекта.'
+    ? `Веб-студия GeoBit в Севастополе. ${offer}Сравните цены на разработку сайтов, посмотрите работы и рассчитайте свой проект.`
+    : discountMoneyText(saved, cfg.discountPercent)
+  const seo = { ...h?.seo, title: discountMoneyText(h?.seo?.title, cfg.discountPercent), description }
   return buildMeta({ path: '/', seo, title: 'Создание сайтов в Севастополе под ключ | GeoBit' })
 }
 
@@ -41,6 +50,7 @@ export default async function HomePage() {
   const faqs = syncRateFaq(h?.faq?.length ? h.faq : faqPage?.faq || [], cfg)
   const landing = siteRate(cfg, 'landing-page')
   const corporate = siteRate(cfg, 'corp-site')
+  const featured = spotlightCase(portfolioGroups(projects).client)
   return (
     <main id="main" role="main">
       <Hero h={h} landing={landing} corporate={corporate} discountPercent={cfg.discountPercent} />
@@ -48,7 +58,7 @@ export default async function HomePage() {
           не дожидаясь разбора остального HTML — первый экран появляется раньше */}
       <script dangerouslySetInnerHTML={{ __html: '/*paint*/' }} />
       <Dock variant="hero" />
-      <ServicesSection h={h} services={services} />
+      <ServicesSection h={h} services={services} featured={featured} showRegionalPrices={showRegionalPrices} />
       <PortfolioSection projects={projects} />
       <section id="calculator" className="section-padding home-calculator" aria-labelledby="home-calculator-title">
         <div className="container">
@@ -60,7 +70,7 @@ export default async function HomePage() {
                 <a href={ESTIMATOR_PATH} className="btn btn-primary btn-lg">
                   Рассчитать стоимость <i className="fas fa-arrow-right" aria-hidden="true"></i>
                 </a>
-                {showRegionalPrices && <a href={paths.landing(LANDING_HUB)} className="btn btn-outline btn-lg">Цены на сайты в Крыму</a>}
+                {showRegionalPrices && priceExamplesFor(cfg).length > 0 && <a href={paths.landing(LANDING_HUB) + '#website-price-examples'} className="btn btn-outline btn-lg">Примеры смет</a>}
               </div>
             </div>
             {!!cfg.discountPercent && (

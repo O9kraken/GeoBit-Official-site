@@ -10,7 +10,7 @@ import { estimateHref } from '@/lib/estimator'
 import { PlanModal } from '@/components/sections/Pages'
 import { ServiceCaseList } from '@/components/sections/ServiceCaseList'
 import ServiceFormats from '@/components/sections/ServiceFormats'
-import { WebsitePriceExamples } from '@/components/sections/WebsitePriceExamples'
+import { priceExamplesFor, WebsitePriceExamples } from '@/components/sections/WebsitePriceExamples'
 import { CAFE_LANDING_SLUG, FEATURED_CLIENT_CASE_SLUG, pickedClientCases } from '@/lib/project-cases'
 import { getEstimatorConfig, getLandings, getProjects, getServicesWithRates } from '@/lib/payload'
 import { discountMoneyText, startingRubles, syncRateFaq, withDiscountedPrice } from '@/lib/site-rates'
@@ -47,6 +47,7 @@ function paras(t: string): string[] {
 export async function LandingView({ doc }: { doc: Landing }) {
   const [all, services, projects, cfg] = await Promise.all([getLandings(), getServicesWithRates(), getProjects(), getEstimatorConfig()])
   const isHub = doc.slug === LANDING_HUB
+  const priceExamples = isHub ? priceExamplesFor(cfg) : []
   const isTransport = doc.slug === 'dlya-gruzoperevozok'
   const isCafe = doc.slug === CAFE_LANDING_SLUG
   const baseOffer = (isHub || isTransport) && services.find((s) => s.slug === 'landing-page' && s.price)
@@ -71,10 +72,12 @@ export async function LandingView({ doc }: { doc: Landing }) {
     return service ? [service] : []
   })
   const svc = picked.length ? picked : DEFAULT_SERVICES.map((s) => services.find((x: any) => x.slug === s)).filter(Boolean)
-  const coffeeCase = isCafe ? projects.find((project) => project.slug === FEATURED_CLIENT_CASE_SLUG) : undefined
+  const coffeeCase = isCafe || isHub ? projects.find((project) => project.slug === FEATURED_CLIENT_CASE_SLUG) : undefined
   const cases = pickedClientCases(projects, [...(coffeeCase ? [coffeeCase] : []), ...(doc.cases || [])]).slice(0, 4)
 
   const cities = all.filter((l: any) => l.kind === 'city' && l.id !== doc.id)
+  const simferopol = cities.find((city) => city.slug === 'simferopol')
+  const seoService = services.find((service) => service.slug === 'seo-prodvizhenie')
   const industries = all.filter((l: any) => l.kind === 'industry' && l.id !== doc.id)
   const highlightedIndustries = isHub ? industries.filter((l) => FEATURED_INDUSTRIES.has(l.slug)) : []
   const remainingIndustries = industries.filter((l) => !highlightedIndustries.includes(l))
@@ -132,6 +135,12 @@ export async function LandingView({ doc }: { doc: Landing }) {
                 </button>
                 {!isHub && <a href={estimateHref(isTransport ? 'landing' : undefined, transportCalculator ? 'calc' : undefined)} className="btn btn-outline btn-lg">{transportCalculator ? 'Рассчитать сайт с калькулятором' : 'Рассчитать стоимость'}</a>}
               </div>
+              {isHub && (
+                <div className="gb-land-chips gb-price-shortcuts">
+                  <a href={paths.landing(LANDING_HUB) + '#service-formats'}>Сравнить цены и сроки</a>
+                  {priceExamples.length > 0 && <a href={paths.landing(LANDING_HUB) + '#website-price-examples'}>Примеры смет</a>}
+                </div>
+              )}
             </div>
             {visual3d ? (
               <div className="gb-land-3d">
@@ -147,7 +156,13 @@ export async function LandingView({ doc }: { doc: Landing }) {
           {isHub && (
             <>
               <ServiceFormats services={services} discountPercent={cfg.discountPercent} embedded />
-              <WebsitePriceExamples cfg={cfg} />
+              <WebsitePriceExamples cfg={cfg} available={priceExamples} />
+              {(seoService || simferopol) && (
+                <div className="gb-land-chips gb-price-shortcuts">
+                  {simferopol && <a href={paths.landing(simferopol.slug)}>Разработка сайтов в Симферополе</a>}
+                  {seoService && <a href={paths.service(seoService.slug)}>SEO-продвижение сайтов в Крыму</a>}
+                </div>
+              )}
             </>
           )}
           {highlightedIndustries.length > 0 && (

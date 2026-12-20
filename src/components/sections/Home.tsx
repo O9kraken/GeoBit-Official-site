@@ -1,7 +1,7 @@
 import { FaqList, Html, JsonLd, MaxIcon, faqSchema, topFaq, type FaqItem } from '@/components/Common'
 import { ESTIMATOR_PATH, rubles, workingDays, type EType } from '@/lib/estimator'
 import { portfolioGroups, spotlightCase } from '@/lib/project-cases'
-import { mediaUrl, paths, typo } from '@/lib/util'
+import { LANDING_HUB, mediaUrl, paths, typo } from '@/lib/util'
 import type { Project } from '@/payload-types'
 import PriceDisplay from '@/components/PriceDisplay'
 import { BlogCard, PfCard, TestimonialsSlider } from './Cards'
@@ -43,8 +43,9 @@ function HeroButton({ text, action, custom, primary }: { text: string; action?: 
 }
 
 export function Hero({ h, landing, corporate, discountPercent }: { h: any; landing?: EType; corporate?: EType; discountPercent?: number }) {
-  const t1: string = h?.heroTitle1 || 'Сайты для бизнеса'
-  const t2: string = h?.heroTitle2 || 'в Севастополе и Крыму'
+  const standardTitle = h?.heroTitle1 === 'Сайты для бизнеса' && h?.heroTitle2 === 'в Севастополе и Крыму'
+  const t1: string = standardTitle || !h?.heroTitle1 ? 'Создание сайтов' : h.heroTitle1
+  const t2: string = standardTitle || !h?.heroTitle2 ? 'в Севастополе' : h.heroTitle2
   const stats: { value: number; suffix?: string; label: string }[] = h?.heroStats?.length
     ? h.heroStats
     : [
@@ -62,10 +63,17 @@ export function Hero({ h, landing, corporate, discountPercent }: { h: any; landi
   const shownStats = landing ? stats.map((stat) => /на\s+лендинг/i.test(stat.label)
     ? { value: landing.days, suffix: '', label: 'Раб. дней на лендинг' }
     : stat) : stats
-  let subtitle: string = h?.heroSubtitle ||
-    'Лендинги и корпоративные сайты с уникальным дизайном, без шаблонов. Цена фиксируется в договоре, вы работаете напрямую с разработчиком.'
-  if (landing) subtitle = subtitle.replace(/(лендинг[а-яё-]*\s+от\s+)[\d\s]+₽/iu, (_, prefix: string) => prefix + rubles(landing.price))
-  if (corporate) subtitle = subtitle.replace(/(корпоративн[а-яё]+\s+сайт[а-яё]*\s+от\s+)[\d\s]+₽/iu, (_, prefix: string) => prefix + rubles(corporate.price))
+  let subtitle: string = h?.heroSubtitle || ''
+  if (!subtitle || subtitle.replace(/\s+/g, ' ') === 'Лендинги от 29 900 ₽ и корпоративные сайты от 79 900 ₽. Дизайн с нуля, цена и сроки в договоре, первый месяц поддержки — бесплатно.') {
+    const offers = [
+      landing && `Лендинг от ${rubles(landing.price)}, срок от ${workingDays(landing.days, true)}`,
+      corporate && `Корпоративный сайт от ${rubles(corporate.price)}`,
+    ].filter(Boolean)
+    subtitle = [...offers, 'Делаем дизайн с нуля, фиксируем цену и сроки в договоре. Первый месяц поддержки бесплатно'].join('. ') + '.'
+  } else {
+    if (landing) subtitle = subtitle.replace(/(лендинг[а-яё-]*\s+от\s+)[\d\s]+₽/iu, (_, prefix: string) => prefix + rubles(landing.price))
+    if (corporate) subtitle = subtitle.replace(/(корпоративн[а-яё]+\s+сайт[а-яё]*\s+от\s+)[\d\s]+₽/iu, (_, prefix: string) => prefix + rubles(corporate.price))
+  }
   return (
     <section className="hero" id="hero">
       <canvas id="heroCanvas"></canvas>
@@ -187,15 +195,23 @@ export function Hero({ h, landing, corporate, discountPercent }: { h: any; landi
   )
 }
 
-export function ServicesSection({ h, services }: { h: any; services: any[] }) {
+export function ServicesSection({ h, services, featured, showRegionalPrices }: {
+  h: any; services: any[]; featured?: Project; showRegionalPrices?: boolean
+}) {
   return (
     <section className="services section-padding" id="services">
       <div className="container">
         <div className="section-header">
           <span className="section-tag">{h?.servicesTag || 'Услуги'}</span>
-          <Html as="h2" className="section-title" html={h?.servicesTitle || 'Создание сайтов <span class="gradient-text">под ключ</span>'} />
-          <p className="section-desc">{h?.servicesDesc?.replace(/лендинга за 1[–-]2 недели/gi, 'лендинга') || 'Делаю сайты для бизнеса в Севастополе, по Крыму и удалённо по всей России — от лендинга до интернет-магазина. Цена известна заранее.'}</p>
+          <Html as="h2" className="section-title" html={h?.servicesTitle || 'Разработка сайтов <span class="gradient-text">под ключ</span>'} />
+          <p className="section-desc">{h?.servicesDesc?.replace(/лендинга за 1[–-]2 недели/gi, 'лендинга') || 'Для бизнеса в Севастополе и по всему Крыму разрабатываем лендинги, корпоративные сайты и интернет-магазины. В стоимость входят дизайн, адаптация под телефоны и базовая настройка для поиска.'}</p>
         </div>
+        {(featured || showRegionalPrices) && (
+          <div className="gb-land-chips home-service-links">
+            {showRegionalPrices && <a href={paths.landing(LANDING_HUB)}>Цены и сроки разработки сайтов в Крыму</a>}
+            {featured && <a href={paths.project(featured.slug)}>Сайт и электронное меню для «Кофе Бу» <i className="fas fa-arrow-right" aria-hidden="true" /></a>}
+          </div>
+        )}
         <div className="services-grid">
           {services.slice(0, 5).map((s, i) => (
             <div key={s.id} className={'service-card ' + (s.featured ? 'featured' : '')} data-aos="fade-up" data-delay={i * 100}>
