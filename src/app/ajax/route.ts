@@ -5,6 +5,7 @@
  */
 import config from '@payload-config'
 import { getPayload } from 'payload'
+import { leadSource } from '@/lib/lead-source'
 import { z } from 'zod'
 import { notifyLead } from '@/lib/notify'
 import { clientIpFrom } from '@/lib/rate-limit'
@@ -59,16 +60,6 @@ const LeadSchema = z.object({
 // IP — из X-Real-IP, который выставляет Caddy (клиент его подделать не может)
 const clientIp = (req: Request) => clientIpFrom(req.headers)
 
-function utmFrom(req: Request) {
-  try {
-    const ref = new URL(req.headers.get('referer') || '')
-    const utm = [...ref.searchParams].filter(([k]) => k.startsWith('utm_') || k === 'yclid' || k === 'gclid')
-    return { page: ref.pathname, utm: utm.length ? Object.fromEntries(utm) : undefined }
-  } catch {
-    return { page: undefined, utm: undefined }
-  }
-}
-
 export async function POST(req: Request) {
   // формы маленькие: всё, что больше 64 КБ, не разбираем
   if (Number(req.headers.get('content-length') || 0) > 64 * 1024) return fail('Слишком большой запрос', 413)
@@ -95,7 +86,7 @@ export async function POST(req: Request) {
 
   const payload = await getPayload({ config })
   const settings: any = await payload.findGlobal({ slug: 'settings' as any }).catch(() => ({}))
-  const { page: refPage, utm } = utmFrom(req)
+  const { page: refPage, utm } = leadSource(req.headers, data.campaign)
 
   if (action === 'adelf_subscribe') {
     const email = z.string().trim().email().max(150).safeParse(data.email)
@@ -141,7 +132,7 @@ export async function POST(req: Request) {
       calc: calcMatch?.[1],
       status: 'new',
       page: v.page || refPage,
-      utm: utm ? Object.entries(utm).map(([k, v]) => `${k}=${v}`).join(", ") : undefined,
+      utm,
       ip,
       consentAt: new Date().toISOString(),
       consentDoc: settings?.consentDocLabel || '/soglasie-pd/',

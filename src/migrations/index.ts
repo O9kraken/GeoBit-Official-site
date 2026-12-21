@@ -1,3 +1,4 @@
+import * as migration_20261221_153000_cafe_search from './20261221_153000_cafe_search';
 import * as migration_20261220_162000_editorial from './20261220_162000_editorial';
 import * as migration_20261220_161000_readers from './20261220_161000_readers';
 import * as migration_20261220_160000_portfolio from './20261220_160000_portfolio';
@@ -295,4 +296,5 @@ export const migrations = [
   { up: migration_20261220_160000_portfolio.up, down: migration_20261220_160000_portfolio.down, name: '20261220_160000_portfolio' },
   { up: migration_20261220_161000_readers.up, down: migration_20261220_161000_readers.down, name: '20261220_161000_readers' },
   { up: migration_20261220_162000_editorial.up, down: migration_20261220_162000_editorial.down, name: '20261220_162000_editorial' },
+  { up: migration_20261221_153000_cafe_search.up, down: migration_20261221_153000_cafe_search.down, name: '20261221_153000_cafe_search' },
 ];

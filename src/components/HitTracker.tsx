@@ -1,4 +1,5 @@
 'use client'
+import { rememberCampaign, savedCampaign } from '@/lib/lead-source'
 import { usePathname } from 'next/navigation'
 import { useEffect } from 'react'
 
@@ -8,7 +9,15 @@ export function HitTracker() {
   useEffect(() => {
     let sent = false
 
+    function attachCampaign(event: FormDataEvent) {
+      if (!(event.target instanceof HTMLFormElement) || !event.formData.has('phone')) return
+      if (new URL(event.target.action || location.href, location.href).origin !== location.origin) return
+      const source = savedCampaign()
+      if (source) event.formData.set('campaign', source)
+    }
+
     function record() {
+      rememberCampaign()
       if (sent || document.documentElement.dataset.analyticsConsent !== 'granted') return
       sent = true
       try {
@@ -30,9 +39,13 @@ export function HitTracker() {
       } catch {}
     }
 
+    document.addEventListener('formdata', attachCampaign)
     document.addEventListener('cb:consent', record)
     record()
-    return () => document.removeEventListener('cb:consent', record)
+    return () => {
+      document.removeEventListener('formdata', attachCampaign)
+      document.removeEventListener('cb:consent', record)
+    }
   }, [path])
   return null
 }

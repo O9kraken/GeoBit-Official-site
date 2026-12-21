@@ -113,7 +113,9 @@ export async function IndustryLanding({ doc, story }: { doc: Landing; story: Ind
   const faqs = topFaq(syncRateFaq([...(doc.faq || []), ...(doc.meta?.faq || [])].filter((item) => item.q && item.a), cfg,
     undefined, (text) => industryRateText(text, cfg)))
 
-  const coffee = doc.slug === CAFE_LANDING_SLUG ? projects.find((project) => project.slug === FEATURED_CLIENT_CASE_SLUG) : undefined
+  const isCafe = doc.slug === CAFE_LANDING_SLUG
+  const showGuide = isCafe && doc.explainer?.title?.startsWith('Как выбрать')
+  const coffee = isCafe ? projects.find((project) => project.slug === FEATURED_CLIENT_CASE_SLUG) : undefined
   const cases = pickedClientCases(projects, [...(coffee ? [coffee] : []), ...(doc.cases || [])]).slice(0, 4)
   const caseTitle = cases.length === 1 && cases[0].slug === coffee?.slug ? 'Как устроен сайт кофейни «Кофе Бу»' :
     cases.length === 1 && cases[0].slug === 'autobahn' ? 'Айдентика для автобизнеса' : undefined
@@ -165,6 +167,7 @@ export async function IndustryLanding({ doc, story }: { doc: Landing; story: Ind
             ))}</ul>}
           </div>
           <nav className="industry-hero__nav" aria-label="На этой странице">
+            {showGuide && <a href="#choose-studio">Как выбрать подрядчика</a>}
             <a href="#industry-site-plan">Что будет на сайте <i className="fas fa-arrow-down" aria-hidden="true" /></a>
             {formats.length > 0 && <a href="#industry-formats">Сравнить форматы</a>}
             {faqs.length > 0 && <a href="#industry-faq">Частые вопросы</a>}
@@ -174,9 +177,9 @@ export async function IndustryLanding({ doc, story }: { doc: Landing; story: Ind
 
       <div className="container industry-content">
         {(doc.explainer?.title || intro) && (
-          <section className="industry-section industry-context" aria-labelledby="industry-context-title">
+          <section className="industry-section industry-context" id={showGuide ? 'choose-studio' : undefined} aria-labelledby="industry-context-title">
             <div className="industry-section__intro">
-              <p className="industry-kicker">Задачи вашего бизнеса</p>
+              <p className="industry-kicker">{showGuide ? 'До подписания договора' : 'Задачи вашего бизнеса'}</p>
               <h2 id="industry-context-title">{doc.explainer?.title || 'Что важно посетителю'}</h2>
             </div>
             <div className="industry-context__body">
@@ -187,6 +190,7 @@ export async function IndustryLanding({ doc, story }: { doc: Landing; story: Ind
                   <p>{industryRateText(paragraph, cfg)}</p>
                 </li>
               ))}</ul>}
+              {isCafe && <a className="industry-format__details" href={paths.post('sajt-dlya-kafe')}>Когда нужны бронь и доставка <i className="fas fa-arrow-right" aria-hidden="true" /></a>}
             </div>
           </section>
         )}

@@ -2,6 +2,7 @@ import type { CollectionConfig, PayloadRequest } from 'payload'
 import { addDataAndFileToRequest } from 'payload'
 import { randomBytes } from 'node:crypto'
 import { can } from '../access/roles'
+import { leadSource } from '../lib/lead-source'
 import { STEPS, SITE_TYPES, buildTz, tzText, type Answers } from '../lib/brief'
 import { tzDocx } from '../lib/brief-doc'
 import { parseTz } from '../lib/brief'
@@ -71,6 +72,7 @@ async function submit(req: PayloadRequest) {
         message: 'Клиент заполнил бриф для технического задания.',
         status: 'new',
         page: '/brif/',
+        utm: leadSource(req.headers, b.campaign).utm,
         ip,
         consentAt: new Date().toISOString(),
         consentDoc: settings?.consentDocLabel || '/soglasie-pd/',
